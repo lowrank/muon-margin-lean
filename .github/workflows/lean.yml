@@ -1,0 +1,84 @@
+name: Lean
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check the Palomar metadata, source files and theorem list
+        env:
+          PALOMAR_REVISION: e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-yaml bubblewrap
+          verifier="$RUNNER_TEMP/palomar-verifier"
+          git init -q "$verifier"
+          git -C "$verifier" fetch -q --depth 1 https://github.com/PalomarRegistry/PalomarSubmission.git "$PALOMAR_REVISION"
+          git -C "$verifier" checkout -q --detach FETCH_HEAD
+          PYTHONPATH="$verifier" /usr/bin/python3 - <<'PYTHON'
+          from pathlib import Path
+          from scripts.source_requirements import inspect_lean_sources
+          from scripts.submission_contract import load_formalization_metadata
+          from scripts.verify_submission import load_comparator_config
+
+          model = Path("MuonMargin/Model.lean").read_bytes()
+          if not Path("Challenge.lean").read_bytes().startswith(model):
+              raise SystemExit("Refresh the standalone model in Challenge.lean from MuonMargin/Model.lean")
+          metadata = load_formalization_metadata(Path("formalization.yaml"))
+          config = load_comparator_config(Path("comparator.json"))
+          summary, errors = inspect_lean_sources(Path.cwd())
+          if errors:
+              raise SystemExit("\n".join(map(str, errors)))
+          if [item["declaration"] for item in metadata["alignment"]] != config["theorem_names"]:
+              raise SystemExit("The source alignment and the Comparator theorem list differ")
+          print(f"Validated {len(config['theorem_names'])} targets and {summary['files_checked']} Lean files")
+          PYTHON
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          auto-config: false
+          build: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - name: Fetch compiled dependencies for the project imports
+        run: |
+          python3 - <<'PYTHON'
+          import re
+          import subprocess
+          from pathlib import Path
+          sources = [*Path('MuonMargin').glob('*.lean'), Path('Challenge.lean')]
+          imports = sorted({name for src in sources for name in
+                            re.findall(r'^(?:public )?import (Mathlib[.][A-Za-z0-9_.]+)$',
+                                       src.read_text(), flags=re.MULTILINE)})
+          subprocess.run(['lake', 'exe', 'cache', 'get', *imports], check=True)
+          PYTHON
+      - name: Compile the library, challenge and solution
+        run: lake build
+      - name: Audit all project declarations
+        run: lake env lean -DwarningAsError=true scripts/Audit.lean
+      - name: Replay the solution with sandboxed Comparator
+        run: |
+          if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          ./scripts/verify-comparator.sh
+
+  palomar:
+    name: Palomar mechanical preflight
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: e6254aed82dfc3bace3b4a7109c2c29a1cca56e8
+      request_id: muonmargin01
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"comparator.json","authorization_relationship":"I have approval from a responsible author or maintainer"}'

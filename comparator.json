@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "MuonMargin.Palomar.response_bounds",
+    "MuonMargin.Palomar.response_threshold",
+    "MuonMargin.Palomar.boundedRise_of_unit",
+    "MuonMargin.Palomar.log_barrier",
+    "MuonMargin.Palomar.first_entry_diverges",
+    "MuonMargin.Palomar.diagonal_rate",
+    "MuonMargin.Palomar.unit_rise_obstruction"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

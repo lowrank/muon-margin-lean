@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: A necessary growth condition for spectral margin recovery by Muon
+  description: >-
+    We study the original Muon quintic with a fixed positive stabilizer.
+    If the inner count rises by only a bounded amount during each unit of
+    accumulated outer step size, one rescaled two-by-two matrix defeats
+    universal spectral recovery. The margin fraction approaches five sixths
+    up to an error quadratic in the inverse data scale.
+  authors: [Yimin Zhong]
+  responsible_maintainers: [Yimin Zhong]
+  license: Apache-2.0
+
+sources:
+  - title: A necessary growth condition for spectral margin recovery by Muon
+    type: paper
+    relationship: formalizes
+    location: The scalar estimates, the last-crossing argument and the spectral-margin obstruction corollary.
+    note: Unpublished manuscript.
+
+classification:
+  arxiv: [math.OC, stat.ML]
+  msc2020: [90C26, 68T05]
+
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6]
+      framework: OpenAI Codex
+      tool_setup: Lean 4.35.0 and mathlib v4.35.0.
+
+review:
+  status: agent-reviewed
+  notes: Independent challenge declarations and a whole-project axiom audit.
+
+status:
+  scope: >-
+    Uniform scalar estimates, passage from unit-interval count bounds to
+    linear growth, and the quadratic margin estimate and obstruction for
+    concrete two-by-two Muon training trajectories.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+
+alignment:
+  - declaration: MuonMargin.Palomar.response_bounds
+    source: Uniform Taylor, linear and invariant-interval bounds for every quintic iterate.
+  - declaration: MuonMargin.Palomar.response_threshold
+    source: Positive response once the amplified singular input reaches a small threshold.
+  - declaration: MuonMargin.Palomar.boundedRise_of_unit
+    source: Equivalence used to pass from unit intervals to the linear count-growth condition, in the nontrivial direction.
+  - declaration: MuonMargin.Palomar.log_barrier
+    source: Last-crossing estimate on amplified log loss under the stated one-step inequalities.
+  - declaration: MuonMargin.Palomar.first_entry_diverges
+    source: Divergence of the leading parameter entry on the actual two-by-two diagonal trajectory.
+  - declaration: MuonMargin.Palomar.diagonal_rate
+    source: The quadratic large-scale estimate about five sixths in the spectral-margin obstruction corollary.
+  - declaration: MuonMargin.Palomar.unit_rise_obstruction
+    source: Failure of universal recovery whenever the inner count has bounded rises during unit intervals of outer time.
+
+fidelity:
+  divergences: >-
+    The concrete diagonal recurrence starts at zero and allows nonnegative
+    outer steps with divergent sum. The scale and late-time quantifiers
+    are nested. The existence question for schedules with unbounded count
+    rises is open.
