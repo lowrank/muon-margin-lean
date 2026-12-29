@@ -162,4 +162,87 @@ theorem log_barrier {K : ℕ → ℕ} {η L : ℕ → ℝ} {D v c u : ℝ}
     ∀ᶠ t in atTop, c+Real.log slope*(K t:ℝ)+L t ≤ u+D+1 :=
   MuonMargin.log_barrier hD hv hη hinfty hgrowth hsmall hrise hdrop
 
+theorem quintic_cubic_estimate {a b c M s : ℝ} (ha : 1 < a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (hM : Set.MapsTo (polynomialQuintic a b c) (Set.Icc 0 M) (Set.Icc 0 M))
+    (hbc : c * M ^ 2 ≤ b) (hs : s ∈ Set.Icc 0 M) (k : ℕ) :
+    let d := (polynomialQuintic a b c)^[k] s
+    0 ≤ d ∧ d ≤ M ∧ d ≤ a ^ k * s ∧
+      a ^ k * s - d ≤ cubicConstant a b * ((a ^ k) ^ 3 - a ^ k) * s ^ 3 :=
+  @MuonMargin.quintic_cubic_estimate a b c M s ha hb hc hM hbc hs k
+
+theorem quintic_cubic_optimal {a b c C : ℝ} (ha : 1 < a)
+    (h : ∀ k : ℕ, ∀ s ∈ Set.Ioc (0 : ℝ) 1,
+      a ^ k * s - (polynomialQuintic a b c)^[k] s ≤ C * (a ^ k * s)^3) :
+    cubicConstant a b ≤ C :=
+  @MuonMargin.quintic_cubic_optimal a b c C ha h
+
+theorem jordan_iterate (k : ℕ) (s : ℝ) :
+    (polynomialQuintic slope (191 / 40) (4063 / 2000))^[k] s = response k s :=
+  @MuonMargin.jordan_iterate k s
+
+theorem fixed_scalar {p : ℝ → ℝ} (hp : ContinuousOn p (Set.Icc 0 1))
+    (hm : Set.MapsTo p (Set.Icc 0 1) (Set.Icc 0 1)) (h₀ : p 0 = 0) (h₁ : p 1 = 1)
+    (hi : ∀ s ∈ Set.Ioo (0 : ℝ) 1, s < p s)
+    {a b : ℝ} (ha : HasDerivAt p a 0) (hb : HasDerivAt p b 1) (ha' : 1 < a) (hb' : b < 1) :
+    ∃ q ∈ Set.Ioo (0 : ℝ) 1, ∀ k : ℕ, ∀ s ∈ Set.Icc (0 : ℝ) 1,
+      s*(1-p^[k] s) ≤ q^k :=
+  @MuonMargin.fixed_scalar p hp hm h₀ h₁ hi a b ha hb ha' hb'
+
+theorem newton_comparison {p : ℝ → ℝ}
+    (hc : ∀ s ∈ Set.Icc (0 : ℝ) 1, newtonSchulz s ≤ p s ∧ p s ≤ 1)
+    (k : ℕ) {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1) : s*(1-p^[k] s) ≤ (2/3 : ℝ)^k :=
+  @MuonMargin.newton_comparison p hc k s hs
+
+theorem polynomialRun_jordan {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+    (w₀ : FMatrix m r) (ε : ℝ) (K : ℕ → ℕ) (η : ℕ → ℝ) (t : ℕ) :
+    polynomialRun (polynomialQuintic slope (191/40) (4063/2000)) A w₀ ε K η t =
+      run (matrixComponents m r) A w₀ 1 ε K η t :=
+  @MuonMargin.polynomialRun_jordan m r n A w₀ ε K η t
+
+theorem fixed_point_recovery {m r n : ℕ} {p : ℝ → ℝ} (A : Fin (n+1) → FMatrix m r)
+    (hs : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m r) {ε h a b : ℝ}
+    (hε : 0 < ε) (hh : 0 < h) (hp : ContinuousOn p (Set.Icc 0 1))
+    (hm : Set.MapsTo p (Set.Icc 0 1) (Set.Icc 0 1)) (h₀ : p 0 = 0) (h₁ : p 1 = 1)
+    (hi : ∀ s ∈ Set.Ioo (0 : ℝ) 1, s < p s)
+    (ha : HasDerivAt p a 0) (hb : HasDerivAt p b 1) (ha' : 1 < a) (hb' : b < 1) :
+    ∃ g > (0 : ℝ), SpectralOptimum A g ∧
+      RecoveryRate A (polynomialRun p A w₀ ε fixedCount (harmonicStep h)) (harmonicStep h) 1 g :=
+  @MuonMargin.fixed_point_recovery m r n p A hs w₀ ε h a b hε hh hp hm h₀ h₁ hi ha hb ha' hb'
+
+theorem newton_comparison_recovery {m r n : ℕ} {p : ℝ → ℝ} (A : Fin (n+1) → FMatrix m r)
+    (hs : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m r) {ε h : ℝ}
+    (hε : 0 < ε) (hh : 0 < h) (hr : h*nuclearRadius A ≤ 1)
+    (hc : ∀ s ∈ Set.Icc (0 : ℝ) 1, newtonSchulz s ≤ p s ∧ p s ≤ 1) :
+    ∃ g > (0 : ℝ), SpectralOptimum A g ∧
+      RecoveryRate A (polynomialRun p A w₀ ε cubicCount (harmonicStep h)) (harmonicStep h) 1 g :=
+  @MuonMargin.newton_comparison_recovery m r n p A hs w₀ ε h hε hh hr hc
+
+theorem newton_recovery {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+    (hs : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m r) {ε h : ℝ}
+    (hε : 0 < ε) (hh : 0 < h) (hr : h*nuclearRadius A ≤ 1) :
+    ∃ g > (0 : ℝ), SpectralOptimum A g ∧
+      RecoveryRate A (polynomialRun newtonSchulz A w₀ ε cubicCount (harmonicStep h))
+        (harmonicStep h) 1 g :=
+  @MuonMargin.newton_recovery m r n A hs w₀ ε h hε hh hr
+
+theorem four_phase_mean {p : ℝ → ℝ} (hp : Continuous p) {s ξ : ℝ}
+    (hξ : p^[4] ξ = ξ) (h : Tendsto (fun t : ℕ ↦ p^[4*t] s) atTop (𝓝 ξ)) (i : ℕ) :
+    Tendsto (fun t : ℕ ↦ fourMean p (p^[4*t+i] s)) atTop (𝓝 (fourMean p ξ)) :=
+  @MuonMargin.four_phase_mean p hp s ξ hξ h i
+
+theorem four_average_polar {m r : ℕ} (z : FMatrix m r) (p : ℝ → ℝ) {a μ : ℝ}
+    (h : ∀ j : Fin r, ‖rightPart z j‖ ≠ 0 →
+      Tendsto (fun k : ℕ ↦ fourMean p (p^[4*k] (a*‖rightPart z j‖))) atTop (𝓝 μ)) :
+    Tendsto (fun k : ℕ ↦ (4:ℝ)⁻¹ • ∑ i ∈ Finset.range 4,
+      spectralMap (fun s ↦ p^[4*k+i] (a*s)) z) atTop (𝓝 (μ • compactPolar z)) :=
+  @MuonMargin.four_average_polar m r z p a μ h
+
+theorem jordan_four_cycle :
+    ∃ ξ ∈ Set.Icc (75281621/100000000:ℝ) (75301621/100000000),
+      quintic^[4] ξ = ξ ∧ quintic ξ ≠ ξ ∧ quintic^[2] ξ ≠ ξ ∧
+      fourMean quintic ξ ∈ Set.Ioo (903/1000:ℝ) (905/1000) ∧
+      ∀ s ∈ Set.Icc (75281621/100000000:ℝ) (75301621/100000000), ∀ i : ℕ,
+        Tendsto (fun k : ℕ ↦ fourMean quintic (quintic^[4*k+i] s)) atTop (𝓝 (fourMean quintic ξ)) :=
+  @MuonMargin.jordan_four_cycle
+
 end MuonMargin.Palomar

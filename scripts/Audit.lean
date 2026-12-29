@@ -17,6 +17,13 @@ import all MuonMargin.Sharpness
 import all MuonMargin.Spectral
 import all MuonMargin.Training
 import all MuonMargin.WidthRatio
+import all MuonMargin.Polynomial
+import all MuonMargin.FixedPoint
+import all MuonMargin.PolynomialTraining
+import all MuonMargin.Recovery
+import all MuonMargin.RecoverySchedules
+import all MuonMargin.FourCycle
+import all MuonMargin.JordanCycle
 import all MuonMargin
 import all Solution
 import Lean.Util.CollectAxioms

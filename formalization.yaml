@@ -2,17 +2,26 @@
 version: v0.4
 
 project:
-  name: A necessary growth condition for spectral margin recovery by Muon
+  name: Margin selection for polynomial Muon updates
   description: >-
     Which margin does Muon select when both the outer step sizes and the number
     of inner iterations are prescribed before seeing the data? We study
     full-batch, momentum-free training of a linear matrix classifier on the
-    exponential loss. The update uses the original Newton–Schulz quintic and one
-    fixed positive stabilizer. The signed examples may be any finite strictly
+    exponential loss. The update applies an iterated scalar polynomial to each normalized singular
+    value and uses one fixed positive stabilizer. The signed examples may be any finite strictly
     separable sample of real rectangular matrices, and the initial matrix is
     arbitrary. The outer steps tend to zero and have divergent sum.
 
-    Write S_t for the sum of the steps before iteration t. Suppose the inner
+    For polynomials satisfying the fixed-point hypotheses, Lean proves a bounded
+    log-loss error and an inverse-outer-time spectral-margin error on the actual
+    matrix iterates for all finite strictly separable samples. The comparator
+    covers the prescribed squared-logarithmic count, the smaller logarithmic
+    count for polynomials dominating the Newton–Schulz cubic, and the cubic itself.
+    It also checks the sharp uniform cubic error for general quintic coefficients,
+    a locally attracting four-cycle for Jordan’s quintic, and convergence of the
+    four-count average at fixed parameters under the scalar phase limit.
+
+    For Jordan’s coefficients, write S_t for the sum of the steps before iteration t. Suppose the inner
     count has bounded upward changes on all late intervals with S_t − S_j ≤ 1.
     For every sufficiently large dilation α of a fixed sample, the loss tends
     to zero and every sufficiently late Frobenius-normalized iterate lies within
@@ -42,9 +51,10 @@ sources:
     relationship: formalizes
     id: https://github.com/lowrank/muon-margin-lean/blob/main/paper/paper.pdf
     location: >-
-      Section 4, in particular Theorem 4.2 and Corollary 4.3 specialized
-      to Jordan's coefficients, and the diagonal example and schedule
-      obstruction discussed in Section 7.5.
+      The fixed-point theorem and comparison with the cubic in Section 2, the
+      fixed-gradient average in Section 3, the dilation and dimension bounds
+      in Section 4 for Jordan's coefficients, and the cubic constant and
+      local periodic orbit in Sections 6–7.
     note: The manuscript and its LaTeX sources are in paper/.
 
 classification:
@@ -68,7 +78,8 @@ review:
 
 status:
   scope: >-
-    Eighteen comparator targets cover the general matrix dilation theorem,
+    Comparator targets cover fixed-point recovery, sharp cubic error and local
+    four-cycle attraction as well as the matrix dilation theorem for Jordan’s quintic,
     exact direction selection at fixed scale, the limiting operator-norm
     margin, the diagonal obstruction and its quadratic error bound. The sharp fraction targets prove the universal bound, construct an attaining
     sample in every square dimension, and show that every positive fraction
@@ -117,6 +128,31 @@ alignment:
   - declaration: MuonMargin.Palomar.log_barrier
     source: Last-crossing estimate on amplified log loss under the stated one-step inequalities.
 
+  - declaration: MuonMargin.Palomar.quintic_cubic_estimate
+    source: Section 7, Escape from zero. The finite-count cubic upper bound for general quintic coefficients on an invariant interval.
+  - declaration: MuonMargin.Palomar.quintic_cubic_optimal
+    source: Section 7, Escape from zero. Optimality of b/[a(a²−1)] among constants uniform in the inner count.
+  - declaration: MuonMargin.Palomar.jordan_iterate
+    source: Jordan's coefficients. Identification of the parameterized scalar recurrence with the original fixed quintic.
+  - declaration: MuonMargin.Palomar.fixed_scalar
+    source: Section 2, Polynomials with an attracting fixed point. Uniform geometric alignment under the endpoint derivative conditions.
+  - declaration: MuonMargin.Palomar.newton_comparison
+    source: Section 2, Comparison with the cubic. Uniform input-weighted error at most (2/3)^K.
+  - declaration: MuonMargin.Palomar.polynomialRun_jordan
+    source: Model and notation. Equality of the general polynomial matrix trajectory and the original Jordan matrix recurrence.
+  - declaration: MuonMargin.Palomar.fixed_point_recovery
+    source: Section 2, Polynomials with an attracting fixed point. Actual matrix log-loss and normalized spectral-margin rates for every finite separable sample with squared-logarithmic counts.
+  - declaration: MuonMargin.Palomar.newton_comparison_recovery
+    source: Section 2, Comparison with the cubic. Both rates with the smaller prescribed logarithmic count for every scalar response between the Newton–Schulz cubic and one.
+  - declaration: MuonMargin.Palomar.newton_recovery
+    source: Section 2, Newton–Schulz specialization. Full spectral-margin recovery for the cubic, with the logarithmic count and sample-scale restriction.
+  - declaration: MuonMargin.Palomar.four_phase_mean
+    source: Section 6, An attracting four-cycle. Convergence of all four-count averages, at every fixed phase offset, along any orbit whose fourth returns converge to the cycle.
+  - declaration: MuonMargin.Palomar.four_average_polar
+    source: Section 3, Recovery from scalar orbit averages. At fixed parameters, convergence of the average of four actual matrix responses to the scaled compact polar factor, including rank-deficient gradients.
+  - declaration: MuonMargin.Palomar.jordan_four_cycle
+    source: Section 7, Jordan's coefficients. Existence of a locally attracting orbit of exact period four, its mean between 0.903 and 0.905, and phase-average convergence on an explicit interval.
+
 fidelity:
   divergences: >-
     Rectangular matrices carry the Frobenius inner product, and the spectral
@@ -124,6 +160,9 @@ fidelity:
     a right singular basis by diagonalizing the Gram matrix and treats zero
     singular components explicitly. The diagonal identities are proved for
     that same update. The general theorem permits nonnegative outer steps,
-    which includes the positive steps in the manuscript. Its nested eventual
+    which includes the positive steps in the manuscript. The recovery statements
+    use the explicit positive schedules. The four-cycle matrix-average theorem
+    evaluates the four updates at the same parameter. The full-measure basin and
+    the prescribed-count recovery theorem for moving gradients remain paper proofs. Its nested eventual
     bounds quantify first over large data scales, then over late iterations,
     and imply the stated limit-superior estimates.

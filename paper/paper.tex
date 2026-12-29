@@ -2401,12 +2401,19 @@ in~\eqref{eq:mu70-orbit-upper} are attained, so improving their
 ratio as a training guarantee requires information about that gradient.
 
 \paragraph{Formal verification.}
-For Jordan's coefficients, the Lean~4.35 formalization of the matrix
-recurrence proves the dilation obstruction, its diagonal example and
-the sharp dimensional fraction in Corollary~\ref{cor:mu70-rank-fraction}.
-The 18 Palomar targets and their statements are available at
-\url{https://github.com/lowrank/muon-margin-lean}. The coefficient
-criteria and the recovery and block estimates are proved in this paper.
+The Lean~4.35 development proves Theorem~\ref{thm:mu70-fixed-point}
+and Corollary~\ref{prop:mu70-compare} for the matrix update
+\eqref{eq:mu70-matrix-update}, including both estimates in
+\eqref{eq:mu70-fixed-rate}. It also proves the optimality of the cubic
+constant in~\eqref{eq:mu70-quintic-constants}. For Jordan's coefficients
+it verifies the dilation obstruction, the sharp dimensional fraction,
+and local attraction to an orbit of exact period four. At fixed
+parameters it verifies convergence of the four-count matrix average
+under the scalar phase hypothesis. The full-measure basin and the
+construction of recovering schedules in the four-cycle regime are
+proved in Sections~\ref{sec:mu70-recovery} and~\ref{sec:mu70-cycle}.
+The statements are available at
+\url{https://github.com/lowrank/muon-margin-lean}.
 
 \bibliographystyle{siam}
 \bibliography{paper}

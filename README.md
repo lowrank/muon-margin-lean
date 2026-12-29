@@ -1,12 +1,20 @@
-# A necessary growth condition for spectral margin recovery by Muon
+# Margin selection for polynomial Muon updates
 
-This repository accompanies *Margin selection for polynomial Muon updates*. The Lean 4.35 proofs establish the dilation obstruction and the sharp dimension-dependent margin fraction for Jordan's quintic. They apply to full-batch Muon on any finite strictly separable sample of real rectangular matrices, with zero momentum, exponential loss and a fixed positive stabilizer. The paper also gives analytic proofs of the coefficient-dependent estimates and of spectral-margin recovery in the fixed-point and four-cycle regimes.
+The Lean 4.35 development follows the matrix trajectory in the accompanying paper. The signed examples can be any finite strictly separable sample of real rectangular matrices. The loss is exponential, momentum is zero, and the stabilizer is fixed and positive.
 
 [Paper (PDF)](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Bibliography](paper/paper.bib)
 
 To rebuild the manuscript, run `latexmk -pdf -outdir=build paper.tex` from `paper/`.
 
-## Results in Lean
+## Spectral-margin recovery
+
+The fixed-point theorem proves both rates on the actual training iterates. With $S_T$ the accumulated outer step size, the negative log loss differs from $\gamma_{\rm op}S_T$ by a bounded amount, and the normalized margin differs from the optimum by $O(1/S_T)$. The theorem uses the paper’s squared-logarithmic inner count. For Newton–Schulz and every polynomial above the cubic and bounded by one on the unit interval, the smaller logarithmic count suffices when the harmonic step coefficient times the maximum nuclear norm of an example is at most one. [Recovery theorems](MuonMargin/RecoverySchedules.lean) · [Matrix recurrence](MuonMargin/PolynomialTraining.lean)
+
+For the general quintic with coefficients $a,b,c$, Lean gives the finite-count cubic error and proves that $b/[a(a^2-1)]$ is the smallest uniform constant under the invariant-interval hypotheses. For Jordan’s coefficients it proves existence of a locally attracting orbit of exact period four, bounds its mean between 0.903 and 0.905, and proves convergence of four-count matrix averages at a fixed gradient whenever its positive singular inputs have the required scalar averages. [Sharp cubic bound](MuonMargin/Polynomial.lean) · [Four-count averages](MuonMargin/FourCycle.lean) · [Jordan’s periodic orbit](MuonMargin/JordanCycle.lean)
+
+The full-measure basin criterion and the construction of schedules that recover the spectral margin along a changing gradient in the four-cycle regime are proved in the [paper](paper/paper.pdf).
+
+## The dilation obstruction for Jordan’s coefficients
 
 Write $S_t$ for the sum of the outer steps before iteration $t$. Suppose the steps tend to zero and their sum diverges. Suppose also that the inner count rises by only a bounded amount on each late interval with $S_t-S_j\le 1$.
 
@@ -15,7 +23,7 @@ Write $S_t$ for the sum of the outer steps before iteration $t$. Suppose the ste
 3. **The sharp loss of spectral margin.** If $r$ is the smaller matrix dimension, the large-scale limiting fraction of the optimal spectral margin is at least $2/(1+\sqrt r)$ for every sample. The single matrix $\mathrm{diag}(1+\sqrt r,1,\ldots,1)$ attains equality in each square dimension. Thus these schedules can lose arbitrarily much spectral margin even on one example. [Universal bound](MuonMargin/WidthRatio.lean) · [Attaining matrices](MuonMargin/Sharpness.lean)
 4. **A two-by-two obstruction to universal recovery.** On the single example $\alpha\,\mathrm{diag}(2,1)$, the late spectral margin divided by its optimum differs from $5/6$ by at most $C/\alpha^2$. The identity attains the optimal unscaled score of $3$. The Frobenius direction has spectral margin $5/2$. Lean derives both diagonal entry recursions from the full matrix update. [Matrix obstruction](MuonMargin/DiagonalMatrix.lean)
 
-Consequently a prescribed schedule with vanishing outer steps that recovers the spectral margin on every sample must admit arbitrarily large count increases on unit intervals of accumulated step size. The logarithmic-count schedule with fixed harmonic step coefficient fails this test. The existence of a universal schedule with sufficiently fast increases remains open. [Schedule examples](MuonMargin/Schedules.lean)
+Consequently a prescribed schedule with vanishing outer steps that recovers the spectral margin on every sample must admit arbitrarily large count increases on unit intervals of accumulated step size. The logarithmic-count schedule with fixed harmonic step coefficient fails this test. For this oscillatory update, the existence of one deterministic pair of sequences that works for every real sample remains open. [Schedule examples](MuonMargin/Schedules.lean)
 
 ## How the code represents training
 

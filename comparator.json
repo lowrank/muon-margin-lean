@@ -19,7 +19,19 @@
     "MuonMargin.Palomar.response_bounds",
     "MuonMargin.Palomar.response_threshold",
     "MuonMargin.Palomar.boundedRise_of_unit",
-    "MuonMargin.Palomar.log_barrier"
+    "MuonMargin.Palomar.log_barrier",
+    "MuonMargin.Palomar.quintic_cubic_estimate",
+    "MuonMargin.Palomar.quintic_cubic_optimal",
+    "MuonMargin.Palomar.jordan_iterate",
+    "MuonMargin.Palomar.fixed_scalar",
+    "MuonMargin.Palomar.newton_comparison",
+    "MuonMargin.Palomar.polynomialRun_jordan",
+    "MuonMargin.Palomar.fixed_point_recovery",
+    "MuonMargin.Palomar.newton_comparison_recovery",
+    "MuonMargin.Palomar.newton_recovery",
+    "MuonMargin.Palomar.four_phase_mean",
+    "MuonMargin.Palomar.four_average_polar",
+    "MuonMargin.Palomar.jordan_four_cycle"
   ],
   "permitted_axioms": [
     "propext",
