@@ -159,6 +159,10 @@ noncomputable def spectralScore {m n r : ℕ} (A : Fin (n+1) → FMatrix m r) (w
 noncomputable def diagonalMatrix (a b : ℝ) : FMatrix 2 2 :=
   WithLp.toLp 2 fun i => WithLp.toLp 2 fun j => if i=j then (if i=0 then a else b) else 0
 
+/-- A square test matrix with leading diagonal entry a and all remaining diagonal entries one. -/
+noncomputable def axisMatrix (q : ℕ) (a : ℝ) : FMatrix (q+1) (q+1) :=
+  WithLp.toLp 2 fun i => WithLp.toLp 2 fun j => if i=j then (if i=0 then a else 1) else 0
+
 end MuonMargin
 
 public section
@@ -209,6 +213,90 @@ theorem matrix_slow {m n r : ℕ} (A : Fin (n+1) → FMatrix m (r+1))
       Tendsto (fun t => loss A α (w t)) atTop (𝓝 0) ∧
         Tendsto (fun t => normalized (w t)) atTop (𝓝 u) :=
   ref_matrix_slow A hsep w₀ hα he hD hη hz hin hg
+
+private axiom ref_spectral_dilation {m r n : ℕ} {A : Fin (n+1) → FMatrix m (r+1)} {u : FMatrix m (r+1)}
+    {g : ℝ} (h : MaxMargin A u g) (w₀ : FMatrix m (r+1))
+    {ε D v : ℝ} (he : 0 < ε) (hD : 0 ≤ D) (hv : 0 < v)
+    {K : ℕ → ℕ} {η : ℕ → ℝ} (hη : ∀ t, 0 ≤ η t) (hz : Tendsto η atTop (𝓝 0))
+    (hin : Tendsto (elapsed η) atTop atTop) (hg : BoundedRise K η D v)
+    {b : ℝ} (hb : 0 < b) :
+    ∀ᶠ α : ℝ in atTop, ∀ᶠ t in atTop,
+      |spectralScore A (run (matrixComponents m (r+1)) A w₀ α ε K η t)-g/opNorm u| < b
+
+/-- The two-scale limit of the actual spectral margin for each fixed finite sample. -/
+theorem spectral_dilation {m r n : ℕ} {A : Fin (n+1) → FMatrix m (r+1)} {u : FMatrix m (r+1)}
+    {g : ℝ} (h : MaxMargin A u g) (w₀ : FMatrix m (r+1))
+    {ε D v : ℝ} (he : 0 < ε) (hD : 0 ≤ D) (hv : 0 < v)
+    {K : ℕ → ℕ} {η : ℕ → ℝ} (hη : ∀ t, 0 ≤ η t) (hz : Tendsto η atTop (𝓝 0))
+    (hin : Tendsto (elapsed η) atTop atTop) (hg : BoundedRise K η D v)
+    {b : ℝ} (hb : 0 < b) :
+    ∀ᶠ α : ℝ in atTop, ∀ᶠ t in atTop,
+      |spectralScore A (run (matrixComponents m (r+1)) A w₀ α ε K η t)-g/opNorm u| < b :=
+  ref_spectral_dilation h w₀ he hD hv hη hz hin hg hb
+
+private axiom ref_dimension_ratio {m r n : ℕ} {A : Fin (n+1) → FMatrix m r} {u : FMatrix m r} {g : ℝ}
+    (h : MaxMargin A u g) (w : FMatrix m r) (hw : opNorm w ≤ 1) :
+    (2/(1+Real.sqrt (min m r)))*minScore A w ≤ g/opNorm u
+
+/-- The sharp dimension-dependent lower bound on the selected fraction, for every signed sample and every operator-unit competitor. -/
+theorem dimension_ratio {m r n : ℕ} {A : Fin (n+1) → FMatrix m r} {u : FMatrix m r} {g : ℝ}
+    (h : MaxMargin A u g) (w : FMatrix m r) (hw : opNorm w ≤ 1) :
+    (2/(1+Real.sqrt (min m r)))*minScore A w ≤ g/opNorm u :=
+  ref_dimension_ratio h w hw
+
+private axiom ref_axis_optimum (q : ℕ) {a : ℝ} (ha : 1 ≤ a) :
+    (∀ w : FMatrix (q+1) (q+1), opNorm w ≤ 1 → inner ℝ (axisMatrix q a) w ≤ a+q) ∧
+    opNorm (axisMatrix q 1)=1 ∧ inner ℝ (axisMatrix q a) (axisMatrix q 1)=a+q
+
+/-- Optimality of the identity on the full operator-norm unit ball for the extremal single-matrix sample. -/
+theorem axis_optimum (q : ℕ) {a : ℝ} (ha : 1 ≤ a) :
+    (∀ w : FMatrix (q+1) (q+1), opNorm w ≤ 1 → inner ℝ (axisMatrix q a) w ≤ a+q) ∧
+    opNorm (axisMatrix q 1)=1 ∧ inner ℝ (axisMatrix q a) (axisMatrix q 1)=a+q :=
+  ref_axis_optimum q ha
+
+private axiom ref_extremal_margin_fraction (q : ℕ) {ε D v : ℝ} (he : 0 < ε) (hD : 0 ≤ D) (hv : 0 < v)
+    {K : ℕ → ℕ} {η : ℕ → ℝ} (hη : ∀ t, 0 ≤ η t) (hz : Tendsto η atTop (𝓝 0))
+    (hin : Tendsto (elapsed η) atTop atTop) (hg : BoundedRise K η D v)
+    {b : ℝ} (hb : 0 < b) :
+    let a := 1+Real.sqrt (q+1:ℕ)
+    let A := fun _ : Fin 1 => axisMatrix q a
+    ∀ᶠ α : ℝ in atTop, ∀ᶠ t in atTop,
+      let w := run (matrixComponents (q+1) (q+1)) A 0 α ε K η t
+      |spectralScore A w/(a+q)-2/(1+Real.sqrt (q+1:ℕ))| < b
+
+/-- Attainment of two divided by one plus the square root of the dimension in the large-scale limit of actual matrix iterates. -/
+theorem extremal_margin_fraction (q : ℕ) {ε D v : ℝ} (he : 0 < ε) (hD : 0 ≤ D) (hv : 0 < v)
+    {K : ℕ → ℕ} {η : ℕ → ℝ} (hη : ∀ t, 0 ≤ η t) (hz : Tendsto η atTop (𝓝 0))
+    (hin : Tendsto (elapsed η) atTop atTop) (hg : BoundedRise K η D v)
+    {b : ℝ} (hb : 0 < b) :
+    let a := 1+Real.sqrt (q+1:ℕ)
+    let A := fun _ : Fin 1 => axisMatrix q a
+    ∀ᶠ α : ℝ in atTop, ∀ᶠ t in atTop,
+      let w := run (matrixComponents (q+1) (q+1)) A 0 α ε K η t
+      |spectralScore A w/(a+q)-2/(1+Real.sqrt (q+1:ℕ))| < b :=
+  ref_extremal_margin_fraction q he hD hv hη hz hin hg hb
+
+private axiom ref_arbitrarily_small_fraction {ε D v : ℝ} (he : 0 < ε) (hD : 0 ≤ D) (hv : 0 < v)
+    {K : ℕ → ℕ} {η : ℕ → ℝ} (hη : ∀ t, 0 ≤ η t) (hz : Tendsto η atTop (𝓝 0))
+    (hin : Tendsto (elapsed η) atTop atTop) (hg : BoundedRise K η D v)
+    {b : ℝ} (hb : 0 < b) :
+    ∃ q : ℕ, ∀ᶠ α : ℝ in atTop, ∀ᶠ t in atTop,
+      let a := 1+Real.sqrt (q+1:ℕ)
+      let A := fun _ : Fin 1 => axisMatrix q a
+      let w := run (matrixComponents (q+1) (q+1)) A 0 α ε K η t
+      spectralScore A w/(a+q) < b
+
+/-- Failure of every proposed dimension-independent positive margin fraction on an explicit finite square sample. -/
+theorem arbitrarily_small_fraction {ε D v : ℝ} (he : 0 < ε) (hD : 0 ≤ D) (hv : 0 < v)
+    {K : ℕ → ℕ} {η : ℕ → ℝ} (hη : ∀ t, 0 ≤ η t) (hz : Tendsto η atTop (𝓝 0))
+    (hin : Tendsto (elapsed η) atTop atTop) (hg : BoundedRise K η D v)
+    {b : ℝ} (hb : 0 < b) :
+    ∃ q : ℕ, ∀ᶠ α : ℝ in atTop, ∀ᶠ t in atTop,
+      let a := 1+Real.sqrt (q+1:ℕ)
+      let A := fun _ : Fin 1 => axisMatrix q a
+      let w := run (matrixComponents (q+1) (q+1)) A 0 α ε K η t
+      spectralScore A w/(a+q) < b :=
+  ref_arbitrarily_small_fraction he hD hv hη hz hin hg hb
 
 private axiom ref_slow_spectral_margin {m n r : ℕ} (A : Fin (n+1) → FMatrix m (r+1))
     {u : FMatrix m (r+1)} {g : ℝ} (hm : MaxMargin A u g) (w₀ : FMatrix m (r+1))

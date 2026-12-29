@@ -13,5 +13,7 @@ public import MuonMargin.Results
 public import MuonMargin.Scalar
 public import MuonMargin.Schedules
 public import MuonMargin.Selection
+public import MuonMargin.Sharpness
 public import MuonMargin.Spectral
 public import MuonMargin.Training
+public import MuonMargin.WidthRatio

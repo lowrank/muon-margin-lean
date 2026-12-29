@@ -4,6 +4,11 @@
   "theorem_names": [
     "MuonMargin.Palomar.matrix_dilation",
     "MuonMargin.Palomar.matrix_slow",
+    "MuonMargin.Palomar.spectral_dilation",
+    "MuonMargin.Palomar.dimension_ratio",
+    "MuonMargin.Palomar.axis_optimum",
+    "MuonMargin.Palomar.extremal_margin_fraction",
+    "MuonMargin.Palomar.arbitrarily_small_fraction",
     "MuonMargin.Palomar.slow_spectral_margin",
     "MuonMargin.Palomar.true_matrix_obstruction",
     "MuonMargin.Palomar.matrix_diagonal_rate",

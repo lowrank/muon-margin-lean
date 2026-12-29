@@ -13,8 +13,10 @@ import all MuonMargin.Results
 import all MuonMargin.Scalar
 import all MuonMargin.Schedules
 import all MuonMargin.Selection
+import all MuonMargin.Sharpness
 import all MuonMargin.Spectral
 import all MuonMargin.Training
+import all MuonMargin.WidthRatio
 import all MuonMargin
 import all Solution
 import Lean.Util.CollectAxioms

@@ -159,4 +159,8 @@ noncomputable def spectralScore {m n r : ℕ} (A : Fin (n+1) → FMatrix m r) (w
 noncomputable def diagonalMatrix (a b : ℝ) : FMatrix 2 2 :=
   WithLp.toLp 2 fun i => WithLp.toLp 2 fun j => if i=j then (if i=0 then a else b) else 0
 
+/-- A square test matrix with leading diagonal entry a and all remaining diagonal entries one. -/
+noncomputable def axisMatrix (q : ℕ) (a : ℝ) : FMatrix (q+1) (q+1) :=
+  WithLp.toLp 2 fun i => WithLp.toLp 2 fun j => if i=j then (if i=0 then a else 1) else 0
+
 end MuonMargin

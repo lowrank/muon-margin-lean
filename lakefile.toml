@@ -1,6 +1,6 @@
 name = "muon_margin"
 version = "0.1.0"
-description = "Lean proofs of Frobenius margin selection and a necessary inner-count growth condition for spectral max-margin recovery by fixed-stabilizer Muon."
+description = "Lean proofs of Frobenius selection, a sharp dimension-dependent spectral-margin fraction, and an inner-count growth obstruction for fixed-stabilizer Muon."
 defaultTargets = ["MuonMargin", "Challenge", "Solution"]
 
 [[require]]

@@ -24,7 +24,11 @@ project:
 
     On the single example α diag(2,1) from zero initialization, the identity
     attains the optimal spectral margin 3α. The late ratio of the attained
-    margin to this optimum differs from 5/6 by at most C/α². Consequently any
+    margin to this optimum differs from 5/6 by at most C/α². More generally,
+    if r is the smaller matrix dimension, the sharp worst-case fraction in
+    the successive late-time and large-scale limit is 2/(1+√r). One diagonal
+    matrix attains it in every dimension. Thus there is no positive guaranteed
+    fraction independent of dimension under the bounded-rise hypothesis. Any
     schedule recovering the full spectral margin on every sample must allow
     arbitrarily large count increases within unit intervals of outer time.
     Whether such a deterministic schedule exists remains open.
@@ -36,7 +40,7 @@ sources:
   - title: A necessary growth condition for spectral margin recovery by Muon
     type: paper
     relationship: formalizes
-    location: The main theorem on Frobenius selection, the spectral-margin obstruction corollary, and the logarithmic and square-root-logarithmic schedule examples.
+    location: The main theorem on Frobenius selection, the spectral-margin obstruction corollary, the sharp dimension-dependent fraction and its attaining diagonal family, and the logarithmic and square-root-logarithmic schedule examples.
     note: Unpublished manuscript.
 
 classification:
@@ -60,10 +64,11 @@ review:
 
 status:
   scope: >-
-    Thirteen comparator targets cover the general matrix dilation theorem,
+    Eighteen comparator targets cover the general matrix dilation theorem,
     exact direction selection at fixed scale, the limiting operator-norm
-    margin, the diagonal obstruction and its quadratic error bound. They also
-    cover the full-matrix derivation of both diagonal recurrences, optimality
+    margin, the diagonal obstruction and its quadratic error bound. The sharp fraction targets prove the universal bound, construct an attaining
+    sample in every square dimension, and show that every positive fraction
+    fails in some dimension. Further targets cover the full-matrix derivation of both diagonal recurrences, optimality
     over the whole operator-norm unit ball, the logarithmic-count counterexample,
     the square-root-logarithmic example, and the scalar and schedule estimates.
   sorry_count: 0
@@ -75,6 +80,16 @@ alignment:
     source: Large-scale selection of the Frobenius direction and vanishing loss for every finite strictly separable rectangular matrix sample.
   - declaration: MuonMargin.Palomar.matrix_slow
     source: Exact convergence to the Frobenius maximizing direction at every fixed data scale under arbitrarily slow late rises.
+  - declaration: MuonMargin.Palomar.spectral_dilation
+    source: The two-scale limit of the actual spectral margin for each fixed finite sample.
+  - declaration: MuonMargin.Palomar.dimension_ratio
+    source: The sharp dimension-dependent lower bound on the selected fraction, for every signed sample and every operator-unit competitor.
+  - declaration: MuonMargin.Palomar.axis_optimum
+    source: Optimality of the identity on the full operator-norm unit ball for the extremal single-matrix sample.
+  - declaration: MuonMargin.Palomar.extremal_margin_fraction
+    source: Attainment of two divided by one plus the square root of the dimension in the large-scale limit of actual matrix iterates.
+  - declaration: MuonMargin.Palomar.arbitrarily_small_fraction
+    source: Failure of every proposed dimension-independent positive margin fraction on an explicit finite square sample.
   - declaration: MuonMargin.Palomar.slow_spectral_margin
     source: The limiting margin in the operator norm in the slow-rise part of the main theorem.
   - declaration: MuonMargin.Palomar.true_matrix_obstruction
