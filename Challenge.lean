@@ -227,14 +227,6 @@ noncomputable def fourMean (p : ℝ → ℝ) (s : ℝ) : ℝ :=
 noncomputable def compactPolar {m r : ℕ} (z : FMatrix m r) : FMatrix m r :=
   spectralMap (fun _ ↦ 1) z
 
-/-- The examples share score one at the candidate limiting direction diag(1,τ). -/
-noncomputable def trapExample (τ b : ℝ) : FMatrix 2 2 := diagonalMatrix (1 - τ*b) b
-
-/-- The two examples have different slopes in the coordinate transverse to diag(1,τ). -/
-noncomputable def trapSample (τ l h : ℝ) (i : Fin 2) : FMatrix 2 2 :=
-  trapExample τ (if i = 0 then l else h)
-
-
 end MuonMargin
 
 @[expose] public section
@@ -254,6 +246,17 @@ def PrescribedRecovery (p : ℝ → ℝ) (ε μ : ℝ) : Prop :=
     ∀ (m r n : ℕ) (A : Fin (n+1) → FMatrix m r), (∃ v, ∀ i, 0 < inner ℝ (A i) v) →
       ∀ w : FMatrix m r, ∃ g > (0:ℝ), SpectralOptimum A g ∧
         (∀ᵐ η ∂law, ScheduleRecovery p A w ε μ g K η) ∧ ∃ η, ScheduleRecovery p A w ε μ g K η
+
+end MuonMargin
+
+namespace MuonMargin
+
+/-- The examples share score one at the candidate limiting direction diag(1,τ). -/
+noncomputable def trapExample (τ b : ℝ) : FMatrix 2 2 := diagonalMatrix (1 - τ*b) b
+
+/-- The two examples have different slopes in the coordinate transverse to diag(1,τ). -/
+noncomputable def trapSample (τ l h : ℝ) (i : Fin 2) : FMatrix 2 2 :=
+  trapExample τ (if i = 0 then l else h)
 
 end MuonMargin
 
