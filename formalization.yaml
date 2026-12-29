@@ -37,11 +37,15 @@ project:
   license: Apache-2.0
 
 sources:
-  - title: A necessary growth condition for spectral margin recovery by Muon
+  - title: Margin selection for polynomial Muon updates
     type: paper
     relationship: formalizes
-    location: The main theorem on Frobenius selection, the spectral-margin obstruction corollary, the sharp dimension-dependent fraction and its attaining diagonal family, and the logarithmic and square-root-logarithmic schedule examples.
-    note: Unpublished manuscript.
+    id: https://github.com/lowrank/muon-margin-lean/blob/main/paper/paper.pdf
+    location: >-
+      Section 4, in particular Theorem 4.2 and Corollary 4.3 specialized
+      to Jordan's coefficients, and the diagonal example and schedule
+      obstruction discussed in Section 7.5.
+    note: The manuscript and its LaTeX sources are in paper/.
 
 classification:
   arxiv: [math.OC, stat.ML]

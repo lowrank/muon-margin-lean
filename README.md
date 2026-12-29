@@ -1,8 +1,12 @@
 # A necessary growth condition for spectral margin recovery by Muon
 
-This project formalizes the paper's main theorem and its obstruction to universal spectral recovery in Lean 4.35. The algorithm is full-batch Muon with the original quintic, zero momentum, the exponential loss and a fixed positive stabilizer. The training sample may consist of any finite collection of strictly separable real rectangular matrices.
+This repository accompanies *Margin selection for polynomial Muon updates*. The Lean 4.35 proofs establish the dilation obstruction and the sharp dimension-dependent margin fraction for Jordan's quintic. They apply to full-batch Muon on any finite strictly separable sample of real rectangular matrices, with zero momentum, exponential loss and a fixed positive stabilizer. The paper also gives analytic proofs of the coefficient-dependent estimates and of spectral-margin recovery in the fixed-point and four-cycle regimes.
 
-## Results
+[Paper (PDF)](paper/paper.pdf) · [LaTeX source](paper/paper.tex) · [Bibliography](paper/paper.bib)
+
+To rebuild the manuscript, run `latexmk -pdf -outdir=build paper.tex` from `paper/`.
+
+## Results in Lean
 
 Write $S_t$ for the sum of the outer steps before iteration $t$. Suppose the steps tend to zero and their sum diverges. Suppose also that the inner count rises by only a bounded amount on each late interval with $S_t-S_j\le 1$.
 

@@ -1,0 +1,2413 @@
+\documentclass[11pt,a4paper]{article}
+\input{research-preamble}
+\hypersetup{citecolor=magenta,pdftitle={Margin selection for polynomial Muon updates},
+  pdfsubject={Polynomial singular-value updates on separable matrix data}}
+\title{Margin selection for polynomial Muon updates}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study how an iterated singular-value polynomial determines the
+margin of a linear classifier trained on separable matrix data.
+The gradient is normalized with a fixed positive stabilizer. If nearly
+every positive scalar input has the same limiting average over prescribed
+sets of counts, then prescribed inner counts and data-dependent outer
+steps recover the operator-norm margin. An attracting fixed point gives
+a deterministic schedule independent of the sample. For a quintic
+$p(s)=as-bs^3+cs^5$, we give coefficient conditions for convergence to
+one and for attraction to a four-cycle. In the latter case the guaranteed
+fraction for long blocks is the ratio of the smallest to the largest of
+three periodic-orbit means. Jordan's coefficients give a ratio of about
+$0.95743$. Conversely, if the count increases by a bounded amount per
+unit of accumulated outer step, large data dilations force the classifier
+towards its Frobenius max-margin direction. In smaller matrix dimension
+$r$ the sharp worst-case fraction in this limit is $2/(1+\sqrt r)$.
+\end{abstract}
+\begin{keywords}
+Implicit bias, Muon, matrix classification, spectral margin, polynomial iteration
+\end{keywords}
+
+\section{Introduction}
+
+A separable sample admits many directions along which the exponential
+loss tends to zero. The optimizer can select among these directions
+through the norm used to measure a gradient step~\cite{gunasekar2018geometry}.
+For a matrix parameter, the polar factor of the negative gradient
+maximizes its score on the operator-norm unit ball. Exact spectral
+descent selects the corresponding margin in multiclass linear
+classification~\cite{fan2025spectral}.
+
+Muon uses a polynomial in the singular values to approximate the polar
+update with matrix products~\cite{jordan2024muon}. If the gradient is
+divided by its Frobenius norm plus a fixed $\varepsilon>0$, its normalized
+singular values approach zero as the gradient vanishes. Thus even the
+linear term of the polynomial can affect the limiting classifier.
+For Jordan's quintic, fixed inner counts give the Frobenius margin
+under the step-size assumptions in~\cite{wu2026spectral}. The same
+work recovers the spectral margin with a growing count for the
+Newton--Schulz cubic, and with a randomized, gradient-dependent
+stabilizer for the quintic. It asks whether the quintic admits spectral
+recovery with a fixed stabilizer.
+
+We treat the polynomial as part of the problem. There are two distinct
+scalar behaviors. If the iterates converge to one with expansion at
+zero and contraction near one, one count schedule and one outer step
+schedule work on every finite separable sample. If the iterates approach
+a cycle, each singular direction can enter at a different point of the
+cycle. Averaging consecutive counts gives the same mean in every
+direction for each input in its basin. A moving gradient can also pass
+through exceptional inputs. We show how to choose the outer steps so
+that the cumulative loss in score stays bounded. The inner counts can
+be fixed in advance. The resulting margin gap is $O(1/S_T)$, where
+$S_T$ is the sum of the outer steps.
+
+For a quintic the scalar estimates can be read from three coefficients.
+The two positive critical points determine a trapping interval, and
+four successive images of a subinterval control a four-cycle. A fixed
+point and a two-cycle can persist as exceptional orbits. Their means
+give the limiting extrema needed for a deterministic long-block
+guarantee. The four-cycle observed for Jordan's
+coefficients~\cite{muonspectral2026} is an application of this test.
+On structured samples we obtain full recovery with four prescribed
+counts per block. Whether a single deterministic schedule gives the
+full margin for this quintic on every real-valued sample remains open.
+
+There is also a necessary condition on any such universal schedule.
+When inner counts can rise by only a bounded amount per unit of outer
+step, dilating the training data keeps the amplified gradient near zero.
+The matrix update then becomes almost parallel to the negative gradient.
+This yields the Frobenius direction and gives a sharp dimensional bound
+on the fraction of the spectral margin that it attains.
+
+\subsection{Model and notation}\label{sec:paper-model}
+
+Let $\mathsf A_i=y_i\mathsf X_i$, $1\le i\le N$, be real matrices of the
+same size. The pairing is $\langle\mathsf A,\mathsf W\rangle_{\rm F}
+=\operatorname{tr}(\mathsf A^\top\mathsf W)$. We use the operator,
+Frobenius, and nuclear norms, denoted by $\|\cdot\|_{\rm op}$,
+$\|\cdot\|_{\rm F}$, and $\|\cdot\|_*$, respectively. Define
+\begin{equation}\label{eq:muon-margin-data}
+ L(\mathsf W)=\frac1N\sum_i e^{-\langle\mathsf A_i,\mathsf W\rangle_{\rm F}},
+ \qquad \gamma_{\rm op}=\max_{\|\mathsf W\|_{\rm op}\le1}
+                     \min_i\langle\mathsf A_i,\mathsf W\rangle_{\rm F}.
+\end{equation}
+We assume strict separability, so $\gamma_{\rm op}>0$.
+For an odd polynomial $p(s)=sP(s^2)$ let $\mathcal P_K$ be the $K$-fold
+iterate of $\mathsf B\mapsto\mathsf B P(\mathsf B^\top\mathsf B)$.
+This replaces a singular value $s$ by $p^{\circ K}(s)$ in the same
+singular vector coordinates. With zero momentum and fixed $\varepsilon>0$,
+the update is
+\begin{equation}\label{eq:mu70-matrix-update}
+ \mathsf B_t=\frac{-\nabla L(\mathsf W_t)}
+                    {\|\nabla L(\mathsf W_t)\|_{\rm F}+\varepsilon},\qquad
+ \mathsf W_{t+1}=\mathsf W_t+\eta_t\mathcal P_{K_t}(\mathsf B_t).
+\end{equation}
+The normalized margin of a nonzero iterate is
+\begin{equation}\label{eq:muon-margin-goal}
+ \rho_t=\frac{\min_i\langle\mathsf A_i,\mathsf W_t\rangle_{\rm F}}
+                     {\|\mathsf W_t\|_{\rm op}} .
+\end{equation}
+We take $\eta_t>0$, $\eta_t\to0$, and $\sum_t\eta_t=\infty$.
+We assume $p'(0)>1$ and $0<p(s)\le M$ for $0<s\le M$ with some
+$M\ge1$. The normalized input singular values all lie in $[0,1]$,
+so these hypotheses bound every iterate. Our principal example is
+\begin{equation}\label{eq:mu70-polynomial}
+ p(s)=as-bs^3+cs^5,\qquad a>1,\quad b,c>0.
+\end{equation}
+
+\section{From singular values to the margin}\label{sec:mu70-polynomial-theory}
+
+Write $R_*=\max_i\|\mathsf A_i\|_*$, $S_T=\sum_{t<T}\eta_t$ and
+$r$ for the smaller matrix dimension. The weights of the exponential
+loss give an identity that we will use throughout,
+\begin{equation}\label{eq:mu70-loss-weights}
+ \pi_i=\frac{e^{-\langle\mathsf A_i,\mathsf W\rangle_{\rm F}}}{N L(\mathsf W)},
+ \qquad
+ \overline{\mathsf A}=\sum_i\pi_i\mathsf A_i
+                       =-\nabla L(\mathsf W)/L(\mathsf W).
+\end{equation}
+Pairing $\overline{\mathsf A}$ with a margin maximizer gives
+$\gamma_{\rm op}\le\|\overline{\mathsf A}\|_*\le R_*$.
+If an update adds $\eta\mathsf E$, the loss ratio is the mean of
+$\exp(-\eta\langle\mathsf A_i,\mathsf E\rangle_{\rm F})$ under
+these weights. The scores have absolute value at most
+$R_*\|\mathsf E\|_{\rm op}$. Hence Hoeffding's lemma gives
+\begin{equation}\label{eq:mu70-log-loss-step}
+ -\log\frac{L(\mathsf W+\eta\mathsf E)}{L(\mathsf W)}
+ \ge \eta\langle\overline{\mathsf A},\mathsf E\rangle_{\rm F}
+        -\tfrac12\eta^2R_*^2\|\mathsf E\|_{\rm op}^2 .
+\end{equation}
+Thus it suffices to control two quantities, the norm of the update
+and its score against the weighted sample.
+
+\subsection{Polynomials with an attracting fixed point}\label{sec:mu70-polynomials}
+We first consider a class for which a single deterministic schedule
+works at every data scale. The proof gives a direct test on the
+polynomial on the unit interval.
+
+\begin{theorem}\label{thm:mu70-fixed-point}
+Let $p$ be an odd polynomial which maps $[0,1]$ into $[0,1]$.
+Suppose $p(s)>s$ on $(0,1)$, $p'(0)>1$, $p(1)=1$ and $p'(1)<1$.
+For every fixed $\eta_0,\varepsilon>0$, take
+\begin{equation}\label{eq:mu70-fixed-schedule}
+  \eta_t=\eta_0/(t+1),\qquad K_t=\lceil\log^2(t+2)\rceil .
+\end{equation}
+For every finite strictly separable sample and every initial matrix,
+\begin{equation}\label{eq:mu70-fixed-rate}
+ -\log L(\mathsf W_T)=\gamma_{\rm op}S_T+O(1),\qquad
+ 0\le\gamma_{\rm op}-\rho_T=O(1/S_T).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Choose $u\in(0,1)$. On $[0,u]$ the ratio $p(s)/s$ extends at zero
+with value $p'(0)>1$. It has minimum $\lambda_0>1$. On $[u,1]$
+the ratio $(1-p(s))/(1-s)$ extends at one with value $p'(1)$.
+It has maximum strictly less than one. Choose a positive upper bound
+$\theta<1$ for this ratio. Once the orbit reaches $[u,1]$ it stays
+there.
+
+Put $j=\lfloor K/2\rfloor$. If the orbit has reached $u$ by step $j$,
+its distance from one at step $K$ is at most $\theta^{K-j}$. Otherwise
+$s\le u\lambda_0^{-j}$. Consequently, for some $C<\infty$ and
+$0<\tau<1$ depending only on $p$,
+\begin{equation}\label{eq:mu70-fixed-scalar}
+ 0\le s(1-p^{\circ K}(s))\le C\tau^K,\qquad 0\le s\le1 .
+\end{equation}
+
+At iteration $t$ write $\mathsf G_t=\nabla L(\mathsf W_t)$ and
+$\mathsf E_t=\mathcal P_{K_t}(\mathsf B_t)$. Its norm is at most
+one. The input associated with a singular value $\sigma$ of
+$\overline{\mathsf A}_t$ is $s=L_t\sigma/(\|\mathsf G_t\|_{\rm F}+\varepsilon)$,
+where $L_t=L(\mathsf W_t)$. Summing \eqref{eq:mu70-fixed-scalar}
+over the singular values gives
+\begin{equation}\label{eq:mu70-cubic-alignment}
+ 0\le \|\overline{\mathsf A}_t\|_*-
+       \langle\overline{\mathsf A}_t,\mathsf E_t\rangle_{\rm F}
+ \le rC\big(R_*+\varepsilon/L_t\big)\tau^{K_t}.
+\end{equation}
+Because $\|\mathsf W_t\|_{\rm op}\le\|\mathsf W_0\|_{\rm op}+S_t$,
+we have $1/L_t\le\exp(R_*(\|\mathsf W_0\|_{\rm op}+S_t))$. This
+grows at most polynomially in $t$, and $\tau^{K_t}$ decays faster
+than any inverse power. Therefore the right-hand side of
+\eqref{eq:mu70-cubic-alignment}, multiplied by $\eta_t$, is summable.
+Summing \eqref{eq:mu70-log-loss-step} and using $\sum_t\eta_t^2<\infty$
+gives $-\log L_T\ge\gamma_{\rm op}S_T-O(1)$. If $m_T$ is the smallest
+score, then
+\[
+  m_T\le-\log L_T\le m_T+\log N
+                \le\gamma_{\rm op}\|\mathsf W_T\|_{\rm op}+\log N .
+\]
+These two bounds prove \eqref{eq:mu70-fixed-rate}.
+\end{proof}
+
+For every $j\ge1$ and $0<b\le1/(2j)$, the degree-$(2j+1)$ polynomial
+\begin{equation}\label{eq:mu70-higher-powers}
+    p(s)=(1+b)s-bs^{2j+1}
+\end{equation}
+satisfies the theorem. Indeed $p(s)-s=bs(1-s^{2j})$ is positive on
+$(0,1)$ and $p'(s)\ge1-2jb\ge0$ on $[0,1]$. Also
+$p'(0)=1+b$ and $p'(1)=1-2jb<1$. The choice $j=1$, $b=1/2$ gives
+the Newton--Schulz cubic.
+
+\begin{corollary}[Comparison with the cubic]\label{prop:mu70-compare}
+Write $p_{\rm NS}(s)=(3s-s^3)/2$. If $p_{\rm NS}(s)\le p(s)\le1$ on $[0,1]$, then
+\eqref{eq:mu70-fixed-rate} also holds for the smaller count
+\begin{equation}\label{eq:mu70-cubic-count}
+ K_t=\left\lceil 2\log(t+2)/\log(3/2)\right\rceil,\qquad
+ \eta_t=\eta_0/(t+1),\quad 0<\eta_0 R_*\le1 .
+\end{equation}
+\end{corollary}
+\begin{proof}
+The cubic is increasing on $[0,1]$, so $p^{\circ K}(s)\ge p_{\rm NS}^{\circ K}(s)$.
+For $0<u\le1$,
+\[
+ \frac{1-p_{\rm NS}(u)}{p_{\rm NS}(u)}\le\frac{2(1-u)}{3u}.
+\]
+After cancelling the positive denominators, this follows from
+$u(1-u)(u+3)\ge0$.
+Iterating gives $s(1-p_{\rm NS}^{\circ K}(s))\le(2/3)^K$, also at $s=0$.
+Now $(2/3)^{K_t}\le(t+2)^{-2}$ and $1/L_t=O(t+1)$ under the
+step restriction. The same sum in \eqref{eq:mu70-cubic-alignment} is finite.
+\end{proof}
+
+For example, the comparison applies to
+$p(s)=p_{\rm NS}(s)+\theta s(1-s^2)^2$ for $0\le\theta\le3/8$.
+Indeed $p\ge p_{\rm NS}$ and $p'(s)=(1-s^2)(3/2+\theta(1-5s^2))\ge0$
+on $[0,1]$, so $p(s)\le p(1)=1$.
+
+A classical application of the comparison is the polar iteration
+of Bj\"orck and Bowie~\cite{bjorck1971polar}. Truncating the binomial series gives an
+odd polynomial of degree $2j+1$,
+\begin{equation}\label{eq:mu70-bjorck}
+ p_j(s)=s\sum_{\ell=0}^{j}4^{-\ell}\binom{2\ell}{\ell}(1-s^2)^\ell,
+ \qquad j\ge1 .
+\end{equation}
+For $0<s\le1$ every term is nonnegative. The first two terms give
+$p_{\rm NS}(s)$, while the infinite sum multiplied by $s$ is
+$s(1-(1-s^2))^{-1/2}=1$. Therefore $p_{\rm NS}(s)\le p_j(s)\le1$, also
+at $s=0$ by continuity. The logarithmic count in
+\eqref{eq:mu70-cubic-count} gives the full margin for every member
+of this family.
+
+\section{Recovery from scalar orbit averages}\label{sec:mu70-recovery}
+
+An oscillating singular value need not have a limit. The polar
+direction can still be recovered if positive singular values have
+the same mean response. Suppose $p$ is an odd polynomial with
+$p'(0)>1$ and $0<p(s)\le M$ for $0<s\le M$, where $M\ge1$.
+Assume that there are finite nonempty sets of counts $I_k$, with
+$\min I_k\ge k$, and a number $\mu>0$ such that
+\begin{equation}\label{eq:mu70-orbit-mean}
+ \lim_{k\to\infty}\frac{1}{|I_k|}\sum_{j\in I_k}p^{\circ j}(s)=\mu
+       \qquad\text{for almost every }s\in(0,1).
+\end{equation}
+For a positive attracting cycle of period $h$ with a full-measure
+basin, take $I_k=\{hk,\ldots,hk+h-1\}$. Then $\mu$ is the average
+of its $h$ points. More generally, if the ordinary Ces\`aro means
+converge to a common $\mu$ almost everywhere, take
+$I_k=\{k,\ldots,2k-1\}$. The mean over this interval is twice the
+mean of the first $2k$ terms minus the mean of the first $k$.
+
+At a parameter $\mathsf W$ write $\mathsf C=-\nabla L(\mathsf W)$,
+$\overline{\mathsf A}=\mathsf C/L(\mathsf W)$ and
+$\mathsf B=\mathsf C/(\|\mathsf C\|_{\rm F}+\varepsilon)$.
+Put $\mathsf E_j(\mathsf W)=\mathcal P_j(\mathsf B)$ and define
+\begin{align}
+ \mathsf D_k(\mathsf W)&=\frac1{|I_k|}\sum_{j\in I_k}\mathsf E_j(\mathsf W),
+                                                        \label{eq:mu70-choice-mean}\\
+ e_k(\mathsf W)&=(\|\mathsf D_k\|_{\rm op}-\mu)_+
+   +\bigl(\mu\|\overline{\mathsf A}\|_*
+            -\langle\overline{\mathsf A},\mathsf D_k\rangle_{\rm F}\bigr)_+ .
+                                                        \label{eq:mu70-choice-error}
+\end{align}
+Here $x_+=\max\{x,0\}$. If \eqref{eq:mu70-orbit-mean} holds at
+every positive singular value of $\mathsf B$, then $\mathsf D_k$
+converges to $\mu$ times the polar factor in a compact singular
+value decomposition of $\mathsf C$. Zero singular values stay zero
+and $e_k(\mathsf W)\to0$. At an arbitrary parameter, a short
+preliminary motion suffices to reach the same estimate.
+
+\begin{lemma}[Reaching a gradient with small error]\label{lem:mu70-prepare}
+Fix a starting parameter, a finite inner count $J\ge1$, and numbers
+$u_0,\delta>0$. There are a rational $0<u<u_0$ and integers $n\ge1$,
+$k\ge J$ with the following property. After $n$ polynomial updates of size
+$u/n$ and count $J$, the resulting parameter $\mathsf V$ satisfies
+$e_k(\mathsf V)<\delta$.
+\end{lemma}
+
+\begin{proof}
+First consider the continuous trajectory
+$\dot{\mathsf W}=\mathsf E_J(\mathsf W)$ from the given parameter.
+The field is real analytic. Indeed $\mathsf C$ never vanishes by
+separability, and an odd polynomial in the singular values acts on a
+matrix $\mathsf B$ as $\mathsf B$ times a polynomial in
+$\mathsf B^\top\mathsf B$. The field is bounded by $M$ in operator
+norm, so this analytic trajectory exists for all positive times.
+
+Along the trajectory, $\mathsf B(v)\to0$ as $v\to\infty$. To see
+this, the quotient $p^{\circ J}(s)/s$ extends continuously to
+$s=0$ with value $p'(0)^J$. It has a positive minimum $c_J$ on
+$[0,1]$. Taking the inner product with $\mathsf C$ gives
+\[
+ -\frac{d}{dv}L(\mathsf W(v))
+ \ge c_J\,\frac{\|\mathsf C\|_{\rm F}^2}{\|\mathsf C\|_{\rm F}+\varepsilon}.
+\]
+Since $\gamma_{\rm op}L/\sqrt r\le\|\mathsf C\|_{\rm F}\le R_*L$,
+where $r$ is the smaller matrix dimension, the right side is at
+least a positive constant times $L^2$. Here we used $L\le L(\mathsf W(0))$.
+Consequently $L\to0$ and $\mathsf B\to0$.
+
+We next show that for almost every time $v\in(0,u_0)$, every positive
+singular value of $\mathsf B(v)$ satisfies~\eqref{eq:mu70-orbit-mean}. The eigenvalues
+of the real analytic symmetric matrix $\mathsf B(v)^\top\mathsf B(v)$
+are locally analytic away from a discrete set. For completeness, let
+$q$ be the maximum number of distinct eigenvalues on the trajectory.
+The sum of the squared Vandermonde products over all $q$-element
+subsets of its eigenvalues, counted with multiplicity, is a symmetric
+polynomial in them. It is therefore analytic in $v$ and is nonzero
+somewhere. Away from its isolated zeros the number of distinct
+eigenvalues and their multiplicities are locally constant. A root of
+multiplicity $j$ is a simple root of the $(j-1)$st derivative of the
+characteristic polynomial in its spectral variable. The analytic
+implicit function theorem now gives the claimed branches.
+
+No positive singular-value branch can be constant on an interval.
+Otherwise for some $s>0$ the analytic function
+$\det(\mathsf B(v)^\top\mathsf B(v)-s^2 I)$ would vanish identically,
+contradicting $\mathsf B(v)\to0$. Each positive branch is thus a
+local change of variable away from isolated critical points. The
+exceptional scalar inputs in~\eqref{eq:mu70-orbit-mean} have
+Lebesgue measure zero, so their inverse images under these branches
+also have measure zero.
+
+Choose such a time $u\in(0,u_0)$. By~\eqref{eq:mu70-choice-error},
+some finite $k\ge J$ gives error less than $\delta$ there. For this
+fixed $k$ the error is continuous, including at rank changes. We
+may therefore take $u$ rational. Explicit Euler with $n$ equal steps
+converges to the trajectory at time $u$ as $n\to\infty$, since the
+field is smooth on its compact neighborhood. These Euler steps are
+precisely the polynomial updates in the statement. For sufficiently large $n$
+they preserve the strict error bound.
+\end{proof}
+
+\begin{theorem}[A deterministic rule for every observed sample]%
+\label{thm:mu70-feedback}
+For every finite strictly separable sample and every initial matrix
+$\mathsf W_0$, the polynomial update~\eqref{eq:mu70-matrix-update} under \eqref{eq:mu70-orbit-mean}, with fixed $\varepsilon>0$,
+admits a deterministic data-dependent choice of
+counts and positive step sizes for which $K_t\to\infty$, $S_T\to\infty$,
+and
+\begin{equation}\label{eq:mu70-exact-recovery}
+ -\log L(\mathsf W_T)=\mu\gamma_{\rm op} S_T+O(1),\qquad
+ \gamma_{\rm op}-\rho_T=O(S_T^{-1}).
+\end{equation}
+Here $S_T=\sum_{t<T}\eta_t$. The same rule applies to every sample.
+\end{theorem}
+
+\begin{proof}
+At stage $b\ge1$, use Lemma~\ref{lem:mu70-prepare} with $J=b$ and
+$u_0=\delta=2^{-b}$. We can take the first successful rational
+$u$ and integers $n,k$ in a fixed enumeration, testing each candidate
+from the current parameter. Perform the selected $n$ steps and call
+their endpoint $\mathsf V_b$. Their total step size, summed over all
+stages, is at most one. The main step of stage $b$ has size $h_b=1/b$.
+
+At $\mathsf V_b$ abbreviate $\mathsf E_i(\mathsf V_b)$ to $\mathsf E_i$ for $i\in I_k$
+and let $\mathsf D=\mathsf D_k(\mathsf V_b)$. The choice of $i$ matters twice. Its displacement enters the
+parameter norm, and its score enters the loss. To control both, form
+the vectors indexed by $I_k$ in the product of Frobenius space and $\mathbb R$,
+\begin{equation}\label{eq:mu70-paired-error}
+ v_i=\bigl(\mathsf E_i-\mathsf D,\,
+            \langle\overline{\mathsf A}(\mathsf V_b),
+                         \mathsf E_i-\mathsf D\rangle_{\rm F}\bigr).
+\end{equation}
+They sum to zero, and their norms are bounded by a sample-dependent
+constant $C_0$, since $\|\mathsf E_i\|_{\rm op}\le M$ and
+$\|\overline{\mathsf A}\|_*\le R_*$. Start with $Z_0=0$. Choose the
+least index minimizing $\langle Z_{b-1},v_i\rangle$, take that
+step, and set $Z_b=Z_{b-1}+h_b v_i$. The minimum is nonpositive, so
+\[
+ \|Z_b\|^2\le\|Z_{b-1}\|^2+C_0^2h_b^2 .
+\]
+Since $\sum_b h_b^2<\infty$, both components of the accumulated
+error are bounded.
+
+Write $H_B=\sum_{b\le B}h_b$. By~\eqref{eq:mu70-choice-error}, the
+mean direction in each stage has norm at most $\mu+2^{-b}$ and
+score at least $\mu\gamma_{\rm op}-2^{-b}$. The first component
+of~\eqref{eq:mu70-paired-error} therefore gives
+$\|\mathsf W\|_{\rm op}\le\mu H_B+O(1)$ after $B$ stages, including
+the preliminary displacements. For the loss, the main step satisfies
+\[
+ -\log\frac{L(\mathsf V_b+h_b\mathsf E_i)}{L(\mathsf V_b)}
+ \ge h_b\langle\overline{\mathsf A}(\mathsf V_b),\mathsf E_i\rangle_{\rm F}
+                    -\tfrac12(MR_*)^2h_b^2
+\]
+by~\eqref{eq:mu70-log-loss-step}. The second component of
+\eqref{eq:mu70-paired-error} controls the sum of the score errors.
+Also $\log L$ is $R_*$-Lipschitz in operator norm, since changing
+the parameter changes each score by at most $R_*$ times that norm.
+Thus all preliminary steps together cost at most $MR_*$ in log loss.
+Summing gives
+\begin{equation}\label{eq:mu70-exact-estimates}
+ -\log L(\mathsf W)\ge\mu\gamma_{\rm op}H_B-O(1),\qquad
+ \|\mathsf W\|_{\rm op}\le\mu H_B+O(1).
+\end{equation}
+An unfinished stage changes the parameter by at most $M(2^{-b}+h_b)$,
+and $S_T=H_B+O(1)$. Write $m_T$ for the smallest score. The definition
+of the loss and that of the optimal margin give
+\[
+ m_T\le -\log L(\mathsf W_T)\le m_T+\log N
+             \le \gamma_{\rm op}\|\mathsf W_T\|_{\rm op}+\log N .
+\]
+Combining this with~\eqref{eq:mu70-exact-estimates} gives the stated
+log loss and $\|\mathsf W_T\|_{\rm op}=\mu S_T+O(1)$. Dividing
+$m_T=\mu\gamma_{\rm op}S_T+O(1)$ by the latter norm proves the
+margin estimate. Each stage is finite, and every count in stage $b$
+is at least $b$. Thus $K_t\to\infty$.
+\end{proof}
+
+If the sample has a unique margin maximizer on the operator-norm unit
+ball, the normalized matrices $\mathsf W_T/\|\mathsf W_T\|_{\rm op}$
+converge to it. Indeed, compactness gives a convergent subsequence of
+every subsequence, and the margin of each such limit is $\gamma_{\rm op}$
+by continuity. In general every limit point is a maximizer.
+
+\subsection{Choices made before training}\label{sec:mu70-prescribed}
+
+We next prescribe all inner counts before receiving the training data.
+We can also prescribe a distribution for the outer steps. In the
+almost-sure estimate, the constants may depend on the draw.
+
+\begin{theorem}[Prescribed inner counts]%
+\label{thm:mu70-prescribed}
+Under \eqref{eq:mu70-orbit-mean}, fix $\varepsilon>0$. One deterministic sequence $K_t\to\infty$
+gives~\eqref{eq:mu70-exact-recovery} for every finite strictly
+separable sample and every initial matrix with a deterministic
+data-dependent choice of step sizes. For the same counts, one
+data-independent law for the step sizes gives~\eqref{eq:mu70-exact-recovery}
+almost surely for each fixed sample and initial matrix. In both cases
+the steps are positive and $S_T\to\infty$.
+\end{theorem}
+
+\begin{proof}
+We first prepare finitely many choices for stage $b$, before any
+training takes place. Consider all samples with size and matrix
+dimensions at most $b$, $R_*\le b$, and $\gamma_{\rm op}\ge1/b$.
+Include stage-starting parameters of operator norm at most
+$b+M(3+\log(b+1))$. This is a compact set $\mathcal X_b$, using the
+disjoint union over the finitely many sizes. The margin is continuous
+in the data by its definition on the compact operator-norm unit ball.
+
+A triple $a=(u,n,k)$, with $0<u<2^{-b}$ rational and $k\ge b$, gives
+$n$ preliminary steps of size $u/n$ and count $b$. Let $e_a(x)$ be
+the error~\eqref{eq:mu70-choice-error} at their endpoint for
+$x\in\mathcal X_b$. For a fixed triple this is continuous. We claim
+there are finitely many triples and probabilities $\alpha_a$ with
+\begin{equation}\label{eq:mu70-uniform-menu}
+ \sup_{x\in\mathcal X_b}\sum_a\alpha_a e_a(x)<2^{-b}.
+\end{equation}
+
+To prove the claim, take any probability measure $\nu$ on
+$\mathcal X_b$. For each $x$, almost every time in $(0,2^{-b})$
+along the count-$b$ flow gives positive singular values at which~\eqref{eq:mu70-orbit-mean} holds,
+by Lemma~\ref{lem:mu70-prepare}. Fubini's theorem gives one such
+time for $\nu$-almost every $x$. Equivalently, one can apply Fubini
+to the measurable condition $e_k(\mathsf W(u))\to0$.
+The errors are bounded uniformly here by a constant depending on $b$.
+Dominated convergence first allows us to choose one finite $k$, then
+to use finitely many equal Euler steps, and finally to take their
+total time rational. Thus some triple satisfies $\int e_a\,d\nu<2^{-b}$.
+
+The probability measures on $\mathcal X_b$ form a compact convex set
+in the weak topology. The strict inequalities $\int e_a\,d\nu<2^{-b}$
+give an open cover, so finitely many triples suffice. The vectors
+$(\int e_a\,d\nu)_a$ for a list of length $m$ form a compact convex
+set disjoint from the closed orthant $[2^{-b},\infty)^m$.
+A strictly separating linear functional has nonnegative coefficients,
+since the orthant is unbounded in every positive coordinate direction.
+Normalize the coefficients to sum to one. Applying the strict bound
+to point masses proves~\eqref{eq:mu70-uniform-menu}.
+
+We next put all these choices into a single list of counts. For each
+triple in turn, list $n$ copies of $b$ followed by the elements of $I_k$ in increasing order.
+If a triple and an index $i$ are selected, give its $n$ preliminary steps
+size $u/n$ and its selected main step size $h_b=1/b$. Give every
+other slot the same small positive step size. To justify this last
+choice, first set those extra sizes to zero. The endpoint is exactly
+$\mathsf V_b+h_b\mathsf E_i$ from the proof of
+Theorem~\ref{thm:mu70-feedback}. For the finite list, each endpoint
+depends continuously on $x$ and the extra size. By compactness we
+can choose one positive extra size so that, for every selection and
+$x\in\mathcal X_b$, the endpoint changes by less than $2^{-b}$ in
+Frobenius norm. We also make the sum of the extra sizes less than
+$2^{-b}$. This finishes the list for stage $b$. An empty
+$\mathcal X_b$ can use a single count $b$ and step $1/b$.
+
+Every fixed sample and its actual stage-starting parameter belong
+to $\mathcal X_b$ eventually. Indeed the total of the preliminary
+and extra step sizes over all stages is at most two. Since every
+update has norm at most $M$, its norm at the start of stage $b$ is at
+most $\|\mathsf W_0\|_{\rm op}+M(3+\log b)$. This lies within the
+chosen bound once $b\ge\|\mathsf W_0\|_{\rm op}$. Finitely many
+earlier stages only affect the constants below.
+
+For the deterministic rule, select the first triple with
+$e_a(x)<2^{-b}$, which exists by~\eqref{eq:mu70-uniform-menu}.
+Use its endpoint with the extra sizes set to zero to choose the
+index by~\eqref{eq:mu70-paired-error}. Outside $\mathcal X_b$ use
+any selection. The actual endpoint error of at most $2^{-b}$
+adds a summable amount to the norm and the log loss, stage by stage.
+Thus~\eqref{eq:mu70-exact-estimates} holds exactly as before.
+
+For the second assertion, independently in each stage draw a triple
+with probabilities $\alpha_a$ and then draw $i$ uniformly from its set $I_k$. All draws can be made before training. For a fixed
+sample, conditional on the preceding stages, the expected error of
+the chosen triple is at most $2^{-b}$ eventually, by
+\eqref{eq:mu70-uniform-menu}. Consequently $\sum_b e_a(x_b)<\infty$
+almost surely, where $x_b$ contains the actual parameter at the
+start of stage $b$. Conditional also on the chosen triple, the
+vectors~\eqref{eq:mu70-paired-error} have mean zero. Their weighted
+partial sums are therefore a martingale bounded in $L^2$, since the
+vectors are bounded for this sample and $\sum_b h_b^2<\infty$.
+The martingale converges almost surely. On that event both errors
+in~\eqref{eq:mu70-exact-estimates} remain bounded. The endpoint
+errors are summable as well. Inside a stage the total step size is
+at most $h_b+2^{1-b}$, so the estimates again extend to every iterate.
+\end{proof}
+
+It follows that one deterministic schedule fixed in advance gives
+full recovery simultaneously on any prescribed countable collection
+of samples. Indeed, the intersection of their probability-one events
+still has probability one. For example, one may take all finite separable samples and starting
+matrices with rational entries. More generally, for any prescribed probability
+law on finite separable samples, Fubini's theorem gives a deterministic
+realization that works for almost every sample under that law.
+
+Whether one deterministic choice of \emph{both} sequences, independent
+of the data, works for every real-valued sample remains open.
+For an oscillating polynomial, the scalar hypothesis allows exceptional
+inputs. Corollary~\ref{cor:mu70-jordan} gives a concrete instance.
+The constructions above give no upper bound on
+the number of preliminary steps or on the inner counts. Accordingly,
+\eqref{eq:mu70-exact-recovery} is a rate in accumulated outer step
+size.
+
+\section{When the linear term selects the Frobenius margin}
+\label{sec:mu70-count-growth}
+
+The obstruction depends only on how the polynomial acts near zero
+and on positivity of its bounded iterates. Throughout this section
+$p$ is any odd polynomial with $\lambda=p'(0)>1$ and
+$0<p(s)\le M$ on $(0,M]$, where $M\ge1$. If
+\begin{equation}\label{eq:mu70-linear-order}
+              p(s)=\lambda s+O(s^{2h+1})\qquad(s\downarrow0)
+\end{equation}
+for an integer $h\ge1$, then the order of this remainder also controls
+the error in the limiting direction. Every polynomial in our class
+satisfies \eqref{eq:mu70-linear-order} with $h=1$.
+
+\begin{lemma}\label{lem:mu70-response-general}
+Write $x=\lambda^Ks$. There are constants $C,x_0,b_0>0$, depending
+only on $p$, such that for $s\in[0,1]$ and every $K\ge0$,
+\begin{align}
+ |p^{\circ K}(s)-x|&\le C x^{2h+1} &&(x\le x_0),\label{eq:mu70-rise-scalar}\\
+ p^{\circ K}(s)&\ge b/2 &&(x\ge b,\ 0<b\le b_0).\label{eq:mu70-rise-floor}
+\end{align}
+\end{lemma}
+\begin{proof}
+Put $u_i=p^{\circ i}(s)$ and $x_i=\lambda^i s$. On a neighborhood
+of zero, $|p(u)-\lambda u|\le B u^{2h+1}$. If $u_i\le2x_i$
+for $i<j$ and $2x_j$ is in this neighborhood, telescoping gives
+\[
+ |u_j-x_j|\le B\,2^{2h+1}\sum_{i<j}\lambda^{j-1-i}x_i^{2h+1}
+ \le \frac{B\,2^{2h+1}}{\lambda(\lambda^{2h}-1)}x_j^{2h+1}.
+\]
+Denote the last coefficient by $C$. Choose $x_0$ so that $[0,2x_0]$ lies in the neighborhood and
+$Cx_0^{2h}\le1/2$. Induction yields \eqref{eq:mu70-rise-scalar}.
+
+Choose $u>0$ such that $p(z)\ge z$ on $[0,u]$. By positivity,
+$\min_{[u,M]}p>0$. We can therefore choose $b_0>0$ such that
+$\lambda b_0\le x_0$ and $[b/2,M]$ is forward invariant for every
+$b\le b_0$. If $s\ge b$ this proves \eqref{eq:mu70-rise-floor}.
+Otherwise let $i$ be the first index with $x_i\ge b$. Then
+$b\le x_i<\lambda b$, so \eqref{eq:mu70-rise-scalar} gives
+$u_i\ge b/2$, and forward invariance gives the claim at $K$.
+\end{proof}
+
+Write $S_t=\sum_{j<t}\eta_j$ and $\ell=\log p'(0)$. Suppose
+$\eta_t>0$, $\eta_t\to0$ and $S_t\to\infty$. We allow the counts to
+decrease between steps. Our assumption restricts how far they can rise
+during an interval of training. For some $D\ge0$, $v>0$ and $t_0$,
+\begin{equation}\label{eq:mu70-general-rise}
+ \ell(K_t-K_j)\le D+v(S_t-S_j),\qquad t\ge j\ge t_0 .
+\end{equation}
+This holds exactly when the upward changes in $K$ are bounded on late
+intervals of $S$-length at most one. Indeed, on a tail with
+$\eta_t\le1/2$, split any interval greedily into pieces of length at
+most one. Each piece except the last has length greater than $1/2$.
+If the count rises by at most $B$ on each piece, their sum gives
+\eqref{eq:mu70-general-rise} with $D=\ell B$ and any positive $v\ge2\ell B$.
+
+\begin{theorem}[Selection of the Frobenius margin under dilation]%
+\label{thm:mu70-rise}
+Fix a finite strictly separable sample. Let $g$ be its Frobenius
+max-margin and $\mathsf U$ its Frobenius unit max-margin direction.
+Train on the signed examples $\alpha\mathsf A_i$, from a fixed
+initial matrix, using \eqref{eq:mu70-matrix-update} with fixed $\varepsilon>0$.
+If \eqref{eq:mu70-general-rise} holds, then for every sufficiently
+large $\alpha$ the loss tends to zero and
+\begin{equation}\label{eq:mu70-dilated-direction}
+ \limsup_{t\to\infty}
+ \left\|\frac{\mathsf W_t}{\|\mathsf W_t\|_{\rm F}}-\mathsf U\right\|_{\rm F}
+ \le C/\alpha^h .
+\end{equation}
+If \eqref{eq:mu70-general-rise} holds for every $v>0$ with the same
+$D$, then the loss tends to zero and the normalized matrices converge
+to $\mathsf U$ at every fixed $\alpha>0$.
+\end{theorem}
+
+\begin{proof}
+Let $R=\max_i\|\mathsf A_i\|_{\rm F}$, $r$ be the smaller matrix
+dimension and $m_0=g/\sqrt r$. In this proof $L_t$ is the loss on
+the scaled sample. The negative gradient equals
+$\alpha L_t\overline{\mathsf A}_t$, with
+$\overline{\mathsf A}_t$ a probability-weighted mean of the original
+signed examples. Pairing with $\mathsf U$ gives
+$g\le\|\overline{\mathsf A}_t\|_{\rm F}\le R$. In particular its largest
+singular value is at least $m_0$.
+
+Put $x_t=\alpha\lambda^{K_t} L_t/\varepsilon$. If $\sigma$ is a
+singular value of the weighted mean, the corresponding amplified
+input is
+\[
+ \lambda^{K_t}s
+ =\frac{x_t\sigma}{1+x_t\|\overline{\mathsf A}_t\|_{\rm F}/\lambda^{K_t}}.
+\]
+Take $q=12v/(\alpha m_0^2)$ small enough that $qR\le1$ and
+$m_0q/2\le b_0$. When $x_t\ge q$, the largest amplified input is at
+least $m_0q/2$. Its response is therefore at least $m_0q/4$.
+All responses are nonnegative. Writing $\mathsf E_t$ for the
+polynomial update direction, we obtain
+\[
+ a_t:=\langle\overline{\mathsf A}_t,\mathsf E_t\rangle_{\rm F}
+ \ge m_0^2q/4\qquad(x_t\ge q).
+\]
+
+Apply the log-loss bound~\eqref{eq:mu70-log-loss-step} with the
+actual step norm and the scaled examples. It gives
+\begin{equation}\label{eq:mu70-rise-loss}
+ \log L_{t+1}-\log L_t
+ \le-\alpha\eta_t a_t+
+ \tfrac12\alpha^2 R^2\eta_t^2\|\mathsf E_t\|_{\rm F}^2 .
+\end{equation}
+Since $\|\mathsf E_t\|_{\rm F}\le M\sqrt r$ and $\eta_t\to0$,
+the log loss increases by at most $v\eta_t$ on each late step and
+decreases by at least $2v\eta_t$ when $x_t\ge q$.
+If $x_i>q$ for every $i\ge j$, summing these inequalities and
+using~\eqref{eq:mu70-general-rise} gives
+$\log(x_t/x_j)\le D-v(S_t-S_j)\to-\infty$. Hence there are
+arbitrarily late crossings below $q$. For $x_t>q$ take the last
+$j<t$ with $x_j\le q$. Only the step at $j$ can increase the loss,
+so $\log(x_t/x_j)\le D+2v\eta_j$. Consequently, eventually
+\[
+ x_t\le\delta_\alpha:=2e^Dq .
+\]
+
+Each amplified input now equals $c_t\sigma$ with $0<c_t\le\delta_\alpha$.
+For large $\alpha$, $R\delta_\alpha\le x_0$. By
+\eqref{eq:mu70-rise-scalar} each response lies between
+$(1-\theta)c_t\sigma$ and $(1+\theta)c_t\sigma$, where
+$\theta=C(R\delta_\alpha)^{2h}<1/2$. Summing along the singular
+vectors, and using $\|\overline{\mathsf A}_t\|_{\rm F}\ge g$, gives
+\[
+ a_t\ge(1-\theta)c_t\|\overline{\mathsf A}_t\|_{\rm F}^2
+       \ge (1-2\theta)g\|\mathsf E_t\|_{\rm F}.
+\]
+
+Let $h_t=\eta_t\|\mathsf E_t\|_{\rm F}$ and $H_T=\sum_{t<T}h_t$.
+If $H_T$ stayed bounded, then the parameters would stay bounded
+and the loss would be bounded below. The largest normalized
+singular input would then be bounded below as well. The scalar
+threshold estimate would give $h_t\ge c\eta_t$ for some $c>0$,
+contrary to $S_T\to\infty$. Thus $H_T\to\infty$ and, since
+$h_t\to0$, $\sum_{t<T}h_t^2=o(H_T)$. Summing
+\eqref{eq:mu70-rise-loss} first gives
+$\liminf_T(-\log L_T)/(\alpha H_T)\ge(1-2\theta)g$, hence $L_T\to0$.
+Since the smallest unscaled score is at least
+$-\log(NL_T)/\alpha$ and $\|\mathsf W_T\|_{\rm F}\le H_T+\|\mathsf W_0\|_{\rm F}$,
+the normalized Frobenius margin has limit inferior at least $(1-2\theta)g$.
+
+To identify the direction, let $\mathsf A_*$ be the point of smallest
+Frobenius norm in the convex hull of the signed examples. Minimizing
+along a segment gives
+$\langle\mathsf A-\mathsf A_*,\mathsf A_*\rangle_{\rm F}\ge0$ for
+every $\mathsf A$ in the hull. Thus $g=\|\mathsf A_*\|_{\rm F}$ and
+$\mathsf U=\mathsf A_*/g$. Indeed, every unit matrix $\mathsf V$ has
+margin at most $\langle\mathsf A_*,\mathsf V\rangle_{\rm F}$, whereas
+$\mathsf U$ has margin at least $g$. Expanding
+$\|\mathsf V-\mathsf U\|_{\rm F}^2$ now gives the bound
+$2\sqrt{\theta}=O(\alpha^{-h})$ in~\eqref{eq:mu70-dilated-direction}. Under the
+last hypothesis fix $\alpha$ and let $v\downarrow0$. The common $D$
+keeps $\delta_\alpha=24e^Dv/(\alpha m_0^2)$ arbitrarily small.
+\end{proof}
+
+For a single example $\alpha\operatorname{diag}(2,1)$, the Frobenius
+direction has spectral margin $5\alpha/2$, whereas the optimal margin
+is $3\alpha$. Thus a schedule satisfying~\eqref{eq:mu70-general-rise}
+cannot recover the spectral margin on every sample. A successful
+universal schedule with vanishing outer steps must have arbitrarily
+large count increases on intervals with $S_t-S_j\le1$.
+
+For this diagonal example and zero initialization, the dependence on
+the data scale can be read more precisely. Each late update has
+diagonal entries $2c_t(1+e_{1,t}),\,c_t(1+e_{2,t})$ with
+$|e_{j,t}|\le\theta=O(\alpha^{-2h})$. As $H_T\to\infty$ we have
+$\sum_t\eta_t c_t=\infty$, so finite initial contributions disappear
+in the ratio of the two diagonal entries of $\mathsf W_T$. Their
+ratio (second to first) is eventually $1/2+O(\alpha^{-2h})$, with
+the error understood in limit superior at each fixed scale.
+The attained spectral margin fraction is two plus this ratio, divided
+by three. Thus its distance from $5/6$ is $O(\alpha^{-2h})$.
+
+\begin{corollary}[The sharp fraction in each matrix dimension]%
+\label{cor:mu70-rank-fraction}
+Let $r$ be the smaller matrix dimension. After taking late training
+times at each fixed data scale and then letting the scale grow, the
+attained fraction of the optimal spectral margin is
+\[
+ F_* = \frac{g}{\gamma_{\rm op}\|\mathsf U\|_{\rm op}}
+       \ge \frac{2}{1+\sqrt r}.
+\]
+The single matrix $\operatorname{diag}(1+\sqrt r,1,\ldots,1)$
+attains equality. In particular these schedules have no positive
+dimension-independent guarantee.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:mu70-rise} and continuity, for every tolerance
+$\tau>0$ all sufficiently large scales give a margin fraction
+within $\tau$ of $F_*$ at every sufficiently late time.
+Let $\mathsf V$ maximize the margin on the operator-norm unit ball.
+The proof of the theorem showed that $g\mathsf U$ is in the convex
+hull of the signed examples. Hence
+$\gamma_{\rm op}\le g\langle\mathsf U,\mathsf V\rangle_{\rm F}$.
+The Frobenius reflection
+$\mathsf V'=2\langle\mathsf U,\mathsf V\rangle_{\rm F}\mathsf U-\mathsf V$
+satisfies $\|\mathsf V'\|_{\rm F}=\|\mathsf V\|_{\rm F}$. Therefore
+\[
+ 2|\langle\mathsf U,\mathsf V\rangle_{\rm F}|\,\|\mathsf U\|_{\rm op}
+ \le \|\mathsf V'\|_{\rm op}+\|\mathsf V\|_{\rm op}
+ \le \|\mathsf V\|_{\rm F}+\|\mathsf V\|_{\rm op}
+ \le 1+\sqrt r.
+\]
+This proves the bound. For $\mathsf A=\operatorname{diag}(a,1,\ldots,1)$
+with $a=1+\sqrt r$, the identity attains the optimal score $a+r-1$.
+The Frobenius direction rescaled to operator norm one is
+$\mathsf A/a$, whose score is $(a^2+r-1)/a$. Their ratio is
+$2/(1+\sqrt r)$.
+\end{proof}
+
+\section{Prescribed blocks of consecutive counts}\label{sec:mu70-prescribed-blocks}
+
+There is a second way to use scalar averages. If all starting values
+satisfy uniform upper and lower bounds for their averages, one can
+give an explicit schedule and a bound on the fraction of the margin.
+The two bounds can differ when the scalar iteration has repelling
+periodic points.
+
+For the polynomials in Section~\ref{sec:paper-model}, put
+\[
+ \lambda=p'(0),\qquad \ell=\log\lambda,\qquad
+ \Lambda=\max\{2,\max_{|s|\le M}|p'(s)|\}.
+\]
+Choose $A,s_{\min}>0$ such that
+\begin{equation}\label{eq:mu70-absorbing}
+  \lambda^K s\ge A,\quad 0\le s\le1
+             \quad\Longrightarrow\quad p^{\circ K}(s)\in[s_{\min},M] .
+\end{equation}
+Such constants exist by Lemma~\ref{lem:mu70-response-general}.
+Starting at $t_0=0$, take blocks of lengths $m_b\ge1$ with
+$t_{b+1}=t_b+m_b$. In block $b$ prescribe
+\begin{equation}\label{eq:mu70-long-block}
+ K_{t_b+i}=\kappa_b+i\quad(0\le i<m_b),\qquad
+ H_b=\sum_{i<m_b}\eta_{t_b+i}.
+\end{equation}
+Let $F_m(s)=m^{-1}\sum_{i=0}^{m-1}p^{\circ i}(s)$.
+
+\begin{theorem}[A guarantee from uniform scalar averages]\label{thm:mu70-uniform-blocks}
+Assume $S_T\to\infty$, and that the ratio of the largest to the
+smallest outer step within block $b$ tends to one. Suppose
+\begin{equation}\label{eq:mu70-block-limits}
+ H_b\Lambda^{\kappa_b+m_b}\longrightarrow0,\qquad
+ \kappa_b\ell-MR_*S_{t_b}\longrightarrow\infty .
+\end{equation}
+For any finite strictly separable sample and any initial matrix, put
+\[
+ u=\limsup_b\max_{[0,M]} F_{m_b},\qquad
+ v=\liminf_b\min_{[s_{\min},M]} F_{m_b}.
+\]
+If $v>0$, then $L(\mathsf W_T)\to0$ and
+$\liminf_T\rho_T\ge(v/u)\gamma_{\rm op}$.
+\end{theorem}
+\begin{proof}
+First compare every update in the block with the one obtained at
+its initial parameter. Since its operator norm is at most $M$, each
+score changes by at most $MR_*H_b$ over the block. Write
+$\mathsf C_t=-\nabla L(\mathsf W_t)$ and $L_t=L(\mathsf W_t)$.
+The exponential weights in~\eqref{eq:mu70-loss-weights} give
+\[
+ \|\mathsf C_t-\mathsf C_{t_b}\|_{\rm F}
+ \le R_* L_{t_b}(e^{MR_*H_b}-1).
+\]
+Normalization changes this bound by a factor at most
+$2/(\|\mathsf C_{t_b}\|_{\rm F}+\varepsilon)$, by the triangle
+inequality. Since $\|\mathsf C_{t_b}\|_{\rm F}\ge
+L_{t_b}\gamma_{\rm op}/\sqrt r$, we obtain
+$\|\mathsf B_t-\mathsf B_{t_b}\|_{\rm F}=O(H_b)$.
+
+One scalar iteration can amplify a perturbation by at most $\Lambda$
+in Frobenius norm. Indeed, for symmetric $X,Y$ with eigenbases
+$u_i,v_j$ and eigenvalues $x_i,y_j$, the $(u_i,v_j)$ entry of
+$p(X)-p(Y)$ is $(p(x_i)-p(y_j))\langle u_i,v_j\rangle$. Squaring
+and summing proves the Lipschitz bound on $[-M,M]$. For rectangular
+matrices apply it to the symmetric matrices with off-diagonal blocks
+$\mathsf B,\mathsf B^\top$ and zero diagonal blocks. Oddness gives
+the required update in the off-diagonal block. By
+\eqref{eq:mu70-block-limits}, the error after any count in the block
+is at most $O(H_b)\Lambda^{\kappa_b+m_b}=o(1)$. The step sizes within
+the block also have ratio tending to one. The displacement divided
+by $H_b$ therefore differs by $o(1)$ in Frobenius norm from
+\begin{equation}\label{eq:mu70-frozen-mean}
+ \mathsf F_b=\frac1{m_b}\sum_{i<m_b}
+                    \mathcal P_{\kappa_b+i}(\mathsf B_{t_b}) .
+\end{equation}
+
+Now all terms have the same singular vectors. Each singular response
+of $\mathsf F_b$ is $F_{m_b}(p^{\circ\kappa_b}(s))$, hence at most
+$u+o(1)$. A singular value $\sigma$ of $\overline{\mathsf A}_{t_b}$
+gives $s=\sigma/(\|\overline{\mathsf A}_{t_b}\|_{\rm F}+\varepsilon/L_{t_b})$.
+By~\eqref{eq:mu70-absorbing}, its response is at least $v-o(1)$ if
+\[
+ \sigma\ge \tau_b=A\lambda^{-\kappa_b}(R_*+\varepsilon/L_{t_b}).
+\]
+Since $1/L_{t_b}\le\exp(R_*(\|\mathsf W_0\|_{\rm op}+MS_{t_b}))$,
+\eqref{eq:mu70-block-limits} implies $\tau_b\to0$. Singular values
+below $\tau_b$ sum to at most $r\tau_b$, and their responses are
+nonnegative. Thus the actual displacement divided by $H_b$ has
+norm at most $u+o(1)$ and score against $\overline{\mathsf A}_{t_b}$
+at least $v\gamma_{\rm op}-o(1)$.
+
+Apply~\eqref{eq:mu70-log-loss-step} to the entire block. Its quadratic
+error is $O(H_b^2)$. Since $H_b\to0$ and $\sum_b H_b=\infty$,
+these errors sum to $o(S_T)$, as do the terms $H_b o(1)$.
+A partial last block changes the norm by at most $MH_b$ and each
+score by at most $MR_*H_b$. We obtain
+\[
+ -\log L_T\ge v\gamma_{\rm op} S_T-o(S_T),\qquad
+ \|\mathsf W_T\|_{\rm op}\le u S_T+o(S_T) .
+\]
+The minimum score is at least $-\log(NL_T)$, which gives the claim.
+\end{proof}
+
+
+\section{The scalar iteration for a quintic}\label{sec:mu70-cycle}
+
+Consider the quintic $p(s)=as-bs^3+cs^5$ in~\eqref{eq:mu70-polynomial}.
+Its slope $a$ determines how fast inner iteration amplifies a small
+singular value. Its other two coefficients determine what happens
+once that value has grown. We first give a condition under which the
+iteration converges to one. We then consider an open set of
+coefficients for which almost every positive orbit approaches a
+four-cycle.
+
+\subsection{Convergence to one}
+
+\begin{corollary}\label{cor:mu70-quintic-fixed}
+Suppose $a=1+b-c$, $b>2c$, and
+\[
+ a-3bv_0+5cv_0^2\ge0,\qquad v_0=\min\{1,3b/(10c)\}.
+\]
+Then Theorem~\ref{thm:mu70-fixed-point} applies. More explicitly,
+put $\delta=3(b-2c)/4$. The conclusion~\eqref{eq:mu70-fixed-rate}
+also holds with harmonic steps and
+\begin{equation}\label{eq:mu70-quintic-fixed-count}
+ K_t=\left\lceil\frac{2(1+\eta_0R_*)\log(t+2)}{\log(1+\delta)}\right\rceil .
+\end{equation}
+\end{corollary}
+\begin{proof}
+The hypothesis is the minimum test for $p'$ on $[0,1]$, since $p'$
+is quadratic in $s^2$. Thus $p$ increases from zero to one. Also
+\[
+ p(s)-s=s(1-s^2)(b-c-cs^2),\qquad p'(1)=1-2(b-2c) .
+\]
+It follows that $0<\delta\le3/8$. For $0<s\le1/2$ the first
+identity gives $p(s)\ge(1+\delta)s$. For $1/2\le s\le1$, divide
+by $1-s$ and use $s(1+s)\ge3/4$ to get
+$1-p(s)\le(1-\delta)(1-s)$. If the orbit reaches $1/2$ by step
+$\lfloor K/2\rfloor$, the latter estimate applies for at least
+$K/2$ steps. Otherwise $s\le(1+\delta)^{-\lfloor K/2\rfloor}/2$.
+In both cases,
+\[
+ s(1-p^{\circ K}(s))\le(1+\delta)^{-K/2}.
+\]
+In~\eqref{eq:mu70-cubic-alignment}, $1/L_t=O((t+2)^{\eta_0R_*})$.
+Hence the count in~\eqref{eq:mu70-quintic-fixed-count} makes the
+alignment error $O((t+2)^{-1})$. Its product with $\eta_t$ is
+summable, as required.
+\end{proof}
+
+\subsection{An attracting four-cycle}
+
+Suppose $9b^2>20ac$. The two positive critical points and their critical
+values are
+\begin{equation}\label{eq:mu70-extrema}
+ r_\pm=\sqrt{\frac{3b\pm\sqrt{9b^2-20ac}}{10c}},
+ \qquad M=p(r_-),\qquad m_p=p(r_+).
+\end{equation}
+The critical orbit $u_0=r_+$, $u_{j+1}=p(u_j)$ starts with $u_1=m_p$.
+We assume
+\begin{equation}\label{eq:mu70-quintic-entry}
+ M\ge1,\quad cM^2<b,\quad
+ r_-<m_p<r_+<u_2<M,\quad p(M)<u_2 .
+\end{equation}
+The decreasing branch has a unique fixed point $z$ between $m_p$ and
+$r_+$, since $p(m_p)=u_2>m_p$ and $p(r_+)=m_p<r_+$.
+Solving $p(z)=z$ on this branch gives
+\begin{equation}\label{eq:mu70-quintic-fixed-root}
+ z^2=\frac{b-\sqrt{b^2-4c(a-1)}}{2c}.
+\end{equation}
+Here the smaller root is selected because $p(s)-s$ crosses zero
+with negative derivative at $z$.
+
+The next condition places the successive images of $m_p$ on the
+two sides of the turning point,
+\begin{equation}\label{eq:mu70-quintic-order}
+ m_p<u_5<u_3<z,\qquad \max\{u_4,u_8\}<r_+<u_6 .
+\end{equation}
+For $0\le j<4$ let
+\begin{equation}\label{eq:mu70-boxes}
+ I_j=[\min(u_{1+j},u_{5+j}),\max(u_{1+j},u_{5+j})] .
+\end{equation}
+We write $D(I)=\max_{s\in I}|p'(s)|$. On a positive interval one
+need only evaluate $|a-3bs^2+5cs^4|$ at the two endpoints and at
+$\sqrt{3b/(10c)}$ if it lies in the interval.
+
+\begin{lemma}[The scalar attractor]\label{prop:mu70-cycle}
+Assume \eqref{eq:mu70-quintic-entry} and \eqref{eq:mu70-quintic-order}.
+Let $T=p^{\circ2}$ and let $d\in(m_p,z)$ satisfy $p(d)=r_+$.
+There is a unique $w\in(m_p,d)$ such that $T(w)=w$. If
+\begin{equation}\label{eq:mu70-quintic-slopes}
+ p'(z)<-1,\qquad T'(w)<-1,\qquad \prod_{j=0}^3D(I_j)<1 ,
+\end{equation}
+then every point of $(0,M]$ approaches a cycle of exact period four
+unless it eventually reaches $z$ or the two-cycle $w,p(w)$.
+The exceptional set is countable. The four-cycle has mean
+$\mu=F_4(\xi)$, where $\xi$ is the unique fixed point of
+$p^{\circ4}$ on $I_0$ and
+$F_j(s)=j^{-1}\sum_{i=0}^{j-1}p^{\circ i}(s)$.
+\end{lemma}
+
+\begin{proof}
+We first reduce to $[m_p,u_2]$. On $(0,r_-]$, $p(s)/s$ decreases
+to $M/r_->1$. Thus every positive orbit leaves $(0,r_-)$.
+By monotonicity on either side of $r_+$ and
+\eqref{eq:mu70-quintic-entry}, $p([r_-,M])\subset[m_p,M]$ and
+$p([m_p,M])=[m_p,u_2]$. This last interval is invariant. On it
+$p$ sends each of $[m_p,z]$ and $[z,u_2]$ into the other, since
+$p(u_2)=u_3<z$.
+
+On $[m_p,z]$ the map $T$ decreases up to $d$ and then increases to
+$z$. Its minimum is $T(d)=m_p$. Since $p(u_3)=u_4<r_+$, we have
+$d<u_3=T(m_p)$. The decreasing branch therefore crosses the diagonal
+once, at $w$. Also $u_5<d$, since $p(u_5)=u_6>r_+$. In particular
+$T$ preserves $[m_p,u_3]$. On this interval
+$u_7=T(u_5)$ satisfies $u_7>d$, because $p(u_7)=u_8<r_+$.
+There is a unique $d_1\in(m_p,w)$ such that $T(d_1)=d$,
+and $T(u_5)>d$ gives $u_5<d_1$. Thus $T$ sends each of the two
+halves $[m_p,w]$ and $[w,u_3]$ into the other. On
+$[m_p,w]$ the return map $G=T^{\circ2}$ decreases to $G(d_1)=m_p$
+and then increases to $G(w)=w$.
+
+Since $G(m_p)=u_5<d_1$, the decreasing branch gives
+\[
+ G([m_p,d_1])=[m_p,u_5]=I_0,\qquad G(I_0)\subset I_0 .
+\]
+The four images $p^{\circ j}(I_0)$ lie, respectively, in
+$[m_p,w)$, $(r_+,u_2]$, $(d,z)$, and $(z,r_+)$. The map $p$ is
+monotone on each image. Its endpoints are therefore given
+by~\eqref{eq:mu70-boxes}. The derivative
+of $G$ on $I_0$ is bounded in absolute value by the product
+in~\eqref{eq:mu70-quintic-slopes}. The contraction theorem gives
+$\xi$. Since the four intervals are disjoint, its period is four.
+
+It remains to show that the orbit reaches these intervals.
+Every increasing branch $H$ of an iterate has negative Schwarzian
+derivative in its interior, since the four roots $z_i$ of $p'$ are
+real and simple. Indeed
+\[
+ \mathcal Sp=\left(\frac{p''}{p'}\right)'
+               -\tfrac12\left(\frac{p''}{p'}\right)^2
+       =-\sum_i(s-z_i)^{-2}-\tfrac12\left(\sum_i(s-z_i)^{-1}\right)^2<0 ,
+\]
+and the Schwarzian chain rule preserves this sign under
+composition~\cite[Ch.~III]{demelo1993dynamics}. In particular,
+\[
+ \left(\frac1{\sqrt{H'}}\right)''=-\frac{\mathcal SH}{2\sqrt{H'}}>0 .
+\]
+Suppose the left endpoint of the branch is a critical point below
+the diagonal and the right endpoint is a fixed point with derivative
+greater than one. Convexity shows that $\{H'\ge1\}$ is an interval
+containing the right endpoint. Thus $H(s)-s$ first decreases and
+then increases to zero. It is strictly negative in the interior.
+
+Apply this observation first to $T$ on $[d,z]$, then to $G$ on
+$[d_1,w]$. The endpoint derivatives are $p'(z)^2$ and $T'(w)^2$.
+Every point of $(u_3,z)$ enters $[m_p,u_3]$ under $T$, since
+otherwise its decreasing iterates would converge to a fixed point
+in $[u_3,z)$. Likewise every point of $[m_p,w)$ enters $[m_p,d_1]$
+under $G$, and its next image is in $I_0$. The interchange of
+halves now accounts for every point except those which eventually
+reach $z,w,p(w)$. Their preimages form a countable set because a
+nonconstant polynomial has finite fibers.
+\end{proof}
+
+The two-cycle can also be found directly from the coefficients.
+Let $x=w$, $y=p(w)$, $v=xy$, and $U=x^2+y^2$. Subtracting the
+equations $y/x=a-bx^2+cx^4$ and $x/y=a-by^2+cy^4$, then
+dividing by $y^2-x^2$, gives $1/v=b-cU$. Substitution back gives
+$U/v=a-cv^2$. Hence
+\begin{equation}\label{eq:mu70-quintic-two}
+ c^2v^4-acv^2+bv-1=0,\qquad
+ \nu:=\frac{x+y}{2}=\frac12\sqrt{(a+2)v-cv^3}.
+\end{equation}
+The required root is the one for which
+$x=(\sqrt{U+2v}-\sqrt{U-2v})/2$ lies in $(m_p,d)$ and
+$y=p(x)>z$. Uniqueness follows from the decreasing branch of $T$.
+This gives a coefficient test also for $T'(w)=p'(x)p'(y)$.
+
+\begin{corollary}[Recovery for a quintic with a four-cycle]\label{cor:mu70-quintic-recovery}
+Under the assumptions of Lemma~\ref{prop:mu70-cycle}, the
+recovery estimate~\eqref{eq:mu70-exact-recovery} holds on every
+finite strictly separable sample for prescribed counts and
+data-dependent outer steps. A single law for the steps suffices
+almost surely for each fixed sample and initial matrix. The dilation
+estimate~\eqref{eq:mu70-dilated-direction} holds with $h=1$ under
+\eqref{eq:mu70-general-rise}.
+\end{corollary}
+\begin{proof}
+On the full-measure basin, the mean over $4k,4k+1,4k+2,4k+3$
+converges to $\mu$. This verifies the hypothesis of
+Theorem~\ref{thm:mu70-prescribed}. The first nonlinear term at zero
+is $-bs^3$, so Theorem~\ref{thm:mu70-rise} applies with $h=1$.
+\end{proof}
+
+\begin{corollary}[Oscillatory polynomials of higher degree]\label{cor:mu70-nearby}
+If $M>1$, the conclusions of Corollary~\ref{cor:mu70-quintic-recovery}
+persist for odd polynomials sufficiently close to $p$ in
+$C^3([0,M+e])$, with $e>0$ sufficiently small and with their own
+cycle mean. In particular this holds for $p(s)+\theta s^{2j+1}$,
+$j\ge3$, for all sufficiently small $|\theta|$.
+\end{corollary}
+\begin{proof}
+The two critical points persist under small $C^2$ perturbations because
+the second derivative is bounded away from zero near them, and the
+first derivative is bounded away from zero on the rest of the
+interval. The critical values, their first eight iterates and the
+two repelling orbits vary continuously. For the repelling points
+this follows from the implicit function theorem. Thus the strict
+ordering, slope bounds and trapping inequalities persist. Entry
+from zero also persists, since the ratio $p(s)/s$ is uniformly
+larger than one on $[0,r_-]$ with its continuous value at zero.
+Finally $p'''p'-3(p'')^2/2$ is strictly negative on the whole
+compact interval, including at the simple critical points. Its
+sign persists under small $C^3$ perturbations. The proof of
+Lemma~\ref{prop:mu70-cycle} now applies with the perturbed critical
+orbit. Oddness and $C^3$ closeness preserve a nonzero cubic
+coefficient at zero.
+\end{proof}
+
+\section{Explicit schedules in the four-cycle regime}\label{sec:mu70-explicit}
+
+Throughout this section we assume the hypotheses of
+Lemma~\ref{prop:mu70-cycle} and set $\lambda=a$, $\ell=\log a$.
+Unless specified otherwise we start from $\mathsf W_0=0$.
+For four consecutive counts we use harmonic outer steps,
+\begin{equation}\label{eq:mu70-cycling}
+ K_{4n+i}=4k_n+i,\quad 0\le i\le3,\qquad \eta_t=\eta_0/(t+1).
+\end{equation}
+Write $\xi_j=p^{\circ j}(\xi)$, with indices taken modulo four.
+Arbitrarily small neighborhoods of these points can be mapped
+strictly inside one another in cyclic order. Indeed choose
+$D_j>D(I_j)$ with $q=(\prod_jD_j)^{1/4}<1$. By continuity the
+same derivative bounds hold near the cycle. The successive radii
+$e_{j+1}=D_j e_j/q$ then satisfy $e_4=e_0$ and $D_je_j<e_{j+1}$.
+
+\begin{lemma}[Escape from zero]\label{lem:mu70-small}
+For $0<s\le1$ put $x=a^Ks$, $d_K=p^{\circ K}(s)$, and set
+\begin{equation}\label{eq:mu70-quintic-constants}
+ C_p=\frac{b}{a(a^2-1)},\qquad \kappa=\frac M{r_-},\qquad
+ A_p=a r_-\exp\!\left(\frac{b r_-^2}{\kappa(\kappa^2-1)}\right).
+\end{equation}
+Then $d_K\le\min(M,x)$ and $0\le x-d_K\le C_p x^3$.
+For $0<X\le r_-$ with $C_pX^2<1$ this also gives
+\begin{equation}\label{eq:mu70-small}
+ d_K\ge(1-C_pX^2)\min(x,X),\qquad
+ x\ge A_p\ \Longrightarrow\ d_K\in[m_p,M].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $s_i=p^{\circ i}(s)$. Since $cM^2<b$,
+$0\le as_i-s_{i+1}\le bs_i^3$ and $s_i\le a^i s$. Telescoping gives
+\[
+ x-d_K=\sum_{i<K}a^{K-1-i}(as_i-s_{i+1})
+       \le \frac ba x^3 \sum_{j=1}^K a^{-2j}\le C_p x^3 .
+\]
+For $x\ge X$, compare the orbit with the one starting at $X/a^K$.
+The latter stays below $X$ through step $K$. The comparison holds
+on the increasing branch until the former orbit crosses $r_-$.
+It then stays in $[r_-,M]$, which proves the first bound
+in~\eqref{eq:mu70-small}.
+
+While $s_i\le r_-$, $s_{i+1}\ge\kappa s_i$, and
+$\log(as_i/s_{i+1})\le (as_i-s_{i+1})/s_{i+1}
+\le b s_i^2/\kappa$. If the orbit stays strictly below $r_-$
+through step $j$, then
+$\sum_{i<j}s_i^2\le r_-^2/(\kappa^2-1)$. Summing the logarithms
+gives $a^j s<A_p/a$. Thus $x\ge A_p$ forces entry into
+$[r_-,M]$ by step $K-1$, and the next iterate belongs to $[m_p,M]$.
+Here $K\ge1$ automatically since $A_p>a r_->M\ge1$.
+\end{proof}
+
+The constant $C_p$ is the smallest one that works for every inner
+count. To see this, rescale the input and write
+\[
+ f_K(x)=p^{\circ K}(x/a^K)
+       =x-B_Kx^3+E_Kx^5+O_K(x^7).
+\]
+Since $f_{K+1}(x)=p(f_K(x/a))$ and $B_0=E_0=0$, comparison of
+coefficients gives
+\[
+ B_{K+1}=\frac{B_K}{a^2}+\frac b{a^3},\qquad
+ E_{K+1}=\frac{E_K}{a^4}+\frac{3bB_K+c}{a^5}.
+\]
+Thus $B_K=C_p(1-a^{-2K})$. Any uniform cubic error bound must dominate
+$B_K$ for each $K$, by letting $x\downarrow0$. The coefficient $c$
+first enters the next term, with $E_K\to(3bC_p+c)/(a(a^4-1))$.
+
+
+\subsection{Following the four phases during training}
+
+At each training step we start the inner iteration at a new normalized
+singular value. To average four consecutive updates, we need to know
+where each of these inputs lands on the cycle. Near zero, one inner
+iteration multiplies a small input by about $\lambda$. We first
+choose a coordinate in which this multiplication is exact.
+
+\begin{lemma}[A coordinate near zero]\label{lem:mu70-coordinate}
+There is a $C^1$ increasing function $h$ near $0$ with $h(0)=0$,
+$h'(0)=1$, and a continuous $F:\mathbb R\to[0,M]$ such that, for
+all sufficiently small $s>0$ and integers $K\ge0$,
+\begin{equation}\label{eq:mu70-coordinate}
+ p^{\circ K}(s)=F(K\ell+\log h(s)),\qquad F(v+\ell)=p(F(v)).
+\end{equation}
+For almost every $v$ in a bounded interval, $F(v)$ belongs to the
+basin of the four-cycle.
+\end{lemma}
+
+\begin{proof}
+Let $g$ be the local inverse of $p$ at zero. Its iterates approach
+zero because $g'(0)=1/\lambda<1$. We recover their initial scale
+by setting $h_n(s)=\lambda^n g^{\circ n}(s)$.
+
+To see that these functions converge, choose $s_0>0$ so that
+$0\le g(s)\le q s$ on $[0,s_0]$ for some $q<1$.
+Since $\lambda g'(s)=1+O(s^2)$, the chain rule gives
+\[
+ h_n'(s)=\prod_{i=0}^{n-1}\lambda g'(g^{\circ i}(s)),\qquad
+ \big|\lambda g'(g^{\circ i}(s))-1\big|\le Cq^{2i}s^2 .
+\]
+The factors are positive and their deviations from one are summable
+uniformly in $s$. Thus the products converge uniformly to a positive
+continuous function whose value at zero is one. Since $h_n(0)=0$,
+integration gives a $C^1$ limit $h$ with $h'(0)=1$. Passing to the
+limit in $h_n(g(s))=h_{n+1}(s)/\lambda$ gives
+$h(g(s))=h(s)/\lambda$.
+
+We now extend the coordinate along forward orbits. For $v\in\mathbb R$,
+choose $n$ large enough that $e^{v-n\ell}$ belongs to the range of
+$h$ and set
+\[
+ F(v)=p^{\circ n}\bigl(h^{-1}(e^{v-n\ell})\bigr).
+\]
+Increasing $n$ by one applies $g$ once inside this expression and
+$p$ once more outside. Since $p\circ g$ is the identity there, $F(v)$
+is independent of the choice of $n$. Shifting $v$ by $\ell$ now gives
+$F(v+\ell)=p(F(v))$. For small $s$, $F(\log h(s))=s$, which proves
+\eqref{eq:mu70-coordinate} by iteration.
+
+On any compact interval of $v$ we can use the same $n$. The map
+$v\mapsto h^{-1}(e^{v-n\ell})$ is a $C^1$ change of variable with
+derivative bounded away from zero. The exceptional set in
+Lemma~\ref{prop:mu70-cycle} therefore has a preimage of
+measure zero. Each of the remaining inputs is in the basin, as is
+its $n$th iterate $F(v)$.
+\end{proof}
+
+Four inner steps translate the argument of $F$ by $P=4\ell$.
+Once an orbit is close to $\xi_j$, four more steps bring it back
+near $\xi_j$. This explains why it suffices to record the argument
+modulo $P$. The next lemma also allows the starting point on the
+cycle to depend on this argument.
+
+\begin{lemma}[Four successive phases]\label{lem:mu70-phase-functions}
+For each sufficiently small $\delta>0$ there are a finite union $E$
+of open arcs of total length less than $\delta$ on the circle
+$\mathbb R/P\mathbb Z$ and four $P$-periodic Lipschitz functions
+$f_0,\ldots,f_3$ such that
+\begin{equation}\label{eq:mu70-phase-sum}
+ \frac14\sum_{i=0}^3 f_i(v)=\mu \qquad(v\in\mathbb R).
+\end{equation}
+For all sufficiently large $w$ with $w\bmod P\notin E$,
+\begin{equation}\label{eq:mu70-phase-approx}
+ |p^{\circ i}(F(w))-f_i(w)|\le\delta,\qquad 0\le i\le3 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose disjoint open intervals $V_j$ about $\xi_j$, each of radius at most
+$\delta$, with $p(V_j)\subset V_{j+1}$. For each integer $n\ge0$ let
+\[
+ O_n=\{v\in(0,P):F(nP+v)\in V_1\cup\cdots\cup V_4\}.
+\]
+Since $F(v+P)=p^{\circ4}(F(v))$ and $p^{\circ4}(V_j)\subset V_j$,
+the open sets $O_n$ increase with $n$. Their union has full measure
+by Lemma~\ref{lem:mu70-coordinate}. We can therefore choose $n$ and
+cover the compact complement of $O_n$ on the circle, including the
+point represented by zero, with finitely many open arcs of total
+length less than $\delta$. Let $E$ be their union.
+
+Fix a component of the complement of $E$. By continuity, $F(nP+v)$
+lies in the same $V_j$ throughout this component. There we set
+$f_i(v)=\xi_{j+i}$, with indices read modulo four. If $w=nP+v+lP$
+for an integer $l\ge0$, then $F(w)$ is obtained by applying
+$p^{\circ4}$ another $l$ times. It still lies in $V_j$, so its next
+$i$ iterates lie in $V_{j+i}$. This proves~\eqref{eq:mu70-phase-approx}
+on taking $v$ to be the representative of $w$ in $[0,P)$.
+
+All four cycle points occur, in cyclic order, at each $v$ outside
+$E$. Their mean is $\mu$. On each arc of $E$ we interpolate every
+$f_i$ linearly between its endpoint values. The sum at both endpoints
+is $4\mu$, so interpolation preserves~\eqref{eq:mu70-phase-sum} on
+the whole arc. There are finitely many arcs, hence these periodic
+extensions are Lipschitz.
+\end{proof}
+
+A set of short arcs in the phase variable can still contain many
+training steps. What matters for the iterate is the sum of their
+step sizes. The following estimate converts length into this weight.
+
+\begin{lemma}[Step weight of exceptional blocks]\label{lem:mu70-phase-time}
+Suppose that for all sufficiently large $t$ a sequence $v_t$ satisfies
+\begin{equation}\label{eq:mu70-speed}
+ C_1\eta_t\le v_t-v_{t+1}\le C_2\eta_t,\qquad 0<C_1\le C_2 ,
+\end{equation}
+where $\eta_t=\eta_0/(t+1)$. Write $S_t=\sum_{u<t}\eta_u$. Associate
+to block $n$ the interval $J_n=[v_{4n+4},v_{4n}]$ and its step weight
+$H_n=S_{4n+4}-S_{4n}$.
+For any finite union $E$ of open arcs on the circle of length $P$,
+\begin{equation}\label{eq:mu70-bad-weight}
+ \limsup_{B\to\infty}
+ \frac{1}{S_{4B}}\sum_{\substack{n<B\\(J_n\bmod P)\cap E\ne\varnothing}}H_n
+ \le \frac{C_2}{C_1}\,\frac{|E|}{P}.
+\end{equation}
+The sum may start at any block for which the speed bounds hold.
+\end{lemma}
+
+\begin{proof}
+Summing~\eqref{eq:mu70-speed} within a block gives
+$C_1H_n\le|J_n|\le C_2H_n$. The intervals $J_n$ are consecutive
+on the real line and have disjoint interiors. It is therefore enough
+to bound the total length of those that meet a translate of $E$.
+
+Start at a late block $n_0$ and put $w=\sup_{n\ge n_0}|J_n|$.
+If $J_n$ meets a translate of $E$, its projection lies entirely in
+the $w$-neighborhood $E_w$ of $E$ on the circle. Up to block $n_1-1$,
+the intervals cover a segment of length $\sum_{n_0\le n<n_1}|J_n|$.
+Every complete period in this segment contributes at most $|E_w|$.
+There are at most two incomplete periods. Hence
+\begin{equation}\label{eq:mu70-time-in-arcs}
+ \sum_{\substack{n_0\le n<n_1\\(J_n\bmod P)\cap E\ne\varnothing}} |J_n|
+ \le |E_w|\left(2+\frac1P\sum_{n_0\le n<n_1}|J_n|\right).
+\end{equation}
+Dividing by $C_1S_{4n_1}$ and sending $n_1$ to infinity bounds the
+fraction of step weight by $C_2|E_w|/(C_1P)$ in the limit superior.
+The initial blocks have finite weight. Finally $H_n\to0$, so
+$w\to0$ as $n_0\to\infty$. Since $E$ is a finite union of arcs,
+$|E_w|\to |E|$. This gives~\eqref{eq:mu70-bad-weight}.
+\end{proof}
+
+\subsection{One training example}\label{sec:mu70-one}
+
+Suppose the training set consists of a single labeled example
+$(\mathsf X,y)$, so $N=1$. Its signed matrix $\mathsf A=y\mathsf X$
+can have any rank. The exponential loss then gives
+\[
+ \nabla L(\mathsf W)=-e^{-\langle\mathsf A,\mathsf W\rangle_{\rm F}}\mathsf A .
+\]
+Since the gradient is a scalar multiple of $\mathsf A$ at every step,
+each update uses the same singular directions.
+
+Let $\mathsf A=\mathsf U\operatorname{diag}(\sigma_1,\ldots,\sigma_r)
+\mathsf V^\top$ be a compact singular value decomposition. The optimal
+margin is $B=\|\mathsf A\|_*=\sum_j\sigma_j$, attained by
+$\mathsf U\mathsf V^\top$. Starting from zero, we can therefore
+write the iterate and its score in these coordinates as
+\[
+ \mathsf W_t=\mathsf U\operatorname{diag}(w_1(t),\ldots,w_r(t))\mathsf V^\top,
+ \qquad m_t=\sum_j\sigma_j w_j(t).
+\]
+The input $s_j(t)$, the update $d_j(t)$, and the loss are then
+\begin{align}
+ s_j(t)&=\frac{\sigma_j e^{-m_t}}{\|\mathsf A\|_{\rm F}e^{-m_t}+\varepsilon},
+ &d_j(t)&=p^{\circ K_t}(s_j(t)),\label{eq:mu70-one-input}\\
+ w_j(t+1)&=w_j(t)+\eta_t d_j(t),
+ &L(\mathsf W_t)&=e^{-m_t}.\label{eq:mu70-one-update}
+\end{align}
+All $w_j(t)$ are positive for $t>0$. We will show that each accumulates
+the same multiple of the total step weight $S_t=\sum_{u<t}\eta_u$.
+Their common growth rate yields the optimal margin.
+
+\begin{theorem}[A cycling schedule for one matrix]\label{thm:mu70-one}
+Use~\eqref{eq:mu70-cycling} with any $\eta_0>0$. Suppose
+\begin{equation}\label{eq:mu70-growth}
+ 4k_n\ell-MB S_{4n+4}\longrightarrow\infty .
+\end{equation}
+Then
+\[
+ L(\mathsf W_t)\longrightarrow0,\qquad
+ \frac{\mathsf W_t}{S_t}\longrightarrow\mu\,\mathsf U\mathsf V^\top,
+ \qquad \rho_t\longrightarrow\|\mathsf A\|_* .
+\]
+The counts $k_n=\lceil\log^2(n+2)\rceil$ work for every $\eta_0$ and
+every nonzero $\mathsf A$. The counts $k_n=\lceil \omega\log(4n+2)\rceil$
+work whenever $M\eta_0\|\mathsf A\|_*<4\omega\ell$.
+\end{theorem}
+
+\begin{proof}
+We first check that each singular value gets enough inner iterations
+to leave the neighborhood of zero. Since $d_j(t)\le M$,
+\eqref{eq:mu70-one-update} gives $m_t\le MB S_t$.
+For $t=4n+i$, the input formula~\eqref{eq:mu70-one-input} then yields
+\[
+ \lambda^{K_t}s_j(t)
+ \ge \frac{\sigma_j}{\|\mathsf A\|_{\rm F}+\varepsilon}
+           \exp(4k_n\ell-MB S_{4n+4})\longrightarrow\infty .
+\]
+The limit is precisely the count condition~\eqref{eq:mu70-growth}.
+By Lemma~\ref{lem:mu70-small}, eventually $m_p\le d_j(t)\le M$
+for every $j$. The increment of the score is therefore between
+$m_p B\eta_t$ and $MB\eta_t$. In particular $m_t\to\infty$, the loss
+tends to zero, and each normalized input $s_j(t)$ tends to zero.
+
+Fix $j$ and write $v_t=\log h(s_j(t))$ for all large $t$. We claim
+that this sequence satisfies the speed bound~\eqref{eq:mu70-speed}.
+Indeed, treating the score $m$ as the variable in~\eqref{eq:mu70-one-input}
+gives
+\[
+ \frac{d\log s_j}{dm}
+  =-\frac{\varepsilon}{\|\mathsf A\|_{\rm F}e^{-m}+\varepsilon}
+   \longrightarrow-1,\qquad
+ \frac{d\log h(s)}{d\log s}=\frac{s h'(s)}{h(s)}\longrightarrow1 .
+\]
+Thus the decrease in $v_t$ is comparable to the increase in $m_t$,
+which we have just bounded above and below by multiples of $\eta_t$.
+
+We now average the updates for this coordinate. By~\eqref{eq:mu70-coordinate}
+and the cycling schedule,
+\begin{equation}\label{eq:mu70-phase}
+ d_j(4n+i)=p^{\circ i}\bigl(F(k_nP+v_{4n+i})\bigr).
+\end{equation}
+The arguments $k_nP+v_{4n+i}$ tend to infinity because $h(s)/s\to1$
+and $\lambda^{K_t}s_j(t)\to\infty$. Within each block,
+$|v_{4n+i}-v_{4n}|=O(\eta_{4n})$ by~\eqref{eq:mu70-speed}.
+
+Fix $\delta>0$ small and take $E,f_0,\ldots,f_3$ from
+Lemma~\ref{lem:mu70-phase-functions}. On a late block whose interval
+$J_n$ avoids $E$ modulo $P$, \eqref{eq:mu70-phase-approx} puts each $d_j(4n+i)$
+within $\delta$ of $f_i(v_{4n+i})$, by periodicity. For this fixed
+$\delta$ the functions are Lipschitz, so we may replace all four
+arguments by $v_{4n}$ at cost $o(1)$ as $n\to\infty$. Now
+\eqref{eq:mu70-phase-sum} gives
+\[
+ \left|\frac14\sum_{i=0}^3 d_j(4n+i)-\mu\right|\le\delta+o(1).
+\]
+The other blocks carry at most an $O(\delta)$ fraction of the total
+step weight by Lemma~\ref{lem:mu70-phase-time}, and their updates are
+bounded by $M$.
+
+To pass from block means to the iterate, observe that the four
+harmonic step sizes become equal in relative terms,
+\begin{equation}\label{eq:mu70-block-weights}
+ \frac{\eta_{4n+i}}{H_n}\longrightarrow\frac14
+ \qquad(0\le i\le3).
+\end{equation}
+Thus the weights change the mean of a block of bounded updates by
+$o(1)$. An incomplete final block contributes at most
+$4M\eta_{4n}/S_T$. Summing the coordinate updates
+in~\eqref{eq:mu70-one-update} therefore gives
+\[
+ \limsup_{T\to\infty}\left|\frac{w_j(T)}{S_T}-\mu\right|\le C\delta .
+\]
+The constant is independent of $\delta$. Letting $\delta\downarrow0$
+proves the limit for this coordinate.
+
+Consequently $\mathsf W_T/S_T\to\mu\,\mathsf U\mathsf V^\top$.
+Since $\mu>0$, division of the score by $\max_j w_j(T)$ gives
+$\rho_T\to\sum_j\sigma_j=\|\mathsf A\|_*$. Finally
+$S_T=\eta_0\log T+O(1)$ in~\eqref{eq:mu70-growth} gives the two
+choices of $k_n$ in the statement.
+\end{proof}
+
+\subsection{Several matrices with a common maximizing direction}\label{sec:mu70-common}
+
+Suppose that one matrix $\mathsf Q$ of operator norm one attains
+$\langle\mathsf A_i,\mathsf Q\rangle_{\rm F}=\|\mathsf A_i\|_*$
+for every signed example. This includes a sample of positive
+semidefinite matrices, with $\mathsf Q$ the identity. Their weighted
+sum can change eigenspaces during training. We first show how to
+average the four updates in that situation.
+
+\begin{lemma}[Averaging four matrix updates]\label{lem:mu70-matrix-average}
+Let $0\prec\mathsf B_t\preceq I$ be real symmetric matrices of a fixed
+size. Use the counts and step sizes in~\eqref{eq:mu70-cycling}.
+Assume that the following bounds hold for fixed $d_1,d_2>0$ and all
+sufficiently large $t$,
+\begin{equation}\label{eq:mu70-log-order}
+ d_1\eta_t I\preceq\log\mathsf B_t-\log\mathsf B_{t+1}
+                 \preceq d_2\eta_t I .
+\end{equation}
+If $4k_n\ell+\log\lambda_{\min}(\mathsf B_{4n+4})\to\infty$, then
+\[
+ \frac{1}{S_T}\sum_{t<T}\eta_t\,p^{\circ K_t}(\mathsf B_t)
+       \longrightarrow \mu I
+ \qquad\text{in operator norm}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $s_j(t)$ be the eigenvalues of $\mathsf B_t$ in decreasing order.
+By the variational characterization of eigenvalues,
+\eqref{eq:mu70-log-order} gives, for each $j$,
+\[
+ d_1\eta_t\le\log s_j(t)-\log s_j(t+1)\le d_2\eta_t .
+\]
+Since $\sum_t\eta_t=\infty$, even the largest eigenvalue tends to
+zero. We may therefore use the coordinate of
+Lemma~\ref{lem:mu70-coordinate} on the entire spectrum. Write
+$\mathsf X_t=\log h(\mathsf B_t)$, whose eigenvalues are
+$v_j(t)=\log h(s_j(t))$. As $s h'(s)/h(s)\to1$, these eigenvalues
+satisfy~\eqref{eq:mu70-speed} with constants independent of $j$.
+
+We also need control of $\mathsf X_t$ as a matrix. Because $h(s)/s\to1$,
+the eigenvalues of $\mathsf X_t-\log\mathsf B_t$ tend uniformly to
+zero. Moreover, summing the upper bound in~\eqref{eq:mu70-log-order}
+over at most three steps changes $\log\mathsf B_t$ by
+$O(\eta_{4n})$ in operator norm. Together these estimates give
+\begin{equation}\label{eq:mu70-matrix-phase-change}
+ \max_{0\le i\le3}\|\mathsf X_{4n+i}-\mathsf X_{4n}\|_{\rm op}\to0 .
+\end{equation}
+
+Fix $\delta>0$ small. We apply the same four functions $f_i$ of
+Lemma~\ref{lem:mu70-phase-functions} to every eigenvalue. For each
+$j$, Lemma~\ref{lem:mu70-phase-time} allows us to discard the blocks
+in which the interval $[v_j(4n+4),v_j(4n)]$ meets a translate of $E$.
+Each such collection has upper step-weight fraction $O(\delta)$.
+There are only finitely many eigenvalues, so the union has the same
+bound, with a constant depending on the matrix size.
+
+Consider a remaining block. The eigenvalues $s_j(t)$ decrease with
+$t$, so $s_j(4n+i)\ge\lambda_{\min}(\mathsf B_{4n+4})$. The growth
+hypothesis and $h(s)/s\to1$ now give $k_nP+v_j(4n+i)\to\infty$
+for every $j$. By~\eqref{eq:mu70-coordinate} the update at $s_j(4n+i)$ is
+$p^{\circ i}(F(k_nP+v_j(4n+i)))$. Equation~\eqref{eq:mu70-phase-approx}
+approximates this value by $f_i(v_j(4n+i))$. Since both matrices are
+functions of the same $\mathsf B_{4n+i}$, the largest scalar error
+is exactly their operator-norm difference. Thus, for all sufficiently
+late remaining blocks,
+\begin{equation}\label{eq:mu70-phase-surrogate}
+ \big\|p^{\circ K_{4n+i}}(\mathsf B_{4n+i})
+             -f_i(\mathsf X_{4n+i})\big\|_{\rm op}\le\delta .
+\end{equation}
+
+The approximating matrices $f_i(\mathsf X_{4n+i})$ can have different
+eigenbases. To add them, we will evaluate all four functions at the
+single matrix $\mathsf X_{4n}$. For symmetric matrices $\mathsf X,\mathsf Y$
+and any Lipschitz function $f$,
+\begin{equation}\label{eq:mu70-lipschitz-matrices}
+ \|f(\mathsf X)-f(\mathsf Y)\|_{\rm F}\le
+            {\rm Lip}(f)\|\mathsf X-\mathsf Y\|_{\rm F}.
+\end{equation}
+Indeed, take orthonormal eigenvectors $u_j$ of $\mathsf X$ and $v_k$
+of $\mathsf Y$, with eigenvalues $x_j,y_k$. In these bases,
+\[
+ \langle u_j,(f(\mathsf X)-f(\mathsf Y))v_k\rangle
+   =(f(x_j)-f(y_k))\langle u_j,v_k\rangle .
+\]
+For $\mathsf X-\mathsf Y$ the corresponding entry is
+$(x_j-y_k)\langle u_j,v_k\rangle$. The scalar Lipschitz bound
+therefore applies entry by entry. Summing squares gives
+\eqref{eq:mu70-lipschitz-matrices}.
+
+The matrix size is fixed. Hence~\eqref{eq:mu70-matrix-phase-change}
+also holds in Frobenius norm. By~\eqref{eq:mu70-lipschitz-matrices},
+replacing $\mathsf X_{4n+i}$ by $\mathsf X_{4n}$ costs $o(1)$ for
+the chosen $\delta$. At this common argument,
+$\sum_i f_i(\mathsf X_{4n})=4\mu I$ by~\eqref{eq:mu70-phase-sum}.
+It follows from~\eqref{eq:mu70-phase-surrogate} that the mean update
+on each remaining block is within $\delta+o(1)$ of $\mu I$.
+
+Finally the omitted blocks have bounded updates and upper step-weight
+fraction $O(\delta)$. Using~\eqref{eq:mu70-block-weights} to restore
+the harmonic step weights gives a limit superior of at most $C\delta$
+for the distance from the weighted average to $\mu I$. The constant
+is independent of $\delta$, so the distance tends to zero.
+\end{proof}
+
+To apply the lemma, we need positive definite inputs. The common
+maximizing direction provides coordinates in which the signed examples
+are positive semidefinite. More precisely, they have the form
+\begin{equation}\label{eq:mu70-common-data}
+ \mathsf A_i=\mathsf U\mathsf H_i\mathsf V^\top,\qquad
+ \mathsf H_i\succeq0,\quad \mathsf H_i\ne0,\quad
+ \sum_i\mathsf H_i\succ0 ,
+\end{equation}
+where $\mathsf U$ and $\mathsf V$ have orthonormal columns.
+
+To see this, take a compact singular value decomposition of
+$\mathsf A_i$. Each pair of unit singular vectors $u,v$ satisfies
+$u^\top\mathsf Qv\le1$. Equality in
+$\langle\mathsf A_i,\mathsf Q\rangle_{\rm F}=\|\mathsf A_i\|_*$
+forces equality for every pair with positive singular value.
+Consequently $\mathsf Qv=u$. Also
+$v^\top(I-\mathsf Q^\top\mathsf Q)v=0$. The matrix in parentheses
+is positive semidefinite, so it annihilates $v$.
+
+Thus $\mathsf Q$ is an isometry on the span of all these right
+singular vectors. Choose an orthonormal basis $\mathsf V$ for their
+span and put $\mathsf U=\mathsf Q\mathsf V$. The restrictions of
+$(\mathsf A_i^\top\mathsf A_i)^{1/2}$ to this span give the
+matrices $\mathsf H_i$ in~\eqref{eq:mu70-common-data}. Their ranges
+together span the coordinate space, so their sum is positive definite.
+Conversely, $\mathsf U\mathsf V^\top$ has operator norm one and pairs
+with each $\mathsf A_i$ to give $\operatorname{tr}\mathsf H_i=\|\mathsf A_i\|_*$.
+
+\begin{theorem}[A common maximizing direction]\label{thm:mu70-common}
+Assume~\eqref{eq:mu70-common-data} and fix $\varepsilon>0$. Put
+$R_*=\max_i\|\mathsf A_i\|_*$. Use~\eqref{eq:mu70-cycling} with
+$4k_n\ell-MR_*S_{4n+4}\to\infty$. Then $L(\mathsf W_T)\to0$ and
+\begin{equation}\label{eq:mu70-common-limit}
+ \frac{\mathsf W_T}{S_T}\longrightarrow\mu\,\mathsf U\mathsf V^\top,
+ \qquad
+ \rho_T\longrightarrow\gamma_{\rm op}=\min_i\|\mathsf A_i\|_* .
+\end{equation}
+In particular $k_n=\lceil\log^2(n+2)\rceil$ works for every
+$\eta_0>0$. For $k_n=\lceil \omega\log(4n+2)\rceil$ it suffices that
+$M\eta_0R_*<4\omega\ell$.
+\end{theorem}
+
+\begin{proof}
+We begin in the coordinates of~\eqref{eq:mu70-common-data}. Write
+$\mathsf W_t=\mathsf U\mathsf Z_t\mathsf V^\top$. The score of example
+$i$ is then $\langle\mathsf H_i,\mathsf Z_t\rangle_{\rm F}$.
+The negative gradient in these coordinates is $\mathsf C_t$, with
+normalized input $\mathsf B_t$ given by
+\begin{equation}\label{eq:mu70-positive-input}
+ \mathsf C_t=\frac1N\sum_i e^{-\langle\mathsf H_i,\mathsf Z_t\rangle_{\rm F}}
+                           \mathsf H_i,\qquad
+ \mathsf B_t=\frac{\mathsf C_t}{\|\mathsf C_t\|_{\rm F}+\varepsilon}.
+\end{equation}
+Every weight is positive and $\sum_i\mathsf H_i\succ0$, so
+$\mathsf C_t\succ0$. The update adds
+$\eta_t\mathsf E_t=\eta_t p^{\circ K_t}(\mathsf B_t)$ to $\mathsf Z_t$.
+Since $\mathsf Z_0=0$, this recursion keeps all iterates in the
+stated coordinates.
+
+To use Lemma~\ref{lem:mu70-matrix-average}, we first check that even
+the smallest eigenvalue receives enough inner iterations. The scalar
+bound $p^{\circ K_t}([0,1])\subset[0,M]$ gives
+$0\preceq\mathsf Z_t\preceq MS_t I$. Hence each score is between
+zero and $MR_*S_t$. Bounding every exponential weight in
+\eqref{eq:mu70-positive-input} by the same two scalars gives
+\[
+ e^{-MR_*S_t}\mathsf C_0\preceq\mathsf C_t\preceq\mathsf C_0 .
+\]
+In particular,
+\begin{equation}\label{eq:mu70-smallest-input}
+ \lambda_{\min}(\mathsf B_t)\ge
+ \frac{\lambda_{\min}(\mathsf C_0)}{\|\mathsf C_0\|_{\rm F}+\varepsilon}
+ e^{-MR_*S_t}.
+\end{equation}
+Together with $4k_n\ell-MR_*S_{4n+4}\to\infty$, this proves the
+growth hypothesis at the end of each block. Within the block
+$K_t\ge4k_n$ and $S_t\le S_{4n+4}$. The same estimate therefore
+gives $\lambda^{K_t}\lambda_{\min}(\mathsf B_t)\to\infty$.
+Lemma~\ref{lem:mu70-small} now bounds every eigenvalue of the
+update between $m_p$ and $M$ for all sufficiently large $t$.
+
+We next check the speed bound in~\eqref{eq:mu70-log-order}.
+Since $m_p I\preceq\mathsf E_t\preceq MI$ and $\mathsf H_i\succeq0$,
+the score increment of example $i$, divided by $\eta_t$, lies between
+$m_p\operatorname{tr}\mathsf H_i$ and $M\operatorname{tr}\mathsf H_i$.
+Set $d=m_p\min_i\operatorname{tr}\mathsf H_i>0$ and $D=MR_*$.
+Thus each weight in~\eqref{eq:mu70-positive-input} is multiplied
+by a factor in $[e^{-D\eta_t},e^{-d\eta_t}]$. Multiplying these
+inequalities by their positive semidefinite summands and adding gives
+\begin{equation}\label{eq:mu70-gradient-order}
+ e^{-D\eta_t}\mathsf C_t\preceq\mathsf C_{t+1}
+                         \preceq e^{-d\eta_t}\mathsf C_t .
+\end{equation}
+All scores tend to infinity because $\sum_t\eta_t=\infty$. It follows
+that $L_t\to0$ and $\|\mathsf C_t\|_{\rm F}\to0$.
+
+We still have to account for the denominator in the normalized input.
+The matrix logarithm preserves order on positive definite matrices.
+This follows from the integral formula for $\log X$, whose integrand
+is $(1+u)^{-1}I-(X+uI)^{-1}$ for $u>0$. Taking logarithms
+in~\eqref{eq:mu70-gradient-order} therefore gives
+\[
+ d\eta_t I\preceq\log\mathsf C_t-\log\mathsf C_{t+1}\preceq D\eta_t I .
+\]
+Passing to $\log\mathsf B_t-\log\mathsf B_{t+1}$ subtracts a scalar
+multiple of $I$. By~\eqref{eq:mu70-gradient-order} that scalar satisfies
+\[
+ 0\le\log\frac{\|\mathsf C_t\|_{\rm F}+\varepsilon}
+                  {\|\mathsf C_{t+1}\|_{\rm F}+\varepsilon}
+ \le\frac{(1-e^{-D\eta_t})\|\mathsf C_t\|_{\rm F}}{\varepsilon}
+ =o(\eta_t).
+\]
+Here the fixed positive $\varepsilon$ is essential to the estimate.
+Consequently~\eqref{eq:mu70-log-order} holds eventually, for example
+with $d_1=d/2$ and $d_2=D$.
+
+Lemma~\ref{lem:mu70-matrix-average} now yields
+$\mathsf Z_T/S_T\to\mu I$. In the original coordinates the limit is
+$\mu\,\mathsf U\mathsf V^\top$. Its operator norm is $\mu>0$ and
+its score on example $i$ is $\mu\|\mathsf A_i\|_*$. Dividing the
+smallest score by this norm proves~\eqref{eq:mu70-common-limit}.
+The two choices of $k_n$ follow by substituting
+$S_T=\eta_0\log T+O(1)$ in the growth hypothesis.
+\end{proof}
+
+For instance, the theorem applies to $\mathsf H_i=x_ix_i^\top$ for
+any spanning family of nonzero vectors. The matrices can have
+different ranges, and their weighted sum can change eigenvectors.
+The order comparison~\eqref{eq:mu70-gradient-order} is what lets the
+four-step average handle this change.
+
+\subsubsection{Common maximizing directions for cycles of any period}
+
+The period determines how many consecutive inner counts to use in a
+block. We record the scalar assumptions under which the argument works.
+
+\begin{corollary}[A criterion for a periodic orbit]\label{cor:mu70-period}
+Let $q$ be an odd polynomial with $\lambda=q'(0)>1$. Suppose that
+there is an $M\ge1$ such that $0<q(s)\le M$ for $0<s\le M$.
+Assume that almost every point of $[0,M]$ is attracted to a positive
+cycle $\xi_1,\ldots,\xi_m$ of period $m$, and that
+$|(q^{\circ m})'(\xi_1)|<1$. Put
+$\mu=m^{-1}\sum_{j=1}^m\xi_j$.
+For the samples in~\eqref{eq:mu70-common-data}, take harmonic steps
+$\eta_t=\eta_0/(t+1)$ and
+\begin{equation}\label{eq:mu70-period-count}
+ K_{mn+i}=mk_n+i\quad(0\le i<m),\qquad
+ mk_n\log\lambda-MR_*S_{mn+m}\longrightarrow\infty .
+\end{equation}
+Then $L(\mathsf W_T)\to0$ and both conclusions
+of~\eqref{eq:mu70-common-limit} hold with this $\mu$.
+\end{corollary}
+
+\begin{proof}
+The matrix argument needs a positive lower bound for each update
+once enough inner steps have been taken. We first obtain that bound
+for $q$. Its local inverse at zero has derivative $1/\lambda<1$, so
+the construction in Lemma~\ref{lem:mu70-coordinate} gives an
+increasing $h$ with $h'(0)=1$ and $h(q(s))=\lambda h(s)$ whenever
+$s$ and $q(s)$ are in its domain.
+
+Choose $0<u<1$ so small that $q(s)>s$ and $h(s)\ge s/2$ for
+$0<s\le u$. Positivity of $q$ on the compact interval $[u,M]$ gives
+\[
+ m_q=\min\bigl\{u,\min_{[u,M]}q\bigr\}>0 .
+\]
+An input in $[m_q,u]$ is sent to a value at least $m_q$, as is any
+input in $[u,M]$. The upper bound $q\le M$ therefore makes $[m_q,M]$
+invariant. If an orbit stays below $m_q$ through step $K$, then
+\[
+ \tfrac12\lambda^K s\le \lambda^K h(s)=h(q^{\circ K}(s))\le h(m_q).
+\]
+It follows that $\lambda^K s>2h(m_q)$ forces entry into $[m_q,M]$ by
+step $K$. Now apply~\eqref{eq:mu70-smallest-input} with the count
+condition~\eqref{eq:mu70-period-count}. Eventually every eigenvalue
+of each update lies in $[m_q,M]$. The weight comparison
+\eqref{eq:mu70-gradient-order} and the log speed bound
+\eqref{eq:mu70-log-order} follow as before.
+
+It remains to average one complete period. The multiplier condition
+says that $\prod_{j=1}^m|q'(\xi_j)|<1$. Choose $D_j>|q'(\xi_j)|$
+with product less than one, and set
+$\kappa=(\prod_{j=1}^mD_j)^{1/m}$. Choosing successive radii by
+$r_{j+1}=D_jr_j/\kappa$ gives $r_{m+1}=r_1$ and $D_jr_j<r_{j+1}$.
+After shrinking the radii by a common factor, the mean value theorem
+shows that $q$ maps each cycle interval into its successor.
+
+In the coordinate of Lemma~\ref{lem:mu70-coordinate}, one complete
+period now translates the argument by $P=m\log\lambda$. In particular
+$F(v+P)=q^{\circ m}(F(v))$. Since the basin has full measure,
+the construction in Lemma~\ref{lem:mu70-phase-functions} gives $m$
+periodic functions. At every phase outside the exceptional arcs they
+list the $m$ cycle points in cyclic order. Interpolation across the
+arcs preserves their sum $m\mu$.
+
+For a block of length $m$, the phase interval and its step weight are
+\[
+ J_n=[v_{mn+m},v_{mn}],\qquad H_n=S_{mn+m}-S_{mn}.
+\]
+Lemma~\ref{lem:mu70-phase-time} again bounds the weight of the blocks
+that meet the exceptional arcs. On the remaining blocks all $m$
+functions can be evaluated at the first matrix in the block, by
+\eqref{eq:mu70-lipschitz-matrices}. Their mean there is $\mu I$.
+The harmonic weights within each block tend to equal proportions
+$1/m$, so the weighted matrix average also tends to $\mu I$.
+This gives both limits in~\eqref{eq:mu70-common-limit}.
+\end{proof}
+
+\subsection{A margin bound for every sample}\label{sec:mu70-general}
+
+When the gradient changes direction, there is still a bound that
+uses only the interval $[m_p,M]$ in~\eqref{eq:mu70-extrema}.
+Let $R_*=\max_i\|\mathsf A_i\|_*$.
+
+\begin{proposition}\label{prop:mu70-general}
+Suppose $\sum_t\eta_t=\infty$, $\sum_t\eta_t^2<\infty$, and
+$K_t\ell-MR_*S_t\to\infty$. Then $L(\mathsf W_t)\to0$ and
+\begin{equation}\label{eq:mu70-general-bound}
+ \liminf_{t\to\infty}\rho_t\ge\frac{m_p}{M}\gamma_{\rm op},
+ \qquad \frac{m_p}{M}=\frac{p(r_+)}{p(r_-)} .
+\end{equation}
+In particular, the squared-logarithm counts in
+Theorem~\ref{thm:mu70-one} give this guarantee at every $\eta_0>0$.
+\end{proposition}
+
+\begin{proof}
+The constant $m_p/M$ comes from two bounds. An update has operator norm
+at most $M$. We will show that its score against the weighted sample
+is at least $m_p\gamma_{\rm op}$ up to an error tending to zero.
+
+Using the probabilities in~\eqref{eq:mu70-loss-weights}, write
+$\overline{\mathsf A}_t=\sum_i\pi_i(t)\mathsf A_i=-\mathsf G_t/L_t$.
+Let $\mathsf E_t=\mathcal P_{K_t}(\mathsf B_t)$ be the direction added to the iterate.
+It shares the singular vectors of $\overline{\mathsf A}_t$. If
+$\sigma_j$ is a singular value of $\overline{\mathsf A}_t$, the
+corresponding update has singular value
+\[
+ d_j=p^{\circ K_t}(s_j),\qquad
+ s_j=\frac{\sigma_j}{\|\overline{\mathsf A}_t\|_{\rm F}+\varepsilon/L_t}.
+\]
+In particular $\|\mathsf E_t\|_{\rm op}\le M$. Summing the steps
+gives $\|\mathsf W_t\|_{\rm op}\le MS_t$ and hence $L_t\ge e^{-MR_*S_t}$.
+
+To estimate the score, pair $\overline{\mathsf A}_t$ with a margin
+maximizer. Every signed example has score at least $\gamma_{\rm op}$
+in that direction, so $\|\overline{\mathsf A}_t\|_*\ge\gamma_{\rm op}$.
+It remains to see how much of this nuclear norm comes from singular
+values large enough for Lemma~\ref{lem:mu70-small}. The threshold is
+\[
+ \tau_t=A_p\lambda^{-K_t}(R_*+\varepsilon/L_t).
+\]
+Indeed $\|\overline{\mathsf A}_t\|_{\rm F}\le R_*$ by convexity.
+Thus $\sigma_j\ge\tau_t$ implies $\lambda^{K_t}s_j\ge A_p$, and
+the lemma gives $d_j\ge m_p$ for such $j$ at all sufficiently late
+steps. The total of the singular values below the threshold is at
+most $r\tau_t$, where $r$ is the smaller matrix dimension. Therefore
+\begin{align*}
+ \langle\overline{\mathsf A}_t,\mathsf E_t\rangle_{\rm F}
+ &=\sum_j\sigma_j d_j
+ \ge m_p\sum_{\sigma_j\ge\tau_t}\sigma_j
+ \ge m_p(\gamma_{\rm op}-r\tau_t).
+\end{align*}
+The error tends to zero because $L_t\ge e^{-MR_*S_t}$ and
+$K_t\ell-MR_*S_t\to\infty$.
+
+We can now use the loss calculation
+in~\eqref{eq:mu70-log-loss-step}. Here each score
+$\langle\mathsf A_i,\mathsf E_t\rangle_{\rm F}$ has absolute value
+at most $MR_*$, so the one-step bound becomes
+\[
+ -\log(L_{t+1}/L_t)
+ \ge \eta_t m_p(\gamma_{\rm op}-r\tau_t)-\tfrac12 (MR_*)^2\eta_t^2
+\]
+for all sufficiently large $t$. On summing, the quadratic errors
+have finite total. Also $\sum_{t<T}\eta_t\tau_t=o(S_T)$ since
+$\tau_t\to0$ and $S_T\to\infty$. We obtain
+$-\log L_T\ge m_p\gamma_{\rm op}S_T-o(S_T)$, so the loss tends to zero.
+
+The smallest score is at least $-\log(NL_T)$, which is eventually
+positive. Dividing this lower bound by the upper bound $MS_T$ for
+$\|\mathsf W_T\|_{\rm op}$ proves~\eqref{eq:mu70-general-bound}.
+\end{proof}
+
+\begin{conjecture}\label{conj:mu70-several}
+For every strictly separable sample and every $\eta_0>0$, the cycling
+schedule~\eqref{eq:mu70-cycling} with $k_n=\lceil\log^2(n+2)\rceil$
+satisfies $\rho_t\to\gamma_{\rm op}$.
+\end{conjecture}
+
+For one matrix the singular values in~\eqref{eq:mu70-one-input}
+all change by the same scalar factor. With a common maximizing
+direction, the weights $\pi_i(t)$ can move, but the positive semidefinite
+representation gives the order bound~\eqref{eq:mu70-gradient-order}.
+For an arbitrary separable sample the negative gradient is a sum of
+signed matrices. Its singular values can increase or decrease even
+when the loss barely moves.
+The outstanding estimate is the fraction of outer step size spent
+near exceptional phases along this discrete trajectory.
+
+\subsubsection{The margin fraction for a block of counts}
+
+Within a block the counts sample consecutive points of the same
+scalar orbit. Most starting values give mean $\mu$, but a uniform
+bound must also allow the fixed point and the two-cycle. Set
+\begin{equation}\label{eq:mu70-orbit-lower}
+ \mu_-=\min\{z,\nu,\mu\},\qquad \mu_+=\max\{z,\nu,\mu\},
+\end{equation}
+where $z,\nu$ are given by~\eqref{eq:mu70-quintic-fixed-root}
+and~\eqref{eq:mu70-quintic-two}. To locate $\mu$ between them it
+often suffices to use~\eqref{eq:mu70-boxes}, since
+\[
+  \tfrac14\sum_{j=0}^3\inf I_j\le\mu\le
+  \tfrac14\sum_{j=0}^3\sup I_j .
+\]
+
+\begin{lemma}[Extremal scalar orbit averages]\label{lem:mu70-orbit-averages}
+Under the hypotheses of Lemma~\ref{prop:mu70-cycle},
+\begin{equation}\label{eq:mu70-orbit-upper}
+ \lim_{m\to\infty}\min_{m_p\le s\le M}F_m(s)=\mu_-,
+ \qquad
+ \lim_{m\to\infty}\max_{0\le s\le M}F_m(s)=\mu_+ .
+\end{equation}
+\end{lemma}
+\begin{proof}
+On $[m_p,M]$ each $F_m(s)$ tends, as $m\to\infty$, to one of the
+three means in~\eqref{eq:mu70-orbit-lower}. On $[0,M]$ the origin
+also has mean zero. To allow the starting point $s_m$ to vary
+with $m$, take a weak limit $\pi$ of a subsequence of the empirical
+measures $m^{-1}\sum_{i<m}\delta_{p^{\circ i}(s_m)}$. Such a limit
+exists by compactness. It is invariant because testing the difference
+between a measure and its image by $p$ leaves only two endpoint
+terms divided by $m$. For any invariant probability on either interval,
+\[
+  \int s\,d\pi(s)=\lim_{j\to\infty}\int F_j(s)\,d\pi(s).
+\]
+By bounded convergence the right side lies between the extreme
+orbit means on that interval. This bounds each subsequential limit
+at minimizers or maximizers. Conversely, starting on a periodic orbit
+attains its limiting mean. These observations give both limits.
+\end{proof}
+
+\begin{corollary}[Prescribed long blocks]\label{thm:mu70-block-margin}
+For the blocks in~\eqref{eq:mu70-long-block} take
+$m_n=\lceil\sqrt{\log(n+2)}\rceil$. On every finite strictly
+separable sample the loss tends to zero and
+\begin{equation}\label{eq:mu70-block-margin}
+ \liminf_{T\to\infty}\rho_T\ge\frac{\mu_-}{\mu_+}\,\gamma_{\rm op}
+\end{equation}
+under either of the following schedules. The first works at every
+data scale and for every $\eta_0>0$,
+\begin{equation}\label{eq:mu70-universal-block}
+ \kappa_n=m_n,\qquad \eta_t=\frac{\eta_0}{(t+2)\log(t+2)} .
+\end{equation}
+For harmonic steps put $\Lambda=\max\{2,D([0,M])\}$ and take
+\begin{equation}\label{eq:mu70-harmonic-block}
+ \kappa_n=\lceil\omega\log(t_n+2)\rceil,\qquad
+ \eta_t=\frac{\eta_0}{t+1},\qquad
+ MR_*\eta_0<\omega\ell,\quad \omega\log\Lambda<1 .
+\end{equation}
+\end{corollary}
+\begin{proof}
+Since $n\le t_n\le n m_n$ for $n\ge1$, the ratio of the last
+step in a block to the first tends to one. In
+\eqref{eq:mu70-universal-block}, $S_t=\eta_0\log\log(t+2)+O(1)$
+and $\Lambda^{2m_n}=\exp(O(\sqrt{\log(t_n+2)}))$.
+In~\eqref{eq:mu70-harmonic-block}, $S_t=\eta_0\log(t+1)+O(1)$
+and $\Lambda^{\kappa_n+m_n}=(t_n+2)^{\omega\log\Lambda+o(1)}$.
+In both cases $H_n\le m_n\eta_{t_n}$, which verifies the two
+conditions in~\eqref{eq:mu70-block-limits}. Lemma~\ref{lem:mu70-small}
+gives the absorbing interval $[m_p,M]$. Theorem~\ref{thm:mu70-uniform-blocks}
+and~\eqref{eq:mu70-orbit-upper} now give~\eqref{eq:mu70-block-margin}.
+\end{proof}
+
+The ratio in~\eqref{eq:mu70-block-margin} is the exact ratio of the
+two limiting scalar extrema. A sharper margin bound on the same sample
+may still follow from the singular values actually visited by its
+gradient.
+
+\begin{corollary}[Four logarithmic counts on every sample]\label{cor:mu70-four-all}
+For $k_n=\lceil\omega\log(4n+2)\rceil$ in~\eqref{eq:mu70-cycling},
+suppose $4\omega\log\Lambda<1$ and $MR_*\eta_0<4\omega\ell$.
+Then $L(\mathsf W_T)\to0$ on every finite strictly separable sample and
+\begin{equation}\label{eq:mu70-four-ratio}
+ \liminf_{T\to\infty}\rho_T\ge C_4(a,b,c)\gamma_{\rm op},
+ \qquad C_4(a,b,c)=\frac{\min_{[m_p,M]}F_4}{\max_{[0,M]}F_4}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+Take $t_n=4n$, $m_n=4$ and $\kappa_n=4k_n$ in
+Theorem~\ref{thm:mu70-uniform-blocks}. The same harmonic-step
+calculation verifies~\eqref{eq:mu70-block-limits}, and the two
+scalar extrema in the theorem are precisely those
+in~\eqref{eq:mu70-four-ratio}.
+\end{proof}
+
+There is a finite formula for $C_4(a,b,c)$. On each indicated
+interval take the endpoints and the real roots there of
+\[
+ 4F_4'(s)=1+p'(s)+p'(s)p'(p(s))
+               +p'(s)p'(p(s))p'(p^{\circ2}(s)).
+\]
+The minimum and maximum of $F_4$ over these finite sets give the
+two extrema in~\eqref{eq:mu70-four-ratio}. If a lower bound suffices,
+there is a shorter calculation. Write $H=(\mathrm{id}+p)/2$. For
+any interval $J$, let $H(J)$ denote its image as an interval. Then
+\begin{equation}\label{eq:mu70-four-enclosure}
+ F_4(J)\subset\tfrac12\bigl(H(J)+H(p^{\circ2}(J))\bigr),
+\end{equation}
+where the sum on the right is the sum of two intervals. To obtain
+$p(J)$ use its endpoints and the critical points $r_\pm$ in $J$.
+For $H(J)$ use the same rule with the roots of $1+p'(s)=0$.
+Their squared values are
+$(3b\pm\sqrt{9b^2-20c(a+1)})/(10c)$ whenever these values are real
+and nonnegative.
+
+The three guaranteed fractions depend on only two combinations of the
+coefficients. To see this, for $t>0$ write
+\[
+ p_t(s)=p(ts)/t=as-bt^2s^3+ct^4s^5,\qquad
+ p_t^{\circ j}(s)=p^{\circ j}(ts)/t .
+\]
+Its critical points, critical values and periodic-orbit means are
+those of $p$ divided by $t$. Its derivatives at the corresponding
+points agree with those of $p$. Thus, whenever $M/t\ge1$, all the
+hypotheses of Lemma~\ref{prop:mu70-cycle} persist and all three
+fractions in~\eqref{eq:mu70-general-bound}, \eqref{eq:mu70-block-margin}
+and~\eqref{eq:mu70-four-ratio} stay the same. In particular, among
+admissible triples the fractions depend only on $a$ and $c/b^2$.
+The count conditions still use the absolute critical value $M$.
+
+\subsubsection{When the four prescribed counts give the full margin}
+
+The singular values of the negative gradient depend on two quantities.
+The loss decreases, while the convex combination of signed examples
+can change shape. If the examples are close enough to one another, the
+decrease in the loss dominates this change for every singular value.
+The four-count schedule then gives the full margin even when the
+examples have different polar factors.
+
+\begin{proposition}[Four prescribed counts for nearby matrices]%
+\label{prop:mu70-four-spread}
+Let $r$ be the smaller matrix dimension. Define
+\[
+ s_* = \min_{\mathsf A\in\operatorname{conv}\{\mathsf A_i\}}
+                   \sigma_r(\mathsf A),\qquad
+ D_* = \max_{i,j}\|\mathsf A_i-\mathsf A_j\|_* .
+\]
+Assume $s_*>0$ and $M D_*^2<2m_p\gamma_{\rm op}s_*$, where $m_p,M$
+are given in~\eqref{eq:mu70-extrema}. Use the four counts
+in~\eqref{eq:mu70-cycling}. If
+\begin{equation}\label{eq:mu70-spread-count}
+ 4k_n\ell-MR_* S_{4n+4}\longrightarrow\infty ,
+\end{equation}
+then $L(\mathsf W_T)\to0$ and $\rho_T\to\gamma_{\rm op}$. In
+particular, $k_n=\lceil\log^2(n+2)\rceil$ works for every $\eta_0>0$.
+\end{proposition}
+
+\begin{proof}
+Write $\mathsf C_t=-\nabla L(\mathsf W_t)=L_t\overline{\mathsf A}_t$
+and $\mathsf E_t=(\mathsf W_{t+1}-\mathsf W_t)/\eta_t$.
+The smallest normalized input to the quintic is at least
+$s_*/(R_*+\varepsilon e^{MR_*S_t})$, since $L_t\ge e^{-MR_*S_t}$.
+By~\eqref{eq:mu70-spread-count} and Lemma~\ref{lem:mu70-small},
+all singular values of the update eventually belong to $[m_p,M]$.
+They have the singular vectors of $\mathsf C_t$. Hence
+$\langle\overline{\mathsf A}_t,\mathsf E_t\rangle_{\rm F}
+\ge m_p\|\overline{\mathsf A}_t\|_*\ge m_p\gamma_{\rm op}$.
+Equation~\eqref{eq:mu70-log-loss-step} and the bound $MR_*$ on
+each update score give
+\begin{equation}\label{eq:mu70-spread-loss}
+ m_p\gamma_{\rm op}\eta_t-O(\eta_t^2)
+   \le \log L_t-\log L_{t+1}\le MR_*\eta_t .
+\end{equation}
+In particular $L_t\to0$.
+
+We next bound how fast $\overline{\mathsf A}$ changes. Along one
+step $\mathsf W_t+v\mathsf E_t$ use the weights $\pi_i$ from
+\eqref{eq:mu70-loss-weights}. Differentiating their weighted mean gives
+\[
+ \frac{d\overline{\mathsf A}}{dv}
+ =-\tfrac12\sum_{i,j}\pi_i\pi_j(\mathsf A_i-\mathsf A_j)
+                 \langle\mathsf A_i-\mathsf A_j,\mathsf E_t\rangle_{\rm F}.
+\]
+Its Frobenius norm is at most $M D_*^2/2$. Since every singular
+value on the hull is at least $s_*$, the singular-value perturbation
+bound and the mean value theorem give
+\[
+ \left|\log\sigma_j(\overline{\mathsf A}_{t+1})
+           -\log\sigma_j(\overline{\mathsf A}_t)\right|
+          \le \frac{M D_*^2}{2s_*}\,\eta_t .
+\]
+Also $\|\mathsf C_{t+1}-\mathsf C_t\|_{\rm F}=O(L_t\eta_t)$
+by~\eqref{eq:mu70-spread-loss} and the bound on the weighted mean.
+The change in $\log(\varepsilon+\|\mathsf C_t\|_{\rm F})$ is
+therefore $o(\eta_t)$. For the normalized singular values
+\[
+ s_j(t)=c_t\sigma_j(\overline{\mathsf A}_t),\qquad
+ c_t=\frac{L_t}{\varepsilon+\|\mathsf C_t\|_{\rm F}},
+\]
+it follows that $\log s_j(t)-\log s_j(t+1)$ lies between two
+positive multiples of $\eta_t$ eventually. The lower bound uses
+precisely $m_p\gamma_{\rm op}>M D_*^2/(2s_*)$.
+
+It remains to average the directions within a block. Transposing
+all matrices if necessary, write
+$\overline{\mathsf A}_t=\mathsf Q_t\mathsf H_t$ with
+$\mathsf H_t=(\overline{\mathsf A}_t^\top\overline{\mathsf A}_t)^{1/2}
+\succ0$. The polar factor $\mathsf Q_t$ and $\log\mathsf H_t$ are
+smooth functions on a neighborhood of the compact hull, so each
+changes by $O(\eta_t)$ per step. With the coordinate $h$ of
+Lemma~\ref{lem:mu70-coordinate}, put $\mathsf X_t=\log h(c_t\mathsf H_t)$
+for all sufficiently large $t$. Since $h(s)/s\to1$,
+\[
+ \mathsf X_t=(\log c_t)I+\log\mathsf H_t+o(1).
+\]
+Thus $\max_{0\le i\le3}\|\mathsf X_{4n+i}-\mathsf X_{4n}\|_{\rm F}\to0$.
+Its ordered eigenvalues $\log h(s_j(t))$ satisfy~\eqref{eq:mu70-speed},
+because $s h'(s)/h(s)\to1$.
+
+Fix $\delta>0$. Lemma~\ref{lem:mu70-phase-time} shows that the
+blocks meeting the exceptional arcs of Lemma~\ref{lem:mu70-phase-functions}
+for any of the $r$ eigenvalues have upper step-weight fraction $O(\delta)$.
+On every other sufficiently late block, \eqref{eq:mu70-spread-count}
+ensures $4k_n\ell+\log h(s_j(4n+i))\to\infty$. Thus
+\eqref{eq:mu70-phase-approx} approximates each update by
+$\mathsf Q_{4n+i} f_i(\mathsf X_{4n+i})$ within $\delta$ in operator norm.
+By~\eqref{eq:mu70-lipschitz-matrices} we may replace both matrix
+arguments by their values at $4n$ at a further cost $o(1)$ for fixed
+$\delta$. The four functions average to $\mu$ by~\eqref{eq:mu70-phase-sum}.
+The four relative step weights tend to $1/4$. Consequently the mean
+update on such a block differs from $\mu\mathsf Q_{4n}$ by at most
+$\delta+o(1)$.
+
+At the start of the block the polar factor has score
+$\langle\overline{\mathsf A}_{4n},\mathsf Q_{4n}\rangle_{\rm F}
+=\|\overline{\mathsf A}_{4n}\|_*\ge\gamma_{\rm op}$.
+Applying~\eqref{eq:mu70-log-loss-step} to each whole block as
+in Theorem~\ref{thm:mu70-uniform-blocks}, the discarded blocks cost
+$O(\delta S_T)$ in both the score and the norm bound. Taking
+$T\to\infty$ and then $\delta\downarrow0$ gives
+\[
+ \liminf_{T\to\infty}\frac{-\log L_T}{S_T}\ge\mu\gamma_{\rm op},
+ \qquad
+ \limsup_{T\to\infty}\frac{\|\mathsf W_T\|_{\rm op}}{S_T}\le\mu .
+\]
+The smallest score is at least $-\log(NL_T)$, which proves the claim.
+\end{proof}
+
+For instance, take $\mathsf A_1=I_2$ and
+$\mathsf A_2=I_2+\alpha e_1e_2^\top$ with $0<|\alpha|\le1/2$ sufficiently small.
+Then $\gamma_{\rm op}=2$, $D_*=|\alpha|$ and $s_*\ge1-|\alpha|$,
+so $M D_*^2<2m_p\gamma_{\rm op}s_*$ for all sufficiently small $|\alpha|$. The unique maximizing direction for
+$\mathsf A_1$ is $I_2$. It gives score $2$ on $\mathsf A_2$, whose
+nuclear norm is $\sqrt{4+\alpha^2}$. Thus the examples have no
+common maximizing direction.
+
+A different condition permits examples arbitrarily far apart. After
+transposing all the matrices if needed, suppose they have $r$ columns.
+Write $\operatorname{sym}(\mathsf B)=(\mathsf B+\mathsf B^\top)/2$.
+
+\begin{proposition}[Four prescribed counts under a positive cross-product condition]%
+\label{prop:mu70-cross-gram}
+Suppose that, for some $\chi>0$ and every $i,j$,
+\begin{equation}\label{eq:mu70-cross-gram}
+ \operatorname{sym}(\mathsf A_i^\top\mathsf A_j)\succeq \chi I_r .
+\end{equation}
+Then the four counts in~\eqref{eq:mu70-cycling} with
+$k_n=\lceil\log^2(n+2)\rceil$ give $L(\mathsf W_T)\to0$ and
+$\rho_T\to\gamma_{\rm op}$ for every $\eta_0>0$.
+\end{proposition}
+
+\begin{proof}
+For a convex combination $\overline{\mathsf A}$ of the examples,
+\eqref{eq:mu70-cross-gram} gives
+$\operatorname{sym}(\mathsf A_i^\top\overline{\mathsf A})\succeq \chi I$
+and $\overline{\mathsf A}^\top\overline{\mathsf A}\succeq \chi I$.
+Thus its least singular value is at least $\sqrt \chi$. The count
+condition~\eqref{eq:mu70-spread-count} holds, so the first step in the
+preceding proof puts every singular response in $[m_p,M]$ eventually.
+
+Write a compact singular value decomposition of the weighted mean as
+$\overline{\mathsf A}_t=\mathsf U\,\operatorname{diag}(\sigma_j)\mathsf V^\top$.
+The update equals $\overline{\mathsf A}_t\mathsf B_t$, where
+$\mathsf B_t=\mathsf V\operatorname{diag}(d_j/\sigma_j)\mathsf V^\top$
+and $d_j$ are its singular responses. In particular
+$\mathsf B_t\succeq(m_p/R_*)I$. Taking the trace against each matrix
+in~\eqref{eq:mu70-cross-gram} gives
+\[
+ d_0:=\chi r m_p/R_*\le\langle\mathsf A_i,\mathsf E_t\rangle_{\rm F}
+ \le MR_*=:B .
+\]
+Thus each weight $z_i(t)=e^{-\langle\mathsf A_i,\mathsf W_t\rangle_{\rm F}}$
+decreases by a factor between $e^{-B\eta_t}$ and $e^{-d_0\eta_t}$.
+In particular $L_t\to0$.
+
+We can also compare the Gram matrices of successive gradients. Indeed,
+\[
+ \mathsf C_t^\top\mathsf C_t
+ =N^{-2}\sum_{i,j}z_i(t)z_j(t)
+             \operatorname{sym}(\mathsf A_i^\top\mathsf A_j).
+\]
+Each summand is positive semidefinite. Hence the Gram matrix at $t+1$
+is bounded below and above in the semidefinite order by the one at $t$
+times $e^{-2B\eta_t}$ and $e^{-2d_0\eta_t}$, respectively.
+By the eigenvalue min--max principle the ordered logarithmic
+singular values decrease by between $d_0\eta_t$ and $B\eta_t$.
+The Frobenius norm obeys the same multiplicative bounds, so the
+change in $\log(\varepsilon+\|\mathsf C_t\|_{\rm F})$ is
+$O(\eta_t\|\mathsf C_t\|_{\rm F}/\varepsilon)=o(\eta_t)$.
+The normalized inputs therefore satisfy the two-sided speed estimate
+used in Proposition~\ref{prop:mu70-four-spread}.
+
+Finally, the update score bounds give
+$\overline{\mathsf A}_{t+1}-\overline{\mathsf A}_t=O(\eta_t)$ by
+normalizing the weights $z_i$. The hull is compact and its least
+singular value is bounded below. Thus its polar factor and the
+logarithm of its positive polar part change by $O(\eta_t)$ as well.
+These are exactly the hypotheses used to average four successive
+directions in the preceding proof. The same estimate gives
+$\liminf_T(-\log L_T)/S_T\ge\mu\gamma_{\rm op}$ and
+$\limsup_T\|\mathsf W_T\|_{\rm op}/S_T\le\mu$, proving the assertion.
+\end{proof}
+
+For example, take $\mathsf A_1=\mathsf D=\operatorname{diag}(2,1)$
+and $\mathsf A_2=\tau\mathsf R_\theta\mathsf D$, where $\mathsf R_\theta$
+is planar rotation by $0<|\theta|<\pi/2$ and $\tau\cos\theta\ge1$.
+The symmetric cross-product is $\tau\cos\theta\,\mathsf D^2$.
+The polar factors differ and the sample diameter grows without bound
+as $\tau\to\infty$. The identity attains the spectral margin $3$,
+whereas the Frobenius direction is proportional to $\mathsf D$ and
+has spectral margin $5/2$.
+
+
+
+\subsection{Choosing the step size before the sample}\label{sec:mu70-scale}
+
+Fix the logarithmic count schedule as well as $\eta_0$. If we rescale
+the data, the normalized gradient can become small faster than the
+inner iteration brings it away from zero. The following bound
+quantifies this effect.
+
+\begin{proposition}\label{prop:mu70-scale}
+Fix $\varepsilon,\eta_0>0$. Suppose the predetermined counts satisfy
+\begin{equation}\label{eq:mu70-increments}
+ K_T-K_t\le \omega\log\frac{T+2}{t+2}+C_0,\qquad T\ge t\ge0 ,
+\end{equation}
+for fixed $\omega>0$, $C_0\ge0$. Use $\eta_t=\eta_0/(t+1)$ and take the
+single matrix $\mathsf A=\alpha\operatorname{diag}(2,1)$. For every
+$\alpha>0$ its loss tends to zero. Its margin satisfies
+\begin{equation}\label{eq:mu70-scale-result}
+ \lim_{\alpha\to\infty}\limsup_{t\to\infty}
+    \left|\frac{\rho_t}{3\alpha}-\frac56\right|=0 .
+\end{equation}
+More precisely, take $0<X\le r_-$ with $U_X=1-C_pX^2>1/2$ and
+put $x_*=X a^{-(\omega+2C_0)}$. If
+\begin{equation}\label{eq:mu70-scale-alpha}
+ \alpha>\frac{\omega\log a}{2\eta_0 x_*(1-C_px_*^2)},
+\end{equation}
+every limit point of $\rho_t/(3\alpha)$ lies in
+$[(2+U_X/2)/3,(2+1/(2U_X))/3]$.
+\end{proposition}
+
+\begin{proof}
+The two normalized inputs satisfy $s_2(t)=s_1(t)/2$. We first show
+that they tend to zero. The score $m_t=\alpha(2w_1(t)+w_2(t))$ is
+increasing. If it were bounded, \eqref{eq:mu70-one-input} would give
+a positive lower bound for $s_1(t)$ and~\eqref{eq:mu70-small} would
+give one for $d_1(t)$. But then
+$m_{t+1}-m_t\ge2\alpha\eta_t d_1(t)$ and $\sum_t\eta_t=\infty$
+would force $m_t\to\infty$. Hence $L_t=e^{-m_t}\to0$, and both
+inputs tend to zero by~\eqref{eq:mu70-one-input}.
+
+The issue is whether the inner iterations can amplify these inputs
+again. Choose $X$ as in the statement. We will prove that for all sufficiently
+large $\alpha$,
+\begin{equation}\label{eq:mu70-scale-small}
+ x_t:=\lambda^{K_t}s_1(t)\le X\qquad\text{for all sufficiently large }t .
+\end{equation}
+Both inputs then lie in the linear range of Lemma~\ref{lem:mu70-small}.
+
+Write $d_*=x_*(1-C_px_*^2)$. As long as $x_t\ge x_*$,
+\eqref{eq:mu70-small} gives $d_1(t)\ge d_*$. By
+\eqref{eq:mu70-scale-alpha} choose $\theta\in(0,1)$ with
+$2\theta\alpha d_*\eta_0>\omega\ell$. Since
+$d\log s_1/dm\to-1$, for all sufficiently large $t$ we have
+\[
+ \log\frac{s_1(t+1)}{s_1(t)}
+ \le-\theta(m_{t+1}-m_t)\le-2\theta\alpha d_*\,\eta_t
+ \qquad(x_t\ge x_*).
+\]
+If $x_t\ge x_*$ for $u\le t<v$ with $u$ sufficiently late, summing
+and using~\eqref{eq:mu70-increments} gives
+\begin{align}
+ \log(x_v/x_u)&\le\ell(K_v-K_u)-2\theta\alpha d_*
+                    \sum_{t=u}^{v-1}\eta_t \nonumber\\
+ &\le\ell C_0-(2\theta\alpha d_*\eta_0-\omega\ell)
+                    \log\frac{v+1}{u+1}. \label{eq:mu70-drift}
+\end{align}
+In the last line we used $\sum_{t=u}^{v-1}1/(t+1)\ge\log((v+1)/(u+1))$
+and $(v+2)/(u+2)\le(v+1)/(u+1)$.
+
+The coefficient of the logarithm is strictly positive. If $x_t$ stayed above $x_*$
+forever, the bound would force $x_v\to0$. Thus it eventually falls
+below $x_*$. To see why it then stays below $X$, consider the first
+step $u$ of any later excursion with $x_u\ge x_*$. Since $s_1(t)$
+decreases, the one-step count bound~\eqref{eq:mu70-increments} gives
+$x_u\le x_*\lambda^{\omega+C_0}$. Throughout the excursion,
+\eqref{eq:mu70-drift} permits at most a further factor $\lambda^{C_0}$.
+The choice of $x_*$ makes the product of these two bounds equal to
+$X$. This proves~\eqref{eq:mu70-scale-small}.
+
+We now return to the margin.
+By~\eqref{eq:mu70-scale-small} and Lemma~\ref{lem:mu70-small},
+the two update singular values satisfy
+\[
+ U_X x_t\le d_1(t)\le x_t,\qquad
+ U_X x_t/2\le d_2(t)\le x_t/2 .
+\]
+In particular $U_X/2\le d_2(t)/d_1(t)\le1/(2U_X)<1$
+eventually. Since $m_t\to\infty$, this bound implies $w_1(t)\to\infty$
+as well. The ratio of the accumulated coordinates is a weighted
+average of the update ratios,
+\[
+ \frac{w_2(T)}{w_1(T)}
+ =\frac{\sum_{t<T}\eta_t d_1(t)\,[d_2(t)/d_1(t)]}
+        {\sum_{t<T}\eta_t d_1(t)} .
+\]
+The denominator tends to infinity, so any fixed number of initial
+steps has vanishing weight. Every limit point of this average
+therefore lies between $U_X/2$ and $1/(2U_X)$.
+
+In particular $w_1(T)>w_2(T)$ eventually. Dividing the score
+$\alpha(2w_1+w_2)$ by $w_1$ gives
+\[
+ \frac{\rho_T}{3\alpha}
+   =\frac{2+w_2(T)/w_1(T)}{3}.
+\]
+This gives the interval in the statement. For each admissible $X$ it
+holds for all sufficiently large $\alpha$. As $X\downarrow0$ both
+endpoints tend to $5/6$, which gives~\eqref{eq:mu70-scale-result}.
+\end{proof}
+
+For a fixed count $K$, the same example gives the exact limit $5/6$
+at every $\alpha>0$. Indeed $s_1(t)\to0$ and
+$(p^{\circ K})'(0)=\lambda^K$. Since $s_2(t)=s_1(t)/2$, the ratio
+$d_2(t)/d_1(t)$ now tends to $1/2$. The weighted average in the proof
+has the same limit, so $\rho_t/(3\alpha)\to5/6$.
+
+Both the plain count $\lceil \omega\log(t+2)\rceil$ and the cycling count
+in~\eqref{eq:mu70-cycling} with logarithmic $k_n$ satisfy~\eqref{eq:mu70-increments}. For the former,
+rounding adds at most one. For the latter, write $t=4n+i$ and use
+$(t+2)/4\le4n+2\le t+2$. The rounding and the residue contribute
+only a constant. Thus fixing both the leading logarithmic coefficient
+and $\eta_0$ permits the counterexample. For the cycling schedule,
+if either is chosen after seeing a single matrix, the strict inequality in
+Theorem~\ref{thm:mu70-one} can always be met.
+
+Two questions remain even for logarithmic counts. An arbitrary sequence
+with $K_t=O(\log(t+2))$ can have jumps that violate
+\eqref{eq:mu70-increments}. The counterexample does not settle that
+larger class. For the plain logarithmic count, it is also open whether each sample
+admits a choice of $\eta_0$ giving the full margin.
+
+\subsection{Jordan's coefficients}\label{sec:mu70-jordan}
+
+\begin{corollary}[The practical Muon update]\label{cor:mu70-jordan}
+For the choice of coefficients
+\begin{equation}\label{eq:mu70-jordan-coefficients}
+ (a,b,c)=\tfrac1{2000}(6889,9550,4063),
+\end{equation}
+the positive scalar iteration satisfies Lemma~\ref{prop:mu70-cycle}.
+Consequently Corollary~\ref{cor:mu70-quintic-recovery} applies with
+the mean of its four-cycle. The three explicit guarantees
+in~\eqref{eq:mu70-general-bound}, \eqref{eq:mu70-block-margin} and
+\eqref{eq:mu70-four-ratio} have the respective fractions
+\[
+ \frac{p(r_+)}{p(r_-)}=0.56707\ldots,\qquad
+ \frac{z}{\nu}=0.95742\ldots,\qquad C_4(a,b,c)>\frac{851}{989}.
+\]
+\end{corollary}
+\begin{proof}
+We detail the substitutions since all three guarantees come from
+the same polynomial. Evaluate the two radicals
+in~\eqref{eq:mu70-extrema} and take eight successive images of
+$r_+$. Their ordering is
+\[
+ r_-<u_1<u_5<u_7<u_3<z<p(M)<u_4<u_8<r_+<u_6<u_2<M .
+\]
+Here $M>1$ and $cM^2<b$, as required in
+\eqref{eq:mu70-quintic-entry}. One way to check the ordering without
+approximating the orbit is to compare squares. Indeed $b^2<4ac$, so
+$p(s)>0$ for $s>0$. With $t=r_+^2$ and $\Psi(t)=t(a-bt+ct^2)^2$,
+\[
+   u_j^2=\Psi^{\circ j}(r_+^2),\qquad
+   M^2=\Psi(r_-^2),\qquad p(M)^2=\Psi^{\circ2}(r_-^2).
+\]
+All these quantities lie in $\mathbb Q(\sqrt{9b^2-20ac})$, where
+comparison reduces to rational operations and squaring. For comparison
+with $z$ use~\eqref{eq:mu70-quintic-fixed-root}.
+The endpoint formula for $D(I)$ gives, in orbit order,
+\[
+ D(I_0)<5/4,\quad D(I_1)<2,\quad D(I_2)<3/2,\quad D(I_3)<1/8 .
+\]
+Their product is less than $15/32$. Also $p'(z)<-1$. To check the
+two-cycle, $T(s)-s$ has opposite signs at $709/1000$ and $71/100$,
+and $p(71/100)>r_+$. This brackets $w$ on the decreasing branch.
+Substitution in $p'(w)p'(p(w))$ gives a value less than $-1$.
+This proves the scalar hypotheses.
+
+On the same intervals,
+$z<\tfrac14\sum_j\inf I_j\le\mu\le\tfrac14\sum_j\sup I_j<\nu$,
+using the same bracket for $w$ and the monotonicity of $p$ there
+to bound $\nu=(w+p(w))/2$. Its value to higher precision follows
+from the quartic in~\eqref{eq:mu70-quintic-two}. Thus the
+long-block fraction is $z/\nu$. For the four-count bound apply
+\eqref{eq:mu70-four-enclosure} to the six successive intervals with endpoints
+\[
+ 0,\quad r_-,\quad m_p,\quad p(M),\quad r_+,\quad
+ (M+u_2)/2,\quad M .
+\]
+The largest upper endpoint is less than $9871/10000$. On the four
+intervals beginning at or above $m_p$, the smallest lower endpoint
+exceeds $8495/10000$. Their ratio exceeds $851/989$. Finally $r_->1/2$ and
+$C_p<16/125$ by~\eqref{eq:mu70-quintic-constants}. Thus $X=1/2$
+in~\eqref{eq:mu70-scale-alpha} gives a limiting upper fraction
+smaller than $21/25$ for the scaled diagonal example.
+\end{proof}
+
+Figure~\ref{fig:mu70-averages} shows the four-point average for these coefficients.
+On the diagonal sample the cycling and logarithmic schedules give
+similar margins over the time shown.
+Theorem~\ref{thm:mu70-one} gives a limit for the cycling schedule.
+The rate of approach to that limit is open.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.98\linewidth]{figures/phase-and-margin.pdf}
+\caption[Scalar iterates and the margin for one matrix]{For Jordan's coefficients in~\eqref{eq:mu70-jordan-coefficients}. Left, the
+iterates $p^{\circ k}(0.3)$ and the average from $k$ through $k+3$.
+Right, discrete training on $\operatorname{diag}(2,1)$ with
+$\varepsilon=0.1$ and $\eta_t=0.5/(t+1)$. The cycling rule uses
+$k_n=\lceil0.4\log(4n+2)\rceil$ and the plain rule uses
+$K_t=\lceil1.6\log(t+2)\rceil$. Both have the same leading inner
+cost. The dotted levels are the spectral margin and the margin in
+the Frobenius direction, each divided by $\gamma_{\rm op}=3$.
+\href{https://gist.github.com/lowrank/6c1e3ea6ba1132e859d4817fb99355d3/510b51843f203d220b9335c992906768eaddd98d}{Data and plotting code (Gist)}.}
+\label{fig:mu70-averages}
+\end{figure}
+
+
+\section{Conclusion}
+
+For fixed stabilization, spectral recovery depends on both the growth
+of the polynomial near zero and its behavior after a singular value
+has left that neighborhood. The coefficient $b/[a(a^2-1)]$ controls
+the cubic error uniformly in the number of quintic steps. The critical
+values and periodic-orbit means determine the margin guarantees
+after escape. For a polynomial with a full-measure four-cycle basin,
+the remaining question for prescribed schedules is how often a moving
+gradient visits the exceptional phases. The separate scalar extrema
+in~\eqref{eq:mu70-orbit-upper} are attained, so improving their
+ratio as a training guarantee requires information about that gradient.
+
+\paragraph{Formal verification.}
+For Jordan's coefficients, the Lean~4.35 formalization of the matrix
+recurrence proves the dilation obstruction, its diagonal example and
+the sharp dimensional fraction in Corollary~\ref{cor:mu70-rank-fraction}.
+The 18 Palomar targets and their statements are available at
+\url{https://github.com/lowrank/muon-margin-lean}. The coefficient
+criteria and the recovery and block estimates are proved in this paper.
+
+\bibliographystyle{siam}
+\bibliography{paper}
+\end{document}
