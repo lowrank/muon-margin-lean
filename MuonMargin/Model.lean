@@ -165,3 +165,65 @@ noncomputable def axisMatrix (q : ℕ) (a : ℝ) : FMatrix (q+1) (q+1) :=
   WithLp.toLp 2 fun i => WithLp.toLp 2 fun j => if i=j then (if i=0 then a else 1) else 0
 
 end MuonMargin
+
+@[expose] public section
+namespace MuonMargin
+
+/-- The paper's three-parameter family, including Jordan's quintic. -/
+def polynomialQuintic (a b c s : ℝ) : ℝ := a * s - b * s ^ 3 + c * s ^ 5
+
+/-- Best uniform cubic coefficient for the amplified input. -/
+noncomputable def cubicConstant (a b : ℝ) : ℝ := b / (a * (a ^ 2 - 1))
+
+/-- The classical cubic Newton–Schulz update. -/
+noncomputable def newtonSchulz (s : ℝ) : ℝ := (3*s - s^3)/2
+
+/-- Apply the scalar response to each singular value of a real rectangular matrix. -/
+noncomputable def spectralMap {m r : ℕ} (f : ℝ → ℝ) (z : FMatrix m r) : FMatrix m r :=
+  ∑ j, (f ‖rightPart z j‖ / ‖rightPart z j‖) • rightPart z j
+
+/-- Polynomial Muon on the exponential loss, with the stabilizer outside the Frobenius norm. -/
+noncomputable def polynomialUpdate {m r n : ℕ} (p : ℝ → ℝ) (A : Fin (n+1) → FMatrix m r)
+    (ε : ℝ) (k : ℕ) (w : FMatrix m r) : FMatrix m r :=
+  let z := meanData A 1 w
+  let L := loss A 1 w
+  spectralMap (fun s ↦ p^[k] ((L / (ε + L * ‖z‖)) * s)) z
+
+/-- Matrix trajectory (the update in Section 1 of the manuscript). -/
+noncomputable def polynomialRun {m r n : ℕ} (p : ℝ → ℝ) (A : Fin (n+1) → FMatrix m r)
+    (w₀ : FMatrix m r) (ε : ℝ) (K : ℕ → ℕ) (η : ℕ → ℝ) : ℕ → FMatrix m r
+  | 0 => w₀
+  | t+1 => let w := polynomialRun p A w₀ ε K η t
+           w + η t • polynomialUpdate p A ε (K t) w
+
+/-- The operator-norm max-margin value, including its defining optimality property. -/
+def SpectralOptimum {m r n : ℕ} (A : Fin (n+1) → FMatrix m r) (g : ℝ) : Prop :=
+  (∃ v, opNorm v ≤ 1 ∧ ∀ i, g ≤ inner ℝ (A i) v) ∧
+    ∀ w, minScore A w ≤ g * opNorm w
+
+/-- Maximum nuclear norm of a signed example. The column index includes zero singular values. -/
+noncomputable def nuclearRadius {m r n : ℕ} (A : Fin (n+1) → FMatrix m r) : ℝ :=
+  Finset.univ.sup' Finset.univ_nonempty (fun i ↦ ∑ j, ‖rightPart (A i) j‖)
+
+/-- The two rates in the paper, with a single finite constant and the stated order of time. -/
+def RecoveryRate {m r n : ℕ} (A : Fin (n+1) → FMatrix m r) (w : ℕ → FMatrix m r)
+    (η : ℕ → ℝ) (μ g : ℝ) : Prop :=
+  ∃ C > (0 : ℝ), ∀ᶠ t in atTop,
+    |(-Real.log (loss A 1 (w t))) - μ*g*elapsed η t| ≤ C ∧
+    0 ≤ g - spectralScore A (w t) ∧ g - spectralScore A (w t) ≤ C / elapsed η t
+
+noncomputable def harmonicStep (h : ℝ) (t : ℕ) : ℝ := h/((t:ℝ)+1)
+
+noncomputable def fixedCount (t : ℕ) : ℕ := ⌈Real.log ((t:ℝ)+2)^2⌉₊
+
+noncomputable def cubicCount (t : ℕ) : ℕ := ⌈2*Real.log ((t:ℝ)+2)/Real.log (3/2)⌉₊
+
+/-- Average of four successive responses, starting with the initial value. -/
+noncomputable def fourMean (p : ℝ → ℝ) (s : ℝ) : ℝ :=
+  (s + p s + p^[2] s + p^[3] s)/4
+
+/-- The polar factor of the compact singular decomposition, zero on the kernel. -/
+noncomputable def compactPolar {m r : ℕ} (z : FMatrix m r) : FMatrix m r :=
+  spectralMap (fun _ ↦ 1) z
+
+end MuonMargin

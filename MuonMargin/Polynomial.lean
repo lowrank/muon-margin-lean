@@ -15,12 +15,6 @@ open Filter
 open scoped Topology
 namespace MuonMargin
 
-/-- The paper's three-parameter family, including Jordan's quintic. -/
-def polynomialQuintic (a b c s : ℝ) : ℝ := a * s - b * s ^ 3 + c * s ^ 5
-
-/-- Best uniform cubic coefficient for the amplified input. -/
-noncomputable def cubicConstant (a b : ℝ) : ℝ := b / (a * (a ^ 2 - 1))
-
 theorem jordan_iterate (k : ℕ) (s : ℝ) :
     (polynomialQuintic slope (191 / 40) (4063 / 2000))^[k] s = response k s := by
   induction k with

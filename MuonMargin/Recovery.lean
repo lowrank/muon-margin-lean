@@ -13,17 +13,6 @@ open Filter
 open scoped BigOperators Topology
 namespace MuonMargin
 
-/-- Maximum nuclear norm of a signed example. The column index includes zero singular values. -/
-noncomputable def nuclearRadius {m r n : ℕ} (A : Fin (n+1) → FMatrix m r) : ℝ :=
-  Finset.univ.sup' Finset.univ_nonempty (fun i ↦ ∑ j, ‖rightPart (A i) j‖)
-
-/-- The two rates in the paper, with a single finite constant and the stated order of time. -/
-def RecoveryRate {m r n : ℕ} (A : Fin (n+1) → FMatrix m r) (w : ℕ → FMatrix m r)
-    (η : ℕ → ℝ) (μ g : ℝ) : Prop :=
-  ∃ C > (0 : ℝ), ∀ᶠ t in atTop,
-    |(-Real.log (loss A 1 (w t))) - μ*g*elapsed η t| ≤ C ∧
-    0 ≤ g - spectralScore A (w t) ∧ g - spectralScore A (w t) ≤ C / elapsed η t
-
 theorem spectralOptimum_exists {m r n : ℕ} {A : Fin (n+1) → FMatrix m r}
     (hs : ∃ v, ∀ i, 0 < inner ℝ (A i) v) : ∃ g > (0 : ℝ), SpectralOptimum A g := by
   classical

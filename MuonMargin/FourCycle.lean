@@ -14,10 +14,6 @@ open Filter
 open scoped BigOperators Topology
 namespace MuonMargin
 
-/-- Average of four successive responses, starting with the initial value. -/
-noncomputable def fourMean (p : ℝ → ℝ) (s : ℝ) : ℝ :=
-  (s + p s + p^[2] s + p^[3] s)/4
-
 /-- The four interval hypotheses for a trapping return map. -/
 theorem contracting_four_return {p : ℝ → ℝ} {I J K L : Set ℝ} (hc : IsClosed I)
     (hi : I.Nonempty) (hi₀ : Set.MapsTo p I J) (hi₁ : Set.MapsTo p J K)
@@ -70,10 +66,6 @@ theorem four_phase_mean {p : ℝ → ℝ} (hp : Continuous p) {s ξ : ℝ}
   have ht := continuousMean.continuousAt.tendsto.comp ((hp.iterate i).continuousAt.tendsto.comp h)
   rw [← orbit i]
   exact ht.congr (fun t ↦ by simp only [Function.comp_apply, Nat.add_comm (4*t) i, Function.iterate_add_apply])
-
-/-- The polar factor of the compact singular decomposition, zero on the kernel. -/
-noncomputable def compactPolar {m r : ℕ} (z : FMatrix m r) : FMatrix m r :=
-  spectralMap (fun _ ↦ 1) z
 
 /-- At a fixed gradient the four-count average converges to the scaled polar factor whenever
 the scalar averages converge at its positive normalized singular inputs. -/

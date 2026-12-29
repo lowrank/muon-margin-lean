@@ -14,29 +14,6 @@ import Mathlib.Tactic.Ring
 open scoped BigOperators
 namespace MuonMargin
 
-/-- Apply the scalar response to each singular value of a real rectangular matrix. -/
-noncomputable def spectralMap {m r : ℕ} (f : ℝ → ℝ) (z : FMatrix m r) : FMatrix m r :=
-  ∑ j, (f ‖rightPart z j‖ / ‖rightPart z j‖) • rightPart z j
-
-/-- Polynomial Muon on the exponential loss, with the stabilizer outside the Frobenius norm. -/
-noncomputable def polynomialUpdate {m r n : ℕ} (p : ℝ → ℝ) (A : Fin (n+1) → FMatrix m r)
-    (ε : ℝ) (k : ℕ) (w : FMatrix m r) : FMatrix m r :=
-  let z := meanData A 1 w
-  let L := loss A 1 w
-  spectralMap (fun s ↦ p^[k] ((L / (ε + L * ‖z‖)) * s)) z
-
-/-- Matrix trajectory (the update in Section 1 of the manuscript). -/
-noncomputable def polynomialRun {m r n : ℕ} (p : ℝ → ℝ) (A : Fin (n+1) → FMatrix m r)
-    (w₀ : FMatrix m r) (ε : ℝ) (K : ℕ → ℕ) (η : ℕ → ℝ) : ℕ → FMatrix m r
-  | 0 => w₀
-  | t+1 => let w := polynomialRun p A w₀ ε K η t
-           w + η t • polynomialUpdate p A ε (K t) w
-
-/-- The operator-norm max-margin value, including its defining optimality property. -/
-def SpectralOptimum {m r n : ℕ} (A : Fin (n+1) → FMatrix m r) (g : ℝ) : Prop :=
-  (∃ v, opNorm v ≤ 1 ∧ ∀ i, g ≤ inner ℝ (A i) v) ∧
-    ∀ w, minScore A w ≤ g * opNorm w
-
 theorem polynomialRun_jordan {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
     (w₀ : FMatrix m r) (ε : ℝ) (K : ℕ → ℕ) (η : ℕ → ℝ) (t : ℕ) :
     polynomialRun (polynomialQuintic slope (191/40) (4063/2000)) A w₀ ε K η t =

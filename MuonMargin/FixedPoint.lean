@@ -12,9 +12,6 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 namespace MuonMargin
 
-/-- The classical cubic Newton–Schulz update. -/
-noncomputable def newtonSchulz (s : ℝ) : ℝ := (3*s - s^3)/2
-
 /-- A one-step contraction of the odds gives a uniform bound at all inner counts. -/
 theorem odds_alignment {p : ℝ → ℝ} (hp : Set.MapsTo p (Set.Icc 0 1) (Set.Icc 0 1))
     {q : ℝ} (hq : 0 ≤ q) (h : ∀ s ∈ Set.Icc (0 : ℝ) 1, s*(1-p s) ≤ q*(p s)*(1-s))

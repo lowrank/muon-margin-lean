@@ -15,12 +15,6 @@ open Filter
 open scoped Topology BigOperators
 namespace MuonMargin
 
-noncomputable def harmonicStep (h : ℝ) (t : ℕ) : ℝ := h/((t:ℝ)+1)
-
-noncomputable def fixedCount (t : ℕ) : ℕ := ⌈Real.log ((t:ℝ)+2)^2⌉₊
-
-noncomputable def cubicCount (t : ℕ) : ℕ := ⌈2*Real.log ((t:ℝ)+2)/Real.log (3/2)⌉₊
-
 private theorem elapsed_harmonic (h : ℝ) (t : ℕ) :
     elapsed (harmonicStep h) t = h * (harmonic t : ℝ) := by
   simp [elapsed, harmonicStep, harmonic, Finset.mul_sum, div_eq_mul_inv]
