@@ -56,9 +56,13 @@ scalar behaviors. If the iterates converge to one with expansion at
 zero and contraction near one, one count schedule and one outer step
 schedule work on every finite separable sample. If the iterates approach
 a cycle, each singular direction can enter at a different point of the
-cycle. Averaging consecutive counts gives the same mean in every
-direction for each input in its basin. A moving gradient can also pass
-through exceptional inputs. We show how to choose the outer steps so
+cycle. For Jordan's quintic, the average of four consecutive inner
+iterates has three possible limits. Almost every positive normalized
+singular value gives the four-cycle mean $\mu\simeq0.904003$.
+Orbits that reach the fixed point give $z\simeq0.868026$, and those
+that reach the two-cycle give $\nu\simeq0.906621$
+(Corollary~\ref{cor:mu70-jordan}).
+We show how to choose the outer steps so
 that the cumulative loss in score stays bounded. The inner counts can
 be fixed in advance. The resulting margin gap is $O(1/S_T)$, where
 $S_T$ is the sum of the outer steps.

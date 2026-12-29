@@ -14,7 +14,7 @@ For the general quintic with coefficients $a,b,c$, Lean gives the finite-count c
 
 For arbitrary finite sets of inner counts, if their scalar response means converge to the same positive value $\mu$ at **every** input in $(0,1)$, Lean constructs counts on the evolving gradient. The outer steps are harmonic. The negative log loss is $\mu\gamma_{\rm op}S_T+O(1)$, and the margin error is $O(1/S_T)$ on every finite separable sample. A single choice of count balances the matrix displacement and the score error. [Feedback recovery](MuonMargin/Feedback.lean) · [Finite count averages](MuonMargin/OrbitMeans.lean)
 
-The paper also treats scalar convergence almost everywhere, including Jordan’s exceptional inputs, and prescribes the counts before training. Its preparatory motion, full-measure basin proof and prescribed-count theorem remain to be formalized. [Paper](paper/paper.pdf)
+For Jordan’s quintic, the average of four consecutive inner iterates tends to $\mu\approx0.904003$ on the attracting four-cycle’s basin, which contains almost every positive normalized input. The other two limits are $z\approx0.868026$ for orbits that reach the fixed point and $\nu\approx0.906621$ for orbits that reach the two-cycle. The paper proves recovery under this almost-everywhere condition. Its preparatory motion, full-measure basin proof and prescribed-count theorem remain to be formalized. [Paper](paper/paper.pdf)
 
 ## The dilation obstruction for Jordan’s coefficients
 
