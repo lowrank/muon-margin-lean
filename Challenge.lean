@@ -923,4 +923,19 @@ theorem four_count_sensitivity (j k : ℕ) :
         fourMean quintic (quintic^[j+k] y) :=
   @ref_four_count_sensitivity j k
 
+private axiom ref_compact_escape_criterion {X : Type*} [inst : TopologicalSpace X] {C : Set X}
+    (hc : IsCompact C) (y : ℕ → X → ℝ) (hy : ∀ n, Continuous (y n))
+    (lo hi : ℝ) (t₀ : ℕ)
+    (persist : ∀ x ∈ C, ∀ t ≥ t₀, hi < y t x → ∀ n ≥ t, lo < y n x)
+    (late : ∀ T, ∃ n ≥ T, ∃ x ∈ C, y n x ≤ lo) :
+    ∃ x ∈ C, ∀ t ≥ t₀, y t x ≤ hi
+
+theorem compact_escape_criterion {X : Type*} [inst : TopologicalSpace X] {C : Set X}
+    (hc : IsCompact C) (y : ℕ → X → ℝ) (hy : ∀ n, Continuous (y n))
+    (lo hi : ℝ) (t₀ : ℕ)
+    (persist : ∀ x ∈ C, ∀ t ≥ t₀, hi < y t x → ∀ n ≥ t, lo < y n x)
+    (late : ∀ T, ∃ n ≥ T, ∃ x ∈ C, y n x ≤ lo) :
+    ∃ x ∈ C, ∀ t ≥ t₀, y t x ≤ hi :=
+  @ref_compact_escape_criterion X inst C hc y hy lo hi t₀ persist late
+
 end MuonMargin.Palomar

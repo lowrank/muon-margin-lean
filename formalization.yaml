@@ -206,6 +206,9 @@ alignment:
   - declaration: MuonMargin.Palomar.four_count_sensitivity
     source: Section 8. Exponentially close positive inputs to the practical quintic have four-count means separated by more than one thousandth.
 
+  - declaration: MuonMargin.Palomar.compact_escape_criterion
+    source: Section 8. Arbitrarily late bounded observations from a common compact family imply a single trajectory with no high crossing under the escape estimate.
+
 fidelity:
   divergences: >-
     Rectangular matrices carry the Frobenius inner product, and the spectral
@@ -227,6 +230,7 @@ fidelity:
     over late iterations. For the deterministic blocks in Section 8, checker
     targets cover the exact two-example margins, the transverse-coordinate
     limit, the sample-repetition identity, countability of the exceptional
-    mass phases, and the separation of four-count responses. The invariant
+    mass phases, the separation of four-count responses, and the compactness
+    criterion for a single bounded trajectory. The invariant
     region, the integrated dimension-dependent bound, and the finite-window
     trapping theorem have manuscript proofs.

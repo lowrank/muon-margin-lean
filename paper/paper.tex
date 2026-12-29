@@ -3312,6 +3312,112 @@ four-count conjecture one would need a single initial matrix with a
 persistent margin deficit. The construction chooses a starting matrix
 separately for each $T$.
 
+\subsection{The two possible limiting directions}\label{sec:det-dichotomy}
+
+For the harmonic schedule, the two-example family admits a further
+simplification. An excursion sufficiently far in the positive $y$
+direction forces subsequent escape. This excludes intermediate limiting
+margins and specifies exactly what is needed of the initializations in
+Proposition~\ref{prop:det-fast-window}.
+
+\begin{theorem}\label{thm:det-dichotomy}
+Take $\sA_i=\diag(1-\tau b_i,b_i)$ with
+$0<\tau<1$ and $0<b_1<1/\tau<b_2$. Use the steps and counts of
+Proposition~\ref{prop:det-fast-window}. For every initial matrix
+exactly one of the following holds:
+\begin{align*}
+ &\sup_t|y_t|<\infty,\quad
+   \sW_t/\|\sW_t\|_{\op}\to\diag(1,\tau),\quad \rho_t\to1,\\
+ &y_t\to+\infty,\quad
+   \sW_t/S_t\to\mu I,\quad \rho_t\to1+(1-\tau)b_1=\gamma .
+\end{align*}
+The first case occurs for some initialization if and only if there
+exist a compact set $C$ of initial matrices and $Y<\infty$ such that,
+at arbitrarily large $T$, some $\sW_0\in C$ gives $y_T\le Y$.
+\end{theorem}
+
+\begin{proof}
+The off-diagonal entries stay constant. Write $(D_{1,t},D_{2,t})$
+for the two diagonal responses before multiplication by $\eta_t$.
+Since $b_1\le h_2\le b_2$ and $r(y)$ is bounded,
+$s_2=h_2/(\varepsilon e^v+r(y))$ is bounded below by
+$c\min(1,e^{-v})$. On a compact set of starting matrices,
+$v_t\le C+MR S_t=O(1+\log(t+2))$, uniformly in the starting point.
+Since $K_t$ grows as $\log^2(t+2)$, Lemma~\ref{lem:mu70-small}
+gives $D_{2,t}\ge c'>0$ for all sufficiently large $t$. Also
+$h_1D_{1,t}\ge0$ even when $h_1$ changes sign. Taylor expansion of the
+log loss, whose Hessian is bounded, now gives constants $0<c_3<C_3$
+such that
+\begin{equation}\label{eq:det-positive-clock}
+ c_3\eta_t\le v_{t+1}-v_t\le C_3\eta_t,\qquad
+ |y_{t+1}-y_t|\le (1+\tau)M\eta_t .
+\end{equation}
+If $y$ is sufficiently negative, $h_1<0$ because $b_2>1/\tau$.
+There $D_{2,t}-\tau D_{1,t}>0$, at every count. Bounded step sizes
+therefore give a lower bound on $y_t$ along each trajectory.
+
+It remains to decide what happens if $y$ becomes large. Put
+$h_1^\infty=1-\tau b_1>0$ and $h_2^\infty=b_1>0$. These are the
+limits of $h_1,h_2$ as $y\to\infty$. Choose a finite union $O$ of
+open arcs of the circle $\mathbb R/P\mathbb Z$, $P=4\ell$, covering
+the compact exceptional set $E$. Its total length can be arbitrarily
+small. The two limiting phases in a block starting at $t=4b$ are
+\[
+ -v_t+\log(h_i^\infty/\varepsilon)\pmod P,\qquad i=1,2.
+\]
+Call the block good if both lie outside $O$. For any $e>0$ there is
+a height $H$ such that, on every sufficiently late good block with
+all four states above $H$, each coordinate's mean response, weighted
+by the four step sizes, differs from $\mu$ by at most $e$. Indeed the
+complement of $O$ has positive distance from $E$. At large $y$ and $v$,
+$\log h(s_i)$ differs from $-v+\log(h_i^\infty/\varepsilon)$ by
+arbitrarily little, uniformly. In the four steps $v$ varies by
+$O(\eta_t)$, the counts advance by one, and the ratio of the step sizes
+tends to one. On this compact set of phases the four responses approach
+the four points of the attracting cycle in their cyclic order, by
+Lemma~\ref{lem:mu70-phase-functions}. This proves the estimate.
+
+Group complete blocks between consecutive crossings by $v_{4b}$ of
+multiples of $P$. By \eqref{eq:det-positive-clock}, the total step
+size in one such group is between $(P-o(1))/C_3$ and $(P+o(1))/c_3$.
+In a period, bad block starts lie in two translates of $O$. The intervals
+of $v$ swept out by their blocks have disjoint interiors. Each lies in
+an enlargement of these arcs by the largest block increment, which is
+$o(1)$. Since there are finitely many endpoints, the total outer step
+size of the bad blocks in a group is at most $(2|O|+o(1))/c_3$.
+On these blocks $|D_{i,t}|\le M$.
+
+On good blocks the increase of $y$ per unit outer time is at least
+$\mu(1-\tau)-(1+\tau)e$. Choose $e$ and then $|O|$ sufficiently
+small. Every sufficiently late complete group above $H$ then gains at
+least a fixed $a>0$ in $y$. By \eqref{eq:det-positive-clock}, the
+fluctuation of $y$ within a whole or partial group is at most a fixed
+$D$. If a late iterate exceeds $H+3D+1$, it stays above $H$ through
+the current group and the next one. Induction at the group endpoints
+shows that it stays above $H$ thereafter and tends to $+\infty$.
+The constants and the onset of these estimates are uniform on each
+compact set of initializations.
+
+When $y_t\to+\infty$, the same good-block estimate applies for
+arbitrarily small $e$ and $|O|$ after discarding an initial segment.
+The fraction of outer time in bad blocks has limit superior at most
+$2 C_3|O|/(c_3P)$. Thus the outer-time average of each $D_{i,t}$
+tends to $\mu$, proving $\sW_t/S_t\to\mu I$. The smallest score
+at the identity is $1+(1-\tau)b_1$ and the first example, which has
+positive diagonal entries, certifies its optimality. If $y_t$ stays
+bounded above, it also stays bounded below. Since $v_t\to\infty$ by
+\eqref{eq:det-positive-clock}, $x_t=v_t+\log T(y_t)\to\infty$.
+Then $W_{22}=\tau x_t+O(1)$, giving the other limit.
+
+Finally fix a compact $C$ and a finite $Y$. Increase $H$ above $Y$.
+If every initialization in $C$ escapes, each crosses $H+3D+1$
+strictly at some time after the uniform onset. A crossing at any given
+time is open in the initialization, by continuity of the finite
+recurrence. A finite subcover gives one time after which every run from
+$C$ lies above $Y$. Conversely, a single bounded trajectory supplies
+the compact set consisting of its initial matrix.
+\end{proof}
+
 \section{Conclusion}
 
 Wu, Mansouri and Zhu~\cite{wu2026spectral} proved spectral-margin
@@ -3353,7 +3459,11 @@ two-example sample in Theorem~\ref{thm:det-trap}, the limiting fraction
 is $1/(1+(1-\tau)b_1)$. Proposition~\ref{prop:det-fast-window} gives
 intervals of positive outer time on which the harmonic four-count
 schedule follows a repelling input level. The initialization may
-depend on the interval.
+depend on the interval. For these two examples,
+Theorem~\ref{thm:det-dichotomy} shows that the only possible limiting
+margins are one and the optimum. Finding the late bounded states from
+a common compact set of initializations would give a single trajectory
+with the smaller margin.
 Conjecture~\ref{conj:mu70-several}, for four counts and harmonic outer
 steps, and the existence of a universal deterministic pair remain open.
 
@@ -3391,9 +3501,10 @@ limit under bounded transverse displacement, and the translation identity
 for the whole training trajectory under matched sample multiplicities.
 It also proves the countability step used in Theorem~\ref{thm:det-gain}
 and the quantitative four-count separation in Lemma~\ref{lem:det-sensitive}.
-The invariant-region argument and the finite-window construction in
-Proposition~\ref{prop:det-fast-window} currently have manuscript proofs.
-The Lean statements and proofs are available at
+Lean also verifies the compactness argument at the end of Theorem~\ref{thm:det-dichotomy}.
+The invariant-region argument, the finite-window construction, and the
+group estimates in Theorem~\ref{thm:det-dichotomy} have manuscript proofs.
+The Lean source is available at
 \url{https://github.com/lowrank/muon-margin-lean}.
 
 \bibliographystyle{siam}

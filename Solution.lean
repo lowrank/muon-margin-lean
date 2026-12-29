@@ -368,4 +368,12 @@ theorem four_count_sensitivity (j k : ℕ) :
         fourMean quintic (quintic^[j+k] y) :=
   @MuonMargin.jordan_four_response_sensitivity j k
 
+theorem compact_escape_criterion {X : Type*} [inst : TopologicalSpace X] {C : Set X}
+    (hc : IsCompact C) (y : ℕ → X → ℝ) (hy : ∀ n, Continuous (y n))
+    (lo hi : ℝ) (t₀ : ℕ)
+    (persist : ∀ x ∈ C, ∀ t ≥ t₀, hi < y t x → ∀ n ≥ t, lo < y n x)
+    (late : ∀ T, ∃ n ≥ T, ∃ x ∈ C, y n x ≤ lo) :
+    ∃ x ∈ C, ∀ t ≥ t₀, y t x ≤ hi :=
+  @MuonMargin.compact_escape_test X inst C hc y hy lo hi t₀ persist late
+
 end MuonMargin.Palomar

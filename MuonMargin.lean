@@ -33,3 +33,4 @@ public import MuonMargin.TrapGeometry
 public import MuonMargin.RepeatSample
 public import MuonMargin.JordanSensitivity
 public import MuonMargin.ExceptionalMass
+public import MuonMargin.CompactEscape

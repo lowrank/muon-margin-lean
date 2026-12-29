@@ -248,3 +248,14 @@ def PrescribedRecovery (p : ℝ → ℝ) (ε μ : ℝ) : Prop :=
         (∀ᵐ η ∂law, ScheduleRecovery p A w ε μ g K η) ∧ ∃ η, ScheduleRecovery p A w ε μ g K η
 
 end MuonMargin
+
+namespace MuonMargin
+
+/-- The examples share score one at the candidate limiting direction diag(1,τ). -/
+noncomputable def trapExample (τ b : ℝ) : FMatrix 2 2 := diagonalMatrix (1 - τ*b) b
+
+/-- The two examples have different slopes in the coordinate transverse to diag(1,τ). -/
+noncomputable def trapSample (τ l h : ℝ) (i : Fin 2) : FMatrix 2 2 :=
+  trapExample τ (if i = 0 then l else h)
+
+end MuonMargin

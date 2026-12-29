@@ -45,7 +45,8 @@
     "MuonMargin.Palomar.bounded_transverse_ratio",
     "MuonMargin.Palomar.repetition_trajectory",
     "MuonMargin.Palomar.exceptional_mass_phases",
-    "MuonMargin.Palomar.four_count_sensitivity"
+    "MuonMargin.Palomar.four_count_sensitivity",
+    "MuonMargin.Palomar.compact_escape_criterion"
   ],
   "permitted_axioms": [
     "propext",

@@ -13,13 +13,6 @@ open Filter
 open scoped Topology BigOperators
 namespace MuonMargin
 
-/-- The examples share score one at the candidate limiting direction diag(1,τ). -/
-noncomputable def trapExample (τ b : ℝ) : FMatrix 2 2 := diagonalMatrix (1 - τ*b) b
-
-/-- The two examples have different slopes in the coordinate transverse to diag(1,τ). -/
-noncomputable def trapSample (τ l h : ℝ) (i : Fin 2) : FMatrix 2 2 :=
-  trapExample τ (if i = 0 then l else h)
-
 theorem trapExample_score (τ b : ℝ) (w : FMatrix 2 2) :
     inner ℝ (trapExample τ b) w = w 0 0 + b * (w 1 1 - τ * w 0 0) := by
   rw [trapExample, diagonal_score_formula]
