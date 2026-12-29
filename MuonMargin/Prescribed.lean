@@ -1,6 +1,5 @@
 module
 
-public import MuonMargin.Prescription
 public import MuonMargin.PrescribedRates
 import Mathlib.Tactic.FunProp
 

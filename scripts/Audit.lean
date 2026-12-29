@@ -49,7 +49,6 @@ import all MuonMargin.PhaseLaw
 import all MuonMargin.Prescribed
 import all MuonMargin.PrescribedClock
 import all MuonMargin.PrescribedRates
-import all MuonMargin.Prescription
 import all MuonMargin.StageClock
 import all MuonMargin.StageMenu
 import all MuonMargin.StagePlan
