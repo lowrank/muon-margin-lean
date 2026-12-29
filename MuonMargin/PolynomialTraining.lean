@@ -30,7 +30,7 @@ private theorem row_apply {m r : ℕ} (w : FMatrix m r) (v : EuclideanSpace ℝ 
   rw [Matrix.toLpLin_apply]
   simp [rowMatrix, Matrix.mulVec, dotProduct, PiLp.inner_apply, mul_comm]
 
-private theorem part_norm {m r : ℕ} (z : FMatrix m r) (j : Fin r) :
+theorem rightPart_norm {m r : ℕ} (z : FMatrix m r) (j : Fin r) :
     ‖rightPart z j‖ = ‖asOperator m r z (rightBasis z j)‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
   rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, EuclideanSpace.norm_sq_eq]
@@ -68,6 +68,13 @@ private theorem component_apply {m r : ℕ} (z : FMatrix m r) (j : Fin r)
     inner ℝ (rightBasis z j) x * (asOperator m r z (rightBasis z j)) i
   rw [real_inner_smul_left, row_apply, real_inner_comm (z i), mul_comm]
 
+/-- Applying the spectral update to a right singular vector isolates its one summand. -/
+theorem spectralMap_basis_apply {m r : ℕ} (z : FMatrix m r) (f : ℝ → ℝ) (j : Fin r) :
+    asOperator m r (spectralMap f z) (rightBasis z j) =
+      (f ‖rightPart z j‖ / ‖rightPart z j‖) • asOperator m r z (rightBasis z j) := by
+  simp [spectralMap, map_sum, component_apply,
+    orthonormal_iff_ite.mp (rightBasis z).orthonormal, Finset.sum_ite_eq']
+
 /-- A scalar response bounded in absolute value by one gives an operator-norm contraction. -/
 theorem spectralMap_opNorm {m r : ℕ} (z : FMatrix m r) (f : ℝ → ℝ)
     (hf : ∀ j : Fin r, |f ‖rightPart z j‖| ≤ 1) : opNorm (spectralMap f z) ≤ 1 := by
@@ -92,7 +99,7 @@ theorem spectralMap_opNorm {m r : ℕ} (z : FMatrix m r) (f : ℝ → ℝ)
   rw [sqsum, ← e.sum_sq_inner_right x]
   apply Finset.sum_le_sum
   intro j _
-  have hnorm : ‖y j‖ = ‖rightPart z j‖ := (part_norm z j).symm
+  have hnorm : ‖y j‖ = ‖rightPart z j‖ := (rightPart_norm z j).symm
   rw [hnorm]
   by_cases hz : ‖rightPart z j‖ = 0
   · simp [hz, sq_nonneg]
@@ -123,7 +130,7 @@ theorem support_singular_sum {m r : ℕ} (z w : FMatrix m r) :
   have h := (asOperator m r w).le_opNorm (rightBasis z j)
   rw [(rightBasis z).norm_eq_one, mul_one] at h
   exact (real_inner_le_norm _ _).trans
-    (by rw [part_norm]; exact mul_le_mul_of_nonneg_left h (norm_nonneg _))
+    (by rw [rightPart_norm]; exact mul_le_mul_of_nonneg_left h (norm_nonneg _))
 
 theorem spectralMap_score {m r : ℕ} (z : FMatrix m r) (f : ℝ → ℝ) :
     inner ℝ z (spectralMap f z) = ∑ j, f ‖rightPart z j‖ * ‖rightPart z j‖ := by

@@ -4,6 +4,9 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.Algebra.Polynomial.Eval.Defs
 
 /-! # Muon with prescribed inner counts and positive stabilization -/
 
@@ -225,6 +228,26 @@ noncomputable def fourMean (p : ℝ → ℝ) (s : ℝ) : ℝ :=
 /-- The polar factor of the compact singular decomposition, zero on the kernel. -/
 noncomputable def compactPolar {m r : ℕ} (z : FMatrix m r) : FMatrix m r :=
   spectralMap (fun _ ↦ 1) z
+
+end MuonMargin
+
+@[expose] public section
+open Filter MeasureTheory
+open scoped Topology
+namespace MuonMargin
+
+def ScheduleRecovery {m r n : ℕ} (p : ℝ → ℝ) (A : Fin (n+1) → FMatrix m r)
+    (w : FMatrix m r) (ε μ g : ℝ) (K : ℕ → ℕ) (η : ℕ → ℝ) : Prop :=
+  (∀ t, 0 < η t) ∧ Tendsto η atTop (𝓝 0) ∧ Tendsto (elapsed η) atTop atTop ∧
+    RecoveryRate A (polynomialRun p A w ε K η) η μ g
+
+/-- Both the counts and the Borel probability law on outer step sizes are fixed
+before the sizes of the matrices, the sample, and the initialization are specified. -/
+def PrescribedRecovery (p : ℝ → ℝ) (ε μ : ℝ) : Prop :=
+  ∃ K : ℕ → ℕ, Tendsto K atTop atTop ∧ ∃ law : Measure (ℕ → ℝ), IsProbabilityMeasure law ∧
+    ∀ (m r n : ℕ) (A : Fin (n+1) → FMatrix m r), (∃ v, ∀ i, 0 < inner ℝ (A i) v) →
+      ∀ w : FMatrix m r, ∃ g > (0:ℝ), SpectralOptimum A g ∧
+        (∀ᵐ η ∂law, ScheduleRecovery p A w ε μ g K η) ∧ ∃ η, ScheduleRecovery p A w ε μ g K η
 
 end MuonMargin
 
@@ -763,5 +786,71 @@ theorem jordan_three_limiting_means :
         (limit s ν ↔ ∃ n : ℕ, quintic^[n] s = w ∨ quintic^[n] s = quintic w)) ∧
       {s ∈ Set.Ioo (0:ℝ) 1 | ¬ limit s μ}.Countable :=
   ref_jordan_three_limiting_means
+
+open MeasureTheory
+
+private axiom ref_feedback_recovery_ae {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+    (hs : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m r)
+    (p : ℝ → ℝ) (I : ℕ → Finset ℕ) {ε μ M : ℝ}
+    (hε : 0 < ε) (hμ : 0 < μ) (hM : 1 ≤ M)
+    (hm : Set.MapsTo p (Set.Icc 0 M) (Set.Icc 0 M))
+    (hn : ∀ k, (I k).Nonempty) (hi : ∀ k, ∀ i ∈ I k, k ≤ i)
+    (good : ∀ᵐ s ∂(volume.restrict (Set.Ioo (0:ℝ) 1)), Tendsto
+      (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ * ∑ i ∈ I k, p^[i] s) atTop (𝓝 μ)) :
+    ∃ g > (0:ℝ), SpectralOptimum A g ∧ ∃ K : ℕ → ℕ, ∃ η : ℕ → ℝ,
+      Tendsto K atTop atTop ∧ (∀ t, 0 < η t) ∧ Tendsto η atTop (𝓝 0) ∧
+      Tendsto (elapsed η) atTop atTop ∧ RecoveryRate A (polynomialRun p A w₀ ε K η) η μ g
+
+theorem feedback_recovery_ae {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+    (hs : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m r)
+    (p : ℝ → ℝ) (I : ℕ → Finset ℕ) {ε μ M : ℝ}
+    (hε : 0 < ε) (hμ : 0 < μ) (hM : 1 ≤ M)
+    (hm : Set.MapsTo p (Set.Icc 0 M) (Set.Icc 0 M))
+    (hn : ∀ k, (I k).Nonempty) (hi : ∀ k, ∀ i ∈ I k, k ≤ i)
+    (good : ∀ᵐ s ∂(volume.restrict (Set.Ioo (0:ℝ) 1)), Tendsto
+      (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ * ∑ i ∈ I k, p^[i] s) atTop (𝓝 μ)) :
+    ∃ g > (0:ℝ), SpectralOptimum A g ∧ ∃ K : ℕ → ℕ, ∃ η : ℕ → ℝ,
+      Tendsto K atTop atTop ∧ (∀ t, 0 < η t) ∧ Tendsto η atTop (𝓝 0) ∧
+      Tendsto (elapsed η) atTop atTop ∧ RecoveryRate A (polynomialRun p A w₀ ε K η) η μ g :=
+  @ref_feedback_recovery_ae m r n A hs w₀ p I ε μ M hε hμ hM hm hn hi good
+
+private axiom ref_jordan_feedback_recovery {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+    (hs : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m r) {ε : ℝ} (hε : 0 < ε) :
+    ∃ μ ∈ Set.Icc (90400254/10^8:ℝ) (90400257/10^8), ∃ g > (0:ℝ),
+      SpectralOptimum A g ∧ ∃ K : ℕ → ℕ, ∃ η : ℕ → ℝ,
+        Tendsto K atTop atTop ∧ (∀ t, 0 < η t) ∧ Tendsto η atTop (𝓝 0) ∧
+        Tendsto (elapsed η) atTop atTop ∧ RecoveryRate A (polynomialRun quintic A w₀ ε K η) η μ g
+
+theorem jordan_feedback_recovery {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+    (hs : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m r) {ε : ℝ} (hε : 0 < ε) :
+    ∃ μ ∈ Set.Icc (90400254/10^8:ℝ) (90400257/10^8), ∃ g > (0:ℝ),
+      SpectralOptimum A g ∧ ∃ K : ℕ → ℕ, ∃ η : ℕ → ℝ,
+        Tendsto K atTop atTop ∧ (∀ t, 0 < η t) ∧ Tendsto η atTop (𝓝 0) ∧
+        Tendsto (elapsed η) atTop atTop ∧ RecoveryRate A (polynomialRun quintic A w₀ ε K η) η μ g :=
+  @ref_jordan_feedback_recovery m r n A hs w₀ ε hε
+
+private axiom ref_prescribed_recovery (Q : Polynomial ℝ) (I : ℕ → Finset ℕ) {ε μ M : ℝ}
+    (hε : 0 < ε) (hμ : 0 < μ) (hM : 1 ≤ M) (hq : 0 < Q.eval 0)
+    (hp : Set.MapsTo (fun s : ℝ ↦ s*Q.eval (s^2)) (Set.Ioc 0 M) (Set.Ioc 0 M))
+    (hn : ∀ k, (I k).Nonempty) (hi : ∀ k, ∀ i ∈ I k, k ≤ i)
+    (good : ∀ᵐ s ∂(volume.restrict (Set.Ioo (0:ℝ) 1)), Tendsto
+      (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ * ∑ i ∈ I k, (fun y : ℝ ↦ y*Q.eval (y^2))^[i] s) atTop (𝓝 μ)) :
+    PrescribedRecovery (fun s ↦ s*Q.eval (s^2)) ε μ
+
+theorem prescribed_recovery (Q : Polynomial ℝ) (I : ℕ → Finset ℕ) {ε μ M : ℝ}
+    (hε : 0 < ε) (hμ : 0 < μ) (hM : 1 ≤ M) (hq : 0 < Q.eval 0)
+    (hp : Set.MapsTo (fun s : ℝ ↦ s*Q.eval (s^2)) (Set.Ioc 0 M) (Set.Ioc 0 M))
+    (hn : ∀ k, (I k).Nonempty) (hi : ∀ k, ∀ i ∈ I k, k ≤ i)
+    (good : ∀ᵐ s ∂(volume.restrict (Set.Ioo (0:ℝ) 1)), Tendsto
+      (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ * ∑ i ∈ I k, (fun y : ℝ ↦ y*Q.eval (y^2))^[i] s) atTop (𝓝 μ)) :
+    PrescribedRecovery (fun s ↦ s*Q.eval (s^2)) ε μ :=
+  @ref_prescribed_recovery Q I ε μ M hε hμ hM hq hp hn hi good
+
+private axiom ref_jordan_prescribed_recovery {ε : ℝ} (hε : 0 < ε) :
+    ∃ μ ∈ Set.Icc (90400254/10^8:ℝ) (90400257/10^8), PrescribedRecovery quintic ε μ
+
+theorem jordan_prescribed_recovery {ε : ℝ} (hε : 0 < ε) :
+    ∃ μ ∈ Set.Icc (90400254/10^8:ℝ) (90400257/10^8), PrescribedRecovery quintic ε μ :=
+  @ref_jordan_prescribed_recovery ε hε
 
 end MuonMargin.Palomar

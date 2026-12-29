@@ -27,3 +27,5 @@ public import MuonMargin.JordanCycle
 public import MuonMargin.OrbitMeans
 public import MuonMargin.Feedback
 public import MuonMargin.JordanLimits
+public import MuonMargin.JordanRecovery
+public import MuonMargin.JordanPrescribed

@@ -11,11 +11,14 @@
 \begin{abstract}
 We study how an iterated singular-value polynomial determines the
 margin of a linear classifier trained on separable matrix data.
-The gradient is normalized with a fixed positive stabilizer. If nearly
-every positive scalar input has the same limiting average over prescribed
-sets of counts, then prescribed inner counts and data-dependent outer
-steps recover the operator-norm margin. An attracting fixed point gives
-a deterministic schedule independent of the sample. For a quintic
+We normalize the gradient with a fixed positive stabilizer. Suppose the
+scalar response has the same limiting average at almost every input
+in $(0,1)$. We then construct one sequence of inner counts and one law
+for the outer steps. For each fixed separable sample and initialization,
+the normalized margin converges almost surely to the operator-norm margin
+with error $O(1/S_T)$, where $S_T$ is the accumulated outer step size.
+An attracting fixed point gives a deterministic schedule independent of
+the sample. For a quintic
 $p(s)=as-bs^3+cs^5$, we give coefficient conditions for convergence to
 one and for attraction to a four-cycle. In the latter case the guaranteed
 fraction for long blocks is the ratio of the smallest to the largest of
@@ -62,10 +65,13 @@ singular value gives the four-cycle mean $\mu\simeq0.904003$.
 Orbits that reach the fixed point give $z\simeq0.868026$, and those
 that reach the two-cycle give $\nu\simeq0.906621$
 (Corollary~\ref{cor:mu70-jordan}).
-We show how to choose the outer steps so
-that the cumulative loss in score stays bounded. The inner counts can
-be fixed in advance. The resulting margin gap is $O(1/S_T)$, where
-$S_T$ is the sum of the outer steps.
+Theorem~\ref{thm:mu70-feedback} uses the observed gradient to choose
+the counts and outer steps. The margin error is $O(1/S_T)$, where $S_T$
+is the sum of the outer steps. Theorem~\ref{thm:mu70-prescribed}
+gives the same rate with one count sequence fixed before training.
+We can choose the outer steps after seeing the sample. We can also draw
+them in advance from a single law. In this case the estimates hold
+almost surely for each fixed sample and initial matrix.
 
 For a quintic the scalar estimates can be read from three coefficients.
 The two positive critical points determine a trapping interval, and
@@ -362,8 +368,8 @@ they preserve the strict error bound.
 For every finite strictly separable sample and every initial matrix
 $\mathsf W_0$, the polynomial update~\eqref{eq:mu70-matrix-update} under \eqref{eq:mu70-orbit-mean}, with fixed $\varepsilon>0$,
 admits a deterministic data-dependent choice of
-counts and positive step sizes for which $K_t\to\infty$, $S_T\to\infty$,
-and
+counts and positive step sizes for which $K_t\to\infty$, $\eta_t\to0$,
+$S_T\to\infty$, and
 \begin{equation}\label{eq:mu70-exact-recovery}
  -\log L(\mathsf W_T)=\mu\gamma_{\rm op} S_T+O(1),\qquad
  \gamma_{\rm op}-\rho_T=O(S_T^{-1}).
@@ -431,7 +437,8 @@ Combining this with~\eqref{eq:mu70-exact-estimates} gives the stated
 log loss and $\|\mathsf W_T\|_{\rm op}=\mu S_T+O(1)$. Dividing
 $m_T=\mu\gamma_{\rm op}S_T+O(1)$ by the latter norm proves the
 margin estimate. Each stage is finite, and every count in stage $b$
-is at least $b$. Thus $K_t\to\infty$.
+is at least $b$. Thus $K_t\to\infty$. Each outer step is at most
+$h_b+2^{-b}$, so $\eta_t\to0$ as well.
 \end{proof}
 
 If the sample has a unique margin maximizer on the operator-norm unit
@@ -454,7 +461,7 @@ separable sample and every initial matrix with a deterministic
 data-dependent choice of step sizes. For the same counts, one
 data-independent law for the step sizes gives~\eqref{eq:mu70-exact-recovery}
 almost surely for each fixed sample and initial matrix. In both cases
-the steps are positive and $S_T\to\infty$.
+the steps are positive, $\eta_t\to0$, and $S_T\to\infty$.
 \end{theorem}
 
 \begin{proof}
@@ -2448,15 +2455,24 @@ it verifies the dilation obstruction, the sharp dimensional fraction,
 and the three limiting scalar means in Corollary~\ref{cor:mu70-jordan}.
 The formal proof encloses the images of 108 rational intervals. An orbit
 that avoids the attracting interval eventually stays on expanding branches,
-where boundedness forces it to coincide with the fixed point or the two-cycle. At fixed
-parameters it verifies convergence of the matrix average for arbitrary
-finite sets of counts. For the changing gradient it proves the
-feedback estimate~\eqref{eq:mu70-exact-recovery} when the scalar means
-converge at every $s\in(0,1)$. In that case the paired errors
-in~\eqref{eq:mu70-paired-error} suffice. The extension to almost-everywhere
-convergence uses preliminary motion. Section~\ref{sec:mu70-recovery} proves this training extension and the
-prescribed-count construction. Both remain to be formalized.
-The statements are available at
+where boundedness forces it to coincide with the fixed point or the two-cycle.
+
+The formalization also proves Theorems~\ref{thm:mu70-feedback}
+and~\ref{thm:mu70-prescribed} under the almost-everywhere hypothesis
+\eqref{eq:mu70-orbit-mean}, including both estimates
+in~\eqref{eq:mu70-exact-recovery} at every sufficiently late iterate.
+For the prescribed counts, the proof works directly with finite
+preliminary updates. At fixed count and block length their endpoint
+depends analytically on the common step size. The characteristic
+polynomial of the normalized Gram matrix then controls the positive
+singular values, including those with multiplicity. This gives the
+finite choices in~\eqref{eq:mu70-uniform-menu}. Independent draws
+from these choices induce a Borel probability law on the outer
+step sequences. The counts and the law are chosen before the sample
+and the initial matrix. For Jordan's quintic, the scalar
+classification in Corollary~\ref{cor:mu70-jordan} supplies the
+almost-everywhere hypothesis in both training theorems. The statements
+and proofs are available at
 \url{https://github.com/lowrank/muon-margin-lean}.
 
 \bibliographystyle{siam}

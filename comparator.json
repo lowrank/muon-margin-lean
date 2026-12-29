@@ -36,7 +36,11 @@
     "MuonMargin.Palomar.exists_balanced_count",
     "MuonMargin.Palomar.feedback_energy",
     "MuonMargin.Palomar.feedback_recovery_everywhere",
-    "MuonMargin.Palomar.jordan_three_limiting_means"
+    "MuonMargin.Palomar.jordan_three_limiting_means",
+    "MuonMargin.Palomar.feedback_recovery_ae",
+    "MuonMargin.Palomar.jordan_feedback_recovery",
+    "MuonMargin.Palomar.prescribed_recovery",
+    "MuonMargin.Palomar.jordan_prescribed_recovery"
   ],
   "permitted_axioms": [
     "propext",

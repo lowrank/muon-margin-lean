@@ -4,6 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-! # Muon with prescribed inner counts and positive stabilization -/
 

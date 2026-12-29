@@ -299,4 +299,40 @@ theorem jordan_three_limiting_means :
       {s ∈ Set.Ioo (0:ℝ) 1 | ¬ limit s μ}.Countable :=
   MuonMargin.jordan_three_limiting_means
 
+open MeasureTheory
+
+theorem feedback_recovery_ae {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+    (hs : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m r)
+    (p : ℝ → ℝ) (I : ℕ → Finset ℕ) {ε μ M : ℝ}
+    (hε : 0 < ε) (hμ : 0 < μ) (hM : 1 ≤ M)
+    (hm : Set.MapsTo p (Set.Icc 0 M) (Set.Icc 0 M))
+    (hn : ∀ k, (I k).Nonempty) (hi : ∀ k, ∀ i ∈ I k, k ≤ i)
+    (good : ∀ᵐ s ∂(volume.restrict (Set.Ioo (0:ℝ) 1)), Tendsto
+      (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ * ∑ i ∈ I k, p^[i] s) atTop (𝓝 μ)) :
+    ∃ g > (0:ℝ), SpectralOptimum A g ∧ ∃ K : ℕ → ℕ, ∃ η : ℕ → ℝ,
+      Tendsto K atTop atTop ∧ (∀ t, 0 < η t) ∧ Tendsto η atTop (𝓝 0) ∧
+      Tendsto (elapsed η) atTop atTop ∧ RecoveryRate A (polynomialRun p A w₀ ε K η) η μ g :=
+  @MuonMargin.feedback_recovery_ae m r n A hs w₀ p I ε μ M hε hμ hM hm hn hi good
+
+theorem jordan_feedback_recovery {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+    (hs : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m r) {ε : ℝ} (hε : 0 < ε) :
+    ∃ μ ∈ Set.Icc (90400254/10^8:ℝ) (90400257/10^8), ∃ g > (0:ℝ),
+      SpectralOptimum A g ∧ ∃ K : ℕ → ℕ, ∃ η : ℕ → ℝ,
+        Tendsto K atTop atTop ∧ (∀ t, 0 < η t) ∧ Tendsto η atTop (𝓝 0) ∧
+        Tendsto (elapsed η) atTop atTop ∧ RecoveryRate A (polynomialRun quintic A w₀ ε K η) η μ g :=
+  @MuonMargin.jordan_feedback_recovery m r n A hs w₀ ε hε
+
+theorem prescribed_recovery (Q : Polynomial ℝ) (I : ℕ → Finset ℕ) {ε μ M : ℝ}
+    (hε : 0 < ε) (hμ : 0 < μ) (hM : 1 ≤ M) (hq : 0 < Q.eval 0)
+    (hp : Set.MapsTo (fun s : ℝ ↦ s*Q.eval (s^2)) (Set.Ioc 0 M) (Set.Ioc 0 M))
+    (hn : ∀ k, (I k).Nonempty) (hi : ∀ k, ∀ i ∈ I k, k ≤ i)
+    (good : ∀ᵐ s ∂(volume.restrict (Set.Ioo (0:ℝ) 1)), Tendsto
+      (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ * ∑ i ∈ I k, (fun y : ℝ ↦ y*Q.eval (y^2))^[i] s) atTop (𝓝 μ)) :
+    PrescribedRecovery (fun s ↦ s*Q.eval (s^2)) ε μ :=
+  @MuonMargin.prescribed_recovery Q I ε μ M hε hμ hM hq hp hn hi good
+
+theorem jordan_prescribed_recovery {ε : ℝ} (hε : 0 < ε) :
+    ∃ μ ∈ Set.Icc (90400254/10^8:ℝ) (90400257/10^8), PrescribedRecovery quintic ε μ :=
+  @MuonMargin.jordan_prescribed_recovery ε hε
+
 end MuonMargin.Palomar

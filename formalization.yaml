@@ -19,10 +19,14 @@ project:
     count for polynomials dominating the Newton–Schulz cubic, and the cubic itself.
     It also checks the sharp uniform cubic error for general quintic coefficients,
     the three limiting scalar means for Jordan’s quintic, and convergence of the
-    finite-count average at fixed parameters under the scalar mean hypothesis. If
-    the scalar means converge at every positive normalized input, adaptive counts
-    on the changing matrix gradient attain both rates. The proof controls the
-    accumulated matrix error and its contribution to the log loss simultaneously.
+    finite-count average at fixed parameters under the scalar mean hypothesis. Under a common almost-everywhere scalar mean, adaptive counts
+    on the evolving gradient attain both rates. One deterministic inner-count
+    sequence and one Borel probability law on the outer steps can also be
+    chosen before the sample dimensions, examples and starting matrix. For
+    each fixed sample and initialization this law gives both rates almost
+    surely. A deterministic choice of outer steps exists for the same data
+    and counts. The proof constructs the preliminary updates and the finite
+    probability distributions, and bounds the accumulated matrix and score errors.
     For the Jordan quintic the moving four-step mean converges on the entire
     open unit interval. The preimages of the fixed point and two-cycle form
     a countable exceptional set. On its complement the limit is the four-cycle
@@ -59,7 +63,8 @@ sources:
     id: https://github.com/lowrank/muon-margin-lean/blob/main/paper/paper.pdf
     location: >-
       The fixed-point theorem and comparison with the cubic in Section 2, the
-      fixed-gradient average in Section 3, the dilation and dimension bounds
+      scalar averaging, feedback recovery and prescribed-count recovery theorems
+      in Section 3, the dilation and dimension bounds
       in Section 4 for Jordan's coefficients, and the cubic constant and
       local periodic orbit in Sections 6–7.
     note: The manuscript and its LaTeX sources are in paper/.
@@ -85,7 +90,9 @@ review:
 
 status:
   scope: >-
-    Comparator targets cover fixed-point recovery, feedback recovery under pointwise scalar means, sharp cubic error and local
+    Comparator targets cover fixed-point recovery, feedback and prescribed-count
+    recovery under almost-everywhere scalar means, both training theorems for
+    Jordan’s coefficients, sharp cubic error and local
     four-cycle attraction as well as the matrix dilation theorem for Jordan’s quintic,
     exact direction selection at fixed scale, the limiting operator-norm
     margin, the diagonal obstruction and its quadratic error bound. The sharp fraction targets prove the universal bound, construct an attaining
@@ -172,6 +179,18 @@ alignment:
   - declaration: MuonMargin.Palomar.jordan_three_limiting_means
     source: Sections 6 and 7, the scalar attractor and its application to Jordan’s coefficients. For every positive normalized input, the limit of four consecutive scalar iterates is identified by its orbit. The two exceptional basins are countable together. All three values are attained and their six-decimal roundings are certified.
 
+  - declaration: MuonMargin.Palomar.feedback_recovery_ae
+    source: Section 3, deterministic feedback. Both spectral-margin and log-loss rates on the actual iterates from every initialization, under a Lebesgue-almost-everywhere orbit mean. The finite preliminary updates and positive vanishing outer steps are constructed.
+
+  - declaration: MuonMargin.Palomar.jordan_feedback_recovery
+    source: Sections 3 and 7, Jordan’s quintic with fixed stabilization. The certified four-cycle mean and its exceptional set imply both deterministic training rates on every separable sample.
+
+  - declaration: MuonMargin.Palomar.prescribed_recovery
+    source: Section 3, prescribed inner counts. A deterministic count sequence and one Borel probability law on the positive outer step schedules give both training rates almost surely for every fixed sample and initialization. The same counts allow deterministic sample-dependent outer steps.
+
+  - declaration: MuonMargin.Palomar.jordan_prescribed_recovery
+    source: Sections 3 and 7, Jordan’s coefficients. The prescribed-count conclusion holds with fixed positive stabilization and a certified typical four-cycle mean between 0.90400254 and 0.90400257.
+
 fidelity:
   divergences: >-
     Rectangular matrices carry the Frobenius inner product, and the spectral
@@ -180,11 +199,14 @@ fidelity:
     singular components explicitly. The diagonal identities are proved for
     that same update. The general theorem permits nonnegative outer steps,
     which includes the positive steps in the manuscript. The recovery statements
-    use positive schedules. Feedback recovery on the changing gradient is verified
-    when the common scalar mean exists at every positive normalized input. The
-    paper additionally handles a null exceptional set by preliminary motion and
-    constructs prescribed counts. Those two training extensions are outside the
-    current Lean targets. The scalar classification for Jordan’s quintic is
+    use positive schedules with a divergent clock. The almost-everywhere feedback
+    theorem allows a bounded scalar response preserving the invariant interval.
+    The prescribed-count theorem uses an odd polynomial s Q(s²), where the
+    proof only requires Q(0) > 0 under the remaining hypotheses. It uses
+    analytic dependence of finite preliminary updates on their step size.
+    The global measure in the theorem is the pushforward to actual outer
+    step schedules. Its probability-one event may depend on the sample and
+    the starting matrix. The scalar classification for Jordan’s quintic is
     unconditional. Its proof uses an exact rational interval cover. The dilation
     theorem's nested eventual
     bounds quantify first over large data scales, then over late iterations,

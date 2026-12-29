@@ -16,7 +16,9 @@ For arbitrary finite sets of inner counts, if their scalar response means conver
 
 For Jordan’s quintic, Lean classifies the limit of the mean of four consecutive iterates for every $s\in(0,1)$. To six decimal places, the limit is $0.868026$ on orbits that reach the fixed point and $0.906621$ on orbits that reach the two-cycle. Those inputs form a countable set. Every other input has the four-cycle mean $0.904003$. All three roundings follow from rational bounds. [Classification theorem](MuonMargin/JordanLimits.lean) · [Proof of the basin classification](MuonMargin/JordanBasin.lean)
 
-The paper also proves training recovery under the almost-everywhere condition by a preliminary motion and gives a prescribed-count construction. These two training results remain to be formalized. [Paper](paper/paper.pdf)
+The two training theorems in Section 3 allow a Lebesgue-null set of exceptional scalar inputs. For every finite strictly separable sample and every initial matrix, the feedback theorem constructs positive steps and inner counts that give $-\log L(W_T)=\mu\gamma_{\rm op} S_T+O(1)$ and $\gamma_{\rm op}-\rho_T=O(1/S_T)$. The steps tend to zero and their sum diverges. [Feedback theorem](MuonMargin/RegularFeedback.lean) · [Jordan specialization](MuonMargin/JordanRecovery.lean)
+
+For the prescribed-count theorem, one deterministic sequence of inner counts and one Borel probability law on entire outer step sequences are chosen before the matrix dimensions, the sample and the initialization. For each fixed sample and initialization, both estimates hold almost surely. A deterministic choice of outer steps therefore exists for each such sample with the same prescribed counts. For Jordan’s quintic, Lean derives this result from the scalar classification above. [Quantifiers and training rates](MuonMargin/Prescription.lean) · [Prescribed-count theorem](MuonMargin/Prescribed.lean) · [Jordan specialization](MuonMargin/JordanPrescribed.lean)
 
 ## The dilation obstruction for Jordan’s coefficients
 

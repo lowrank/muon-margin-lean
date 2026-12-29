@@ -39,7 +39,7 @@ private theorem op_bound_response {m r : ℕ} (z : FMatrix m r) (f : ℝ → ℝ
 
 /-- Once the current averaged directions have a summable error, the two accumulated
 discrepancies suffice for both rates as the gradient changes along training. -/
-private theorem rates_of_feedback {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+theorem rates_of_feedback {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
     (w E D Z : ℕ → FMatrix m r) (q η : ℕ → ℝ) {μ g M : ℝ}
     (hμ : 0 < μ) (hg : 0 < g) (ho : SpectralOptimum A g) (hM : 0 ≤ M)
     (hη : ∀ t, 0 ≤ η t ∧ η t ≤ 1) (hin : Tendsto (elapsed η) atTop atTop)
@@ -164,7 +164,7 @@ private theorem feedback_sequence {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
     hμ hg ho hM hη hin hsq hsmall (fun t ↦ bound _ _) (fun t ↦ (ready t _).choose_spec.2.2)
     (fun _ ↦ rfl) rfl rfl (fun _ ↦ rfl) (fun _ ↦ rfl) (fun t ↦ (chose t).2)
 
-private theorem scalar_input {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+theorem scalar_input {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
     (w : FMatrix m r) {ε : ℝ} (hε : 0 < ε) :
     let L := loss A 1 w
     let z := meanData A 1 w
@@ -180,19 +180,19 @@ private theorem scalar_input {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
   rw [div_mul_eq_mul_div,div_lt_one hden]
   linarith
 
-private theorem ready_at_good_inputs {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+theorem ready_at_regular_inputs {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
     (p : ℝ → ℝ) (I : ℕ → Finset ℕ) (w : FMatrix m r) {ε g μ δ : ℝ}
-    (hε : 0 < ε) (hμ : 0 < μ) (hδ : 0 < δ) (ho : SpectralOptimum A g)
-    (good : ∀ s ∈ Set.Ioo (0:ℝ) 1, Tendsto
-      (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ * ∑ i ∈ I k, p^[i] s) atTop (𝓝 μ)) (t : ℕ) :
+    (hμ : 0 < μ) (hδ : 0 < δ) (ho : SpectralOptimum A g)
+    (good : ∀ j : Fin r, ‖rightPart (meanData A 1 w) j‖ ≠ 0 → Tendsto
+      (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ * ∑ i ∈ I k, p^[i]
+        (loss A 1 w / (ε + loss A 1 w * ‖meanData A 1 w‖) * ‖rightPart (meanData A 1 w) j‖))
+        atTop (𝓝 μ)) (t : ℕ) :
     ∃ k ≥ t, let D := ((I k).card : ℝ)⁻¹ • ∑ i ∈ I k, polynomialUpdate p A ε i w
              opNorm D ≤ μ+δ ∧ μ*g-δ ≤ inner ℝ (meanData A 1 w) D := by
   let L := loss A 1 w
   let z := meanData A 1 w
   let a := L/(ε+L*‖z‖)
-  have inp := scalar_input A w hε
-  have hm := orbit_average_polar z p I (a:=a) (μ:=μ) (fun j hj ↦ good _
-    ⟨mul_pos inp.1 (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hj)), inp.2 j⟩)
+  have hm := orbit_average_polar z p I (a:=a) (μ:=μ) good
   have hp : opNorm (compactPolar z) ≤ 1 := spectralMap_opNorm _ _ (fun _ ↦ by norm_num)
   have hn : opNorm (μ • compactPolar z) ≤ μ := by
     rw [norm_op_smul,abs_of_pos hμ]; exact mul_le_of_le_one_right hμ.le hp
@@ -213,6 +213,21 @@ private theorem ready_at_good_inputs {m r n : ℕ} (A : Fin (n+1) → FMatrix m 
   have scoreEvent := slim.eventually_const_lt (show μ*g-δ < inner ℝ z (μ • compactPolar z) by linarith)
   obtain ⟨k,hk,h₁,h₂⟩ := ((eventually_ge_atTop t).and (normEvent.and scoreEvent)).exists
   exact ⟨k,hk,h₁.le,h₂.le⟩
+
+/-- An invariant interval bounds the operator norm of each actual polynomial update. -/
+theorem polynomialUpdate_bound {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+    (p : ℝ → ℝ) {ε M : ℝ} (hε : 0 < ε) (hM : 1 ≤ M)
+    (hm : Set.MapsTo p (Set.Icc 0 M) (Set.Icc 0 M)) (w : FMatrix m r) (i : ℕ) :
+    opNorm (polynomialUpdate p A ε i w) ≤ M := by
+  let z := meanData A 1 w
+  let a := loss A 1 w/(ε+loss A 1 w*‖z‖)
+  change opNorm (spectralMap (fun s ↦ p^[i] (a*s)) z) ≤ M
+  apply op_bound_response _ _ (zero_lt_one.trans_le hM)
+  intro j
+  have inp := scalar_input A w hε
+  have hpi := hm.iterate i (show a*‖rightPart z j‖ ∈ Set.Icc (0:ℝ) M from
+    ⟨mul_nonneg inp.1.le (norm_nonneg _),(inp.2 j).le.trans hM⟩)
+  simpa only [abs_of_nonneg hpi.1] using hpi.2
 
 /-- If scalar count averages converge at every positive input, the feedback rule needs
 no preliminary motion. The selected counts are applied to the evolving matrix gradient. -/
@@ -246,19 +261,11 @@ theorem feedback_recovery_everywhere {m r n : ℕ} (A : Fin (n+1) → FMatrix m 
     apply (mul_le_mul_of_nonneg_right (hη t).2 hB).trans
     change (1+B)⁻¹*B ≤ 1
     rw [inv_mul_eq_div,div_le_one dpos]; linarith
-  · intro w i
-    let z := meanData A 1 w
-    let a := loss A 1 w/(ε+loss A 1 w*‖z‖)
-    change opNorm (spectralMap (fun s ↦ p^[i] (a*s)) z) ≤ M
-    apply op_bound_response _ _ (zero_lt_one.trans_le hM)
-    intro j
-    have hinput := scalar_input A w hε
-    have hr : a*‖rightPart z j‖ ∈ Set.Icc (0:ℝ) M :=
-      ⟨mul_nonneg hinput.1.le (norm_nonneg _),(hinput.2 j).le.trans hM⟩
-    have hpi := hm.iterate i hr
-    simpa only [abs_of_nonneg hpi.1] using hpi.2
+  · exact polynomialUpdate_bound A p hε hM hm
   · intro t w
-    obtain ⟨k,hk,hr⟩ := ready_at_good_inputs A p I w hε hμ (hη t).1 ho good t
+    have inp := scalar_input A w hε
+    obtain ⟨k,hk,hr⟩ := ready_at_regular_inputs A p I w (ε:=ε) hμ (hη t).1 ho
+      (fun j hj ↦ good _ ⟨mul_pos inp.1 (lt_of_le_of_ne (norm_nonneg _) (Ne.symm hj)), inp.2 j⟩) t
     exact ⟨I k, hn k, fun i hmem ↦ hk.trans (hi _ _ hmem),hr⟩
 
 end MuonMargin
