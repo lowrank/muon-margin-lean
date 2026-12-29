@@ -19,7 +19,7 @@ private theorem elapsed_harmonic (h : ℝ) (t : ℕ) :
     elapsed (harmonicStep h) t = h * (harmonic t : ℝ) := by
   simp [elapsed, harmonicStep, harmonic, Finset.mul_sum, div_eq_mul_inv]
 
-private theorem harmonic_tendsto {h : ℝ} (hh : 0 < h) :
+theorem harmonic_tendsto {h : ℝ} (hh : 0 < h) :
     Tendsto (elapsed (harmonicStep h)) atTop atTop := by
   have H := Real.tendsto_log_atTop.comp
     (tendsto_atTop_add_const_right atTop 1 (tendsto_natCast_atTop_atTop (R:=ℝ)))
@@ -28,7 +28,7 @@ private theorem harmonic_tendsto {h : ℝ} (hh : 0 < h) :
   rw [elapsed_harmonic]
   exact mul_le_mul_of_nonneg_left (by exact_mod_cast log_add_one_le_harmonic t) hh.le
 
-private theorem harmonic_squares (h : ℝ) : Summable (fun t ↦ (harmonicStep h t)^2) := by
+theorem harmonic_squares (h : ℝ) : Summable (fun t ↦ (harmonicStep h t)^2) := by
   have H := (Real.summable_one_div_nat_add_rpow 1 2).mpr (by norm_num)
   apply (H.mul_left (h^2)).congr
   intro t

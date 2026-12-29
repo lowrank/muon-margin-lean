@@ -12,7 +12,9 @@ The fixed-point theorem proves both rates on the actual training iterates. With 
 
 For the general quintic with coefficients $a,b,c$, Lean gives the finite-count cubic error and proves that $b/[a(a^2-1)]$ is the smallest uniform constant under the invariant-interval hypotheses. For Jordan’s coefficients it proves existence of a locally attracting orbit of exact period four, bounds its mean between 0.903 and 0.905, and proves convergence of four-count matrix averages at a fixed gradient whenever its positive singular inputs have the required scalar averages. [Sharp cubic bound](MuonMargin/Polynomial.lean) · [Four-count averages](MuonMargin/FourCycle.lean) · [Jordan’s periodic orbit](MuonMargin/JordanCycle.lean)
 
-The full-measure basin criterion and the construction of schedules that recover the spectral margin along a changing gradient in the four-cycle regime are proved in the [paper](paper/paper.pdf).
+For arbitrary finite sets of inner counts, if their scalar response means converge to the same positive value $\mu$ at **every** input in $(0,1)$, Lean constructs counts on the evolving gradient. The outer steps are harmonic. The negative log loss is $\mu\gamma_{\rm op}S_T+O(1)$, and the margin error is $O(1/S_T)$ on every finite separable sample. A single choice of count balances the matrix displacement and the score error. [Feedback recovery](MuonMargin/Feedback.lean) · [Finite count averages](MuonMargin/OrbitMeans.lean)
+
+The paper also treats scalar convergence almost everywhere, including Jordan’s exceptional inputs, and prescribes the counts before training. Its preparatory motion, full-measure basin proof and prescribed-count theorem remain to be formalized. [Paper](paper/paper.pdf)
 
 ## The dilation obstruction for Jordan’s coefficients
 

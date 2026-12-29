@@ -19,7 +19,10 @@ project:
     count for polynomials dominating the Newton–Schulz cubic, and the cubic itself.
     It also checks the sharp uniform cubic error for general quintic coefficients,
     a locally attracting four-cycle for Jordan’s quintic, and convergence of the
-    four-count average at fixed parameters under the scalar phase limit.
+    finite-count average at fixed parameters under the scalar mean hypothesis. If
+    the scalar means converge at every positive normalized input, adaptive counts
+    on the changing matrix gradient attain both rates. The proof controls the
+    accumulated matrix error and its contribution to the log loss simultaneously.
 
     For Jordan’s coefficients, write S_t for the sum of the steps before iteration t. Suppose the inner
     count has bounded upward changes on all late intervals with S_t − S_j ≤ 1.
@@ -78,7 +81,7 @@ review:
 
 status:
   scope: >-
-    Comparator targets cover fixed-point recovery, sharp cubic error and local
+    Comparator targets cover fixed-point recovery, feedback recovery under pointwise scalar means, sharp cubic error and local
     four-cycle attraction as well as the matrix dilation theorem for Jordan’s quintic,
     exact direction selection at fixed scale, the limiting operator-norm
     margin, the diagonal obstruction and its quadratic error bound. The sharp fraction targets prove the universal bound, construct an attaining
@@ -153,6 +156,15 @@ alignment:
   - declaration: MuonMargin.Palomar.jordan_four_cycle
     source: Section 7, Jordan's coefficients. Existence of a locally attracting orbit of exact period four, its mean between 0.903 and 0.905, and phase-average convergence on an explicit interval.
 
+  - declaration: MuonMargin.Palomar.orbit_average_polar
+    source: Section 3, Recovery from scalar orbit averages. Arbitrary finite sets of inner counts give the scaled polar factor at a fixed gradient when their scalar means converge at its positive singular inputs.
+  - declaration: MuonMargin.Palomar.exists_balanced_count
+    source: Section 3, A deterministic rule. One member of each nonempty finite set simultaneously controls the signed cumulative discrepancy of the parameter and the sample score.
+  - declaration: MuonMargin.Palomar.feedback_energy
+    source: Section 3, A deterministic rule. The paired squared discrepancy of the selected changing directions is uniformly bounded by the sum of the squared steps.
+  - declaration: MuonMargin.Palomar.feedback_recovery_everywhere
+    source: Section 3, A deterministic rule, pointwise-orbit-mean case. Data-dependent counts on the changing matrix gradient give both spectral recovery rates on every finite separable sample under convergence at every positive normalized input. The harmonic outer step coefficient is positive and each inner count is at least the iteration index.
+
 fidelity:
   divergences: >-
     Rectangular matrices carry the Frobenius inner product, and the spectral
@@ -161,8 +173,11 @@ fidelity:
     singular components explicitly. The diagonal identities are proved for
     that same update. The general theorem permits nonnegative outer steps,
     which includes the positive steps in the manuscript. The recovery statements
-    use the explicit positive schedules. The four-cycle matrix-average theorem
-    evaluates the four updates at the same parameter. The full-measure basin and
-    the prescribed-count recovery theorem for moving gradients remain paper proofs. Its nested eventual
+    use positive schedules. Feedback recovery on the changing gradient is verified
+    when the common scalar mean exists at every positive normalized input. The
+    paper additionally handles a null exceptional set by preliminary motion and
+    constructs prescribed counts. Those extensions and the proof of the
+    full-measure Jordan basin are outside the current Lean targets. The dilation
+    theorem's nested eventual
     bounds quantify first over large data scales, then over late iterations,
     and imply the stated limit-superior estimates.

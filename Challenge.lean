@@ -661,4 +661,74 @@ theorem jordan_four_cycle :
         Tendsto (fun k : ℕ ↦ fourMean quintic (quintic^[4*k+i] s)) atTop (𝓝 (fourMean quintic ξ)) :=
   @ref_jordan_four_cycle
 
+private axiom ref_orbit_average_polar {m r : ℕ} (z : FMatrix m r) (p : ℝ → ℝ)
+    (I : ℕ → Finset ℕ) {a μ : ℝ}
+    (h : ∀ j : Fin r, ‖rightPart z j‖ ≠ 0 → Tendsto
+      (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ * ∑ i ∈ I k, p^[i] (a*‖rightPart z j‖)) atTop (𝓝 μ)) :
+    Tendsto (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ • ∑ i ∈ I k,
+      spectralMap (fun s ↦ p^[i] (a*s)) z) atTop (𝓝 (μ • compactPolar z))
+
+theorem orbit_average_polar {m r : ℕ} (z : FMatrix m r) (p : ℝ → ℝ)
+    (I : ℕ → Finset ℕ) {a μ : ℝ}
+    (h : ∀ j : Fin r, ‖rightPart z j‖ ≠ 0 → Tendsto
+      (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ * ∑ i ∈ I k, p^[i] (a*‖rightPart z j‖)) atTop (𝓝 μ)) :
+    Tendsto (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ • ∑ i ∈ I k,
+      spectralMap (fun s ↦ p^[i] (a*s)) z) atTop (𝓝 (μ • compactPolar z)) :=
+  @ref_orbit_average_polar m r z p I a μ h
+
+private axiom ref_exists_balanced_count {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {I : Finset ℕ} (hI : I.Nonempty) (v : ℕ → E) (z u : E) (q : ℝ) :
+    let D := (I.card : ℝ)⁻¹ • ∑ i ∈ I, v i
+    ∃ i ∈ I, inner ℝ z (v i-D) + q*inner ℝ u (v i-D) ≤ 0
+
+theorem exists_balanced_count {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {I : Finset ℕ} (hI : I.Nonempty) (v : ℕ → E) (z u : E) (q : ℝ) :
+    let D := (I.card : ℝ)⁻¹ • ∑ i ∈ I, v i
+    ∃ i ∈ I, inner ℝ z (v i-D) + q*inner ℝ u (v i-D) ≤ 0 :=
+  @ref_exists_balanced_count E _ _ I hI v z u q
+
+private axiom ref_feedback_energy {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {Z v : ℕ → E} {q c η : ℕ → ℝ} {B C : ℝ}
+    (hZ : Z 0 = 0) (hq : q 0 = 0) (hη : ∀ t, 0 ≤ η t)
+    (zstep : ∀ t, Z (t+1) = Z t + η t • v t) (qstep : ∀ t, q (t+1) = q t + η t*c t)
+    (choice : ∀ t, inner ℝ (Z t) (v t) + q t*c t ≤ 0)
+    (hv : ∀ t, ‖v t‖^2 + (c t)^2 ≤ B) (hB : 0 ≤ B)
+    (budget : ∀ t, ∑ i ∈ Finset.range t, (η i)^2 ≤ C) :
+    ∀ t, ‖Z t‖^2 + (q t)^2 ≤ B*C
+
+theorem feedback_energy {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {Z v : ℕ → E} {q c η : ℕ → ℝ} {B C : ℝ}
+    (hZ : Z 0 = 0) (hq : q 0 = 0) (hη : ∀ t, 0 ≤ η t)
+    (zstep : ∀ t, Z (t+1) = Z t + η t • v t) (qstep : ∀ t, q (t+1) = q t + η t*c t)
+    (choice : ∀ t, inner ℝ (Z t) (v t) + q t*c t ≤ 0)
+    (hv : ∀ t, ‖v t‖^2 + (c t)^2 ≤ B) (hB : 0 ≤ B)
+    (budget : ∀ t, ∑ i ∈ Finset.range t, (η i)^2 ≤ C) :
+    ∀ t, ‖Z t‖^2 + (q t)^2 ≤ B*C :=
+  @ref_feedback_energy E _ _ Z v q c η B C hZ hq hη zstep qstep choice hv hB budget
+
+private axiom ref_feedback_recovery_everywhere {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+    (hs : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m r)
+    (p : ℝ → ℝ) (I : ℕ → Finset ℕ) {ε μ M : ℝ}
+    (hε : 0 < ε) (hμ : 0 < μ) (hM : 1 ≤ M)
+    (hm : Set.MapsTo p (Set.Icc 0 M) (Set.Icc 0 M))
+    (hn : ∀ k, (I k).Nonempty) (hi : ∀ k, ∀ i ∈ I k, k ≤ i)
+    (good : ∀ s ∈ Set.Ioo (0:ℝ) 1, Tendsto
+      (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ * ∑ i ∈ I k, p^[i] s) atTop (𝓝 μ)) :
+    ∃ h > (0:ℝ), ∃ g > (0:ℝ), SpectralOptimum A g ∧ ∃ K : ℕ → ℕ,
+      (∀ t, t ≤ K t) ∧ RecoveryRate A (polynomialRun p A w₀ ε K (harmonicStep h))
+        (harmonicStep h) μ g
+
+theorem feedback_recovery_everywhere {m r n : ℕ} (A : Fin (n+1) → FMatrix m r)
+    (hs : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m r)
+    (p : ℝ → ℝ) (I : ℕ → Finset ℕ) {ε μ M : ℝ}
+    (hε : 0 < ε) (hμ : 0 < μ) (hM : 1 ≤ M)
+    (hm : Set.MapsTo p (Set.Icc 0 M) (Set.Icc 0 M))
+    (hn : ∀ k, (I k).Nonempty) (hi : ∀ k, ∀ i ∈ I k, k ≤ i)
+    (good : ∀ s ∈ Set.Ioo (0:ℝ) 1, Tendsto
+      (fun k : ℕ ↦ ((I k).card : ℝ)⁻¹ * ∑ i ∈ I k, p^[i] s) atTop (𝓝 μ)) :
+    ∃ h > (0:ℝ), ∃ g > (0:ℝ), SpectralOptimum A g ∧ ∃ K : ℕ → ℕ,
+      (∀ t, t ≤ K t) ∧ RecoveryRate A (polynomialRun p A w₀ ε K (harmonicStep h))
+        (harmonicStep h) μ g :=
+  @ref_feedback_recovery_everywhere m r n A hs w₀ p I ε μ M hε hμ hM hm hn hi good
+
 end MuonMargin.Palomar

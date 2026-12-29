@@ -31,7 +31,11 @@
     "MuonMargin.Palomar.newton_recovery",
     "MuonMargin.Palomar.four_phase_mean",
     "MuonMargin.Palomar.four_average_polar",
-    "MuonMargin.Palomar.jordan_four_cycle"
+    "MuonMargin.Palomar.jordan_four_cycle",
+    "MuonMargin.Palomar.orbit_average_polar",
+    "MuonMargin.Palomar.exists_balanced_count",
+    "MuonMargin.Palomar.feedback_energy",
+    "MuonMargin.Palomar.feedback_recovery_everywhere"
   ],
   "permitted_axioms": [
     "propext",

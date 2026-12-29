@@ -24,6 +24,8 @@ import all MuonMargin.Recovery
 import all MuonMargin.RecoverySchedules
 import all MuonMargin.FourCycle
 import all MuonMargin.JordanCycle
+import all MuonMargin.OrbitMeans
+import all MuonMargin.Feedback
 import all MuonMargin
 import all Solution
 import Lean.Util.CollectAxioms
