@@ -1,25 +1,25 @@
 # A necessary growth condition for spectral margin recovery by Muon
 
-This Lean 4.35 project studies full-batch Muon with the original quintic, zero momentum, the exponential loss and a fixed positive stabilizer. It asks how fast the number of inner iterations must grow if one schedule is to recover the operator-norm max-margin on every finite separable sample.
+This project formalizes the paper's main theorem and its obstruction to universal spectral recovery in Lean 4.35. The algorithm is full-batch Muon with the original quintic, zero momentum, the exponential loss and a fixed positive stabilizer. The training sample may consist of any finite collection of strictly separable real rectangular matrices.
 
-Write $S_t$ for the sum of the outer steps before iteration $t$. Suppose the steps tend to zero and their sum diverges. If the count rises by only a bounded amount on every late interval with $S_t-S_j\le 1$, then a single example $\alpha\,\mathrm{diag}(2,1)$ defeats the schedule.
+## Results
 
-For every sufficiently large scale $\alpha$, the late spectral margin, divided by its optimum, is within $C/\alpha^2$ of $5/6$. The constant is independent of $\alpha$. The iteration threshold may depend on $\alpha$. The fraction comes from the Frobenius direction, which has spectral margin $5\alpha/2$, while the identity attains $3\alpha$.
+Write $S_t$ for the sum of the outer steps before iteration $t$. Suppose the steps tend to zero and their sum diverges. Suppose also that the inner count rises by only a bounded amount on each late interval with $S_t-S_j\le 1$.
 
-## The formal statements
+1. **Every finite separable sample.** Dilate the examples by $\alpha$. At every sufficiently large scale the loss tends to zero. The late classifier, normalized in Frobenius norm, stays within $C/\alpha$ of the Frobenius max-margin direction. The constant is independent of $\alpha$. The starting iteration may depend on it. [Main theorem](MuonMargin/Results.lean)
+2. **Every fixed scale.** Suppose that for every $v>0$, the increase in the logarithm of the linear amplification is eventually at most $D+v(S_t-S_j)$, with the same $D$. Then the normalized classifier converges to the Frobenius max-margin direction at every fixed scale. The proof also gives the limiting operator-norm margin. [Frobenius limit](MuonMargin/Results.lean) · [Spectral margin](MuonMargin/Spectral.lean)
+3. **An obstruction to universal recovery.** On the single example $\alpha\,\mathrm{diag}(2,1)$, the late spectral margin divided by its optimum differs from $5/6$ by at most $C/\alpha^2$. The identity attains the optimal unscaled score of $3$. The Frobenius direction has spectral margin $5/2$. Lean derives both diagonal entry recursions from the full matrix update. [Matrix obstruction](MuonMargin/DiagonalMatrix.lean)
 
-- [Model](MuonMargin/Model.lean) defines the exact rational coefficients, the positive stabilization, accumulated outer time and both diagonal parameter updates.
-- [Scalar estimates](MuonMargin/Scalar.lean) control every iterate of the quintic. The invariant intervals use exact Bernstein coefficients.
-- [Count growth](MuonMargin/Growth.lean) proves the unit-interval reduction and the last-crossing estimate.
-- [Diagonal training](MuonMargin/Diagonal.lean) proves divergence of the leading parameter entry and eventual confinement of the amplified input.
-- [The obstruction](MuonMargin/Obstruction.lean) proves the quadratic error estimate and exhibits a data scale at which full spectral recovery fails.
+Consequently a prescribed schedule with vanishing outer steps that recovers the spectral margin on every sample must admit arbitrarily large count increases on unit intervals of accumulated step size. The logarithmic-count schedule with fixed harmonic step coefficient fails this test. The existence of a universal schedule with sufficiently fast increases remains open. [Schedule examples](MuonMargin/Schedules.lean)
 
-The deterministic all-sample question remains open for schedules with arbitrarily large count rises in unit intervals. The manuscript also proves a Frobenius-direction theorem for general finite samples.
+## How the code represents training
+
+[The model](MuonMargin/Model.lean) chooses a right singular basis from the spectral theorem for the Gram matrix. It applies the same scalar polynomial to every singular value. The construction includes rectangular and rank-deficient gradients. The proofs control the [scalar iteration](MuonMargin/Scalar.lean), [amplified loss](MuonMargin/Amplification.lean), and [training direction](MuonMargin/Selection.lean).
 
 ## Verification
 
-Run `lake exe cache get`, `lake build` and `lake env lean -DwarningAsError=true scripts/Audit.lean`. The axiom audit checks every project declaration, including private lemmas. For the independent Palomar check, run `./scripts/verify-comparator.sh` in an environment with user namespaces enabled.
+Run `lake exe cache get`, `lake build` and `lake env lean -DwarningAsError=true scripts/Audit.lean`. The audit checks the axiom dependencies of every project declaration, including private lemmas. To replay the independent Palomar check with both external kernels, run `./scripts/verify-comparator.sh` in an environment with user namespaces enabled.
 
-[Challenge](Challenge.lean) · [Solution](Solution.lean) · [Palomar metadata](formalization.yaml) · [Comparator targets](comparator.json) · [CI](../../actions/workflows/lean.yml)
+[Challenge](Challenge.lean) · [Solution](Solution.lean) · [Palomar metadata](formalization.yaml) · [Comparator targets](comparator.json) · [GitHub Actions](https://github.com/lowrank/muon-margin-lean/actions/workflows/lean.yml)
 
 Licensed under [Apache-2.0](LICENSE).

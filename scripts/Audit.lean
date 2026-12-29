@@ -1,10 +1,20 @@
 module
 
+import all MuonMargin.Amplification
+import all MuonMargin.Components
 import all MuonMargin.Diagonal
+import all MuonMargin.DiagonalMatrix
+import all MuonMargin.Geometry
 import all MuonMargin.Growth
+import all MuonMargin.Loss
 import all MuonMargin.Model
 import all MuonMargin.Obstruction
+import all MuonMargin.Results
 import all MuonMargin.Scalar
+import all MuonMargin.Schedules
+import all MuonMargin.Selection
+import all MuonMargin.Spectral
+import all MuonMargin.Training
 import all MuonMargin
 import all Solution
 import Lean.Util.CollectAxioms

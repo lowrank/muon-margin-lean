@@ -4,11 +4,30 @@ version: v0.4
 project:
   name: A necessary growth condition for spectral margin recovery by Muon
   description: >-
-    We study the original Muon quintic with a fixed positive stabilizer.
-    If the inner count rises by only a bounded amount during each unit of
-    accumulated outer step size, one rescaled two-by-two matrix defeats
-    universal spectral recovery. The margin fraction approaches five sixths
-    up to an error quadratic in the inverse data scale.
+    Which margin does Muon select when both the outer step sizes and the number
+    of inner iterations are prescribed before seeing the data? We study
+    full-batch, momentum-free training of a linear matrix classifier on the
+    exponential loss. The update uses the original Newton–Schulz quintic and one
+    fixed positive stabilizer. The signed examples may be any finite strictly
+    separable sample of real rectangular matrices, and the initial matrix is
+    arbitrary. The outer steps tend to zero and have divergent sum.
+
+    Write S_t for the sum of the steps before iteration t. Suppose the inner
+    count has bounded upward changes on all late intervals with S_t − S_j ≤ 1.
+    For every sufficiently large dilation α of a fixed sample, the loss tends
+    to zero and every sufficiently late Frobenius-normalized iterate lies within
+    C/α of the Frobenius max-margin direction. The constant C is independent of
+    α, while the first such iteration may depend on α. If the logarithm of the
+    amplification can rise at arbitrarily small rates in outer time, with a
+    common additive allowance, the iterates select that direction exactly at
+    every fixed data scale.
+
+    On the single example α diag(2,1) from zero initialization, the identity
+    attains the optimal spectral margin 3α. The late ratio of the attained
+    margin to this optimum differs from 5/6 by at most C/α². Consequently any
+    schedule recovering the full spectral margin on every sample must allow
+    arbitrarily large count increases within unit intervals of outer time.
+    Whether such a deterministic schedule exists remains open.
   authors: [Yimin Zhong]
   responsible_maintainers: [Yimin Zhong]
   license: Apache-2.0
@@ -17,7 +36,7 @@ sources:
   - title: A necessary growth condition for spectral margin recovery by Muon
     type: paper
     relationship: formalizes
-    location: The scalar estimates, the last-crossing argument and the spectral-margin obstruction corollary.
+    location: The main theorem on Frobenius selection, the spectral-margin obstruction corollary, and the logarithmic and square-root-logarithmic schedule examples.
     note: Unpublished manuscript.
 
 classification:
@@ -33,18 +52,43 @@ automation:
 
 review:
   status: agent-reviewed
-  notes: Independent challenge declarations and a whole-project axiom audit.
+  notes: >-
+    The canonical challenge is self-contained. The solution proves each target
+    from the matrix recurrence and mathlib. CI builds the library, audits all
+    public and private declarations for axiom dependencies, and runs the Palomar
+    Comparator and its independent kernel checks.
 
 status:
   scope: >-
-    Uniform scalar estimates, passage from unit-interval count bounds to
-    linear growth, and the quadratic margin estimate and obstruction for
-    concrete two-by-two Muon training trajectories.
+    Thirteen comparator targets cover the general matrix dilation theorem,
+    exact direction selection at fixed scale, the limiting operator-norm
+    margin, the diagonal obstruction and its quadratic error bound. They also
+    cover the full-matrix derivation of both diagonal recurrences, optimality
+    over the whole operator-norm unit ball, the logarithmic-count counterexample,
+    the square-root-logarithmic example, and the scalar and schedule estimates.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
 
 alignment:
+  - declaration: MuonMargin.Palomar.matrix_dilation
+    source: Large-scale selection of the Frobenius direction and vanishing loss for every finite strictly separable rectangular matrix sample.
+  - declaration: MuonMargin.Palomar.matrix_slow
+    source: Exact convergence to the Frobenius maximizing direction at every fixed data scale under arbitrarily slow late rises.
+  - declaration: MuonMargin.Palomar.slow_spectral_margin
+    source: The limiting margin in the operator norm in the slow-rise part of the main theorem.
+  - declaration: MuonMargin.Palomar.true_matrix_obstruction
+    source: A bounded unit-interval rise precludes universal spectral recovery for the full rectangular-matrix Muon algorithm.
+  - declaration: MuonMargin.Palomar.matrix_diagonal_rate
+    source: The uniform quadratic large-scale estimate about five sixths for the actual full matrix iterates on the diagonal sample.
+  - declaration: MuonMargin.Palomar.diagonal_optimum
+    source: The spectral optimum of three on the example, over the full operator-norm unit ball.
+  - declaration: MuonMargin.Palomar.diagonal_trajectory
+    source: The two diagonal entry recurrences exactly reproduce the singular-value update at every training iteration.
+  - declaration: MuonMargin.Palomar.logarithmic_obstruction
+    source: A rescaling defeats every fixed coefficient pair in the logarithmic-count and harmonic-step schedule.
+  - declaration: MuonMargin.Palomar.sqrt_log_counts
+    source: The growing square-root-logarithmic schedule satisfies the slow-rise hypothesis with a common additive allowance.
   - declaration: MuonMargin.Palomar.response_bounds
     source: Uniform Taylor, linear and invariant-interval bounds for every quintic iterate.
   - declaration: MuonMargin.Palomar.response_threshold
@@ -53,16 +97,14 @@ alignment:
     source: Equivalence used to pass from unit intervals to the linear count-growth condition, in the nontrivial direction.
   - declaration: MuonMargin.Palomar.log_barrier
     source: Last-crossing estimate on amplified log loss under the stated one-step inequalities.
-  - declaration: MuonMargin.Palomar.first_entry_diverges
-    source: Divergence of the leading parameter entry on the actual two-by-two diagonal trajectory.
-  - declaration: MuonMargin.Palomar.diagonal_rate
-    source: The quadratic large-scale estimate about five sixths in the spectral-margin obstruction corollary.
-  - declaration: MuonMargin.Palomar.unit_rise_obstruction
-    source: Failure of universal recovery whenever the inner count has bounded rises during unit intervals of outer time.
 
 fidelity:
   divergences: >-
-    The concrete diagonal recurrence starts at zero and allows nonnegative
-    outer steps with divergent sum. The scale and late-time quantifiers
-    are nested. The existence question for schedules with unbounded count
-    rises is open.
+    Rectangular matrices carry the Frobenius inner product, and the spectral
+    margin uses the induced Euclidean operator norm. The formal update chooses
+    a right singular basis by diagonalizing the Gram matrix and treats zero
+    singular components explicitly. The diagonal identities are proved for
+    that same update. The general theorem permits nonnegative outer steps,
+    which includes the positive steps in the manuscript. Its nested eventual
+    bounds quantify first over large data scales, then over late iterations,
+    and imply the stated limit-superior estimates.

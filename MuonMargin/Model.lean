@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Matrix.Spectrum
 
 /-! # Muon with prescribed inner counts and positive stabilization -/
 
@@ -56,5 +57,106 @@ noncomputable def diagRun (α ε : ℝ) (K : ℕ → ℕ) (η : ℕ → ℝ) : �
 /-- The attained margin divided by the optimal spectral margin of α diag(2,1). -/
 noncomputable def marginFraction (w : Diagonal) : ℝ :=
   (2 * w.1 + w.2) / (3 * max |w.1| |w.2|)
+
+/-- The orthogonal components of a matrix gradient, or of a vector in a real
+inner-product space. Right singular vectors give the concrete matrix instance below. -/
+structure Components (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] (r : ℕ) where
+  part : E → Fin r → E
+  reconstruct : ∀ x, ∑ j, part x j = x
+  orthogonal : ∀ x i j, i ≠ j → inner ℝ (part x i) (part x j) = 0
+
+section Sample
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n r : ℕ}
+
+/-- Full-batch exponential loss on the dilated signed examples. -/
+noncomputable def loss (A : Fin (n+1) → E) (α : ℝ) (w : E) : ℝ :=
+  (∑ i, Real.exp (-α*inner ℝ (A i) w))/(n+1:ℕ)
+
+noncomputable def weight (A : Fin (n+1) → E) (α : ℝ) (w : E) (i : Fin (n+1)) : ℝ :=
+  Real.exp (-α*inner ℝ (A i) w)/(∑ j, Real.exp (-α*inner ℝ (A j) w))
+
+noncomputable def meanData (A : Fin (n+1) → E) (α : ℝ) (w : E) : E :=
+  ∑ i, weight A α w i • A i
+
+/-- Singular-value response in the direction of a nonzero singular component.
+For a zero component, both the scalar update and the term in the sum are zero. -/
+noncomputable def direction (P : Components E r) (k : ℕ) (a : ℝ) (z : E) : E :=
+  ∑ j, (response k (a*‖P.part z j‖)/‖P.part z j‖) • P.part z j
+
+noncomputable def update (P : Components E r) (A : Fin (n+1) → E)
+    (α ε : ℝ) (k : ℕ) (w : E) : E :=
+  let z := meanData A α w
+  let β := α*loss A α w
+  direction P k (β/(ε+β*‖z‖)) z
+
+/-- Full training recurrence, from an arbitrary specified initial parameter. -/
+noncomputable def run (P : Components E r) (A : Fin (n+1) → E) (w₀ : E)
+    (α ε : ℝ) (K : ℕ → ℕ) (η : ℕ → ℝ) : ℕ → E
+  | 0 => w₀
+  | t+1 => let w := run P A w₀ α ε K η t
+           w + η t • update P A α ε (K t) w
+
+/-- A unit separator attaining the maximum possible Frobenius margin.
+The last inequality is the homogeneous form of optimality on the unit ball. -/
+def MaxMargin (A : Fin (n+1) → E) (u : E) (g : ℝ) : Prop :=
+  0 < g ∧ ‖u‖=1 ∧ (∀ i, g ≤ inner ℝ (A i) u) ∧
+    ∀ w : E, ∃ i, inner ℝ (A i) w ≤ g*‖w‖
+
+noncomputable def normalized (w : E) : E := ‖w‖⁻¹ • w
+
+end Sample
+
+/-- Rectangular real matrices with their Frobenius inner product, represented as rows. -/
+abbrev FMatrix (m n : ℕ) := PiLp 2 (fun _ : Fin m => EuclideanSpace ℝ (Fin n))
+
+noncomputable def rowMatrix {m n : ℕ} (z : FMatrix m n) : Matrix (Fin m) (Fin n) ℝ :=
+  Matrix.of fun i j => z i j
+
+/-- Right singular vectors from the spectral theorem for the Gram matrix. -/
+noncomputable def rightBasis {m n : ℕ} (z : FMatrix m n) :
+    OrthonormalBasis (Fin n) ℝ (EuclideanSpace ℝ (Fin n)) :=
+  (Matrix.isHermitian_conjTranspose_mul_self (rowMatrix z)).eigenvectorBasis
+
+/-- Rank-one singular component along one right singular vector. -/
+noncomputable def rightPart {m n : ℕ} (z : FMatrix m n) (j : Fin n) : FMatrix m n :=
+  WithLp.toLp 2 fun i => (inner ℝ (rightBasis z j) (z i)) • rightBasis z j
+
+/-- Spectral splitting for arbitrary real rectangular matrices, including rank-deficient ones. -/
+noncomputable def matrixComponents (m n : ℕ) : Components (FMatrix m n) n where
+  part := rightPart
+  reconstruct z := by
+    apply PiLp.ext
+    intro i
+    simp only [WithLp.ofLp_sum, Finset.sum_apply]
+    exact (rightBasis z).sum_repr' (z i)
+  orthogonal z j k hjk := by
+    rw [PiLp.inner_apply]
+    apply Finset.sum_eq_zero
+    intro i _
+    change inner ℝ (_ • rightBasis z j) (_ • rightBasis z k) = 0
+    simp [real_inner_smul_left,real_inner_smul_right,
+      (orthonormal_iff_ite.mp (rightBasis z).orthonormal j k),hjk]
+
+/-- The actual matrix as a Euclidean linear operator between its column and row spaces. -/
+noncomputable def asOperator (m n : ℕ) :
+    FMatrix m n →ₗ[ℝ] (EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m)) :=
+  let e : FMatrix m n →ₗ[ℝ] Matrix (Fin m) (Fin n) ℝ :=
+    { toFun := rowMatrix, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
+  LinearMap.toContinuousLinearMap.toLinearMap.comp (Matrix.toEuclideanLin.toLinearMap.comp e)
+
+noncomputable def opNorm {m n : ℕ} (w : FMatrix m n) : ℝ := ‖asOperator m n w‖
+
+noncomputable def minScore {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {n : ℕ} (A : Fin (n+1) → E) (w : E) : ℝ :=
+  Finset.univ.inf' Finset.univ_nonempty fun i => inner ℝ (A i) w
+
+/-- Margin measured on the operator-norm unit ball. -/
+noncomputable def spectralScore {m n r : ℕ} (A : Fin (n+1) → FMatrix m r) (w : FMatrix m r) : ℝ :=
+  minScore A w / opNorm w
+
+/-- A two-by-two matrix with the specified diagonal. -/
+noncomputable def diagonalMatrix (a b : ℝ) : FMatrix 2 2 :=
+  WithLp.toLp 2 fun i => WithLp.toLp 2 fun j => if i=j then (if i=0 then a else b) else 0
 
 end MuonMargin

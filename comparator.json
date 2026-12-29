@@ -2,13 +2,19 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
+    "MuonMargin.Palomar.matrix_dilation",
+    "MuonMargin.Palomar.matrix_slow",
+    "MuonMargin.Palomar.slow_spectral_margin",
+    "MuonMargin.Palomar.true_matrix_obstruction",
+    "MuonMargin.Palomar.matrix_diagonal_rate",
+    "MuonMargin.Palomar.diagonal_optimum",
+    "MuonMargin.Palomar.diagonal_trajectory",
+    "MuonMargin.Palomar.logarithmic_obstruction",
+    "MuonMargin.Palomar.sqrt_log_counts",
     "MuonMargin.Palomar.response_bounds",
     "MuonMargin.Palomar.response_threshold",
     "MuonMargin.Palomar.boundedRise_of_unit",
-    "MuonMargin.Palomar.log_barrier",
-    "MuonMargin.Palomar.first_entry_diverges",
-    "MuonMargin.Palomar.diagonal_rate",
-    "MuonMargin.Palomar.unit_rise_obstruction"
+    "MuonMargin.Palomar.log_barrier"
   ],
   "permitted_axioms": [
     "propext",
