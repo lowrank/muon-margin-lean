@@ -2398,20 +2398,45 @@ the Frobenius direction, each divided by $\gamma_{\rm op}=3$.
 \href{https://gist.github.com/lowrank/6c1e3ea6ba1132e859d4817fb99355d3/510b51843f203d220b9335c992906768eaddd98d}{Data and plotting code (Gist)}.}
 \label{fig:mu70-averages}
 \end{figure}
-
-
+\newpage
 \section{Conclusion}
 
-For fixed stabilization, spectral recovery depends on both the growth
-of the polynomial near zero and its behavior after a singular value
-has left that neighborhood. The coefficient $b/[a(a^2-1)]$ controls
-the cubic error uniformly in the number of quintic steps. The critical
-values and periodic-orbit means determine the margin guarantees
-after escape. For a polynomial with a full-measure four-cycle basin,
-the remaining question for prescribed schedules is how often a moving
-gradient visits the exceptional phases. The separate scalar extrema
-in~\eqref{eq:mu70-orbit-upper} are attained, so improving their
-ratio as a training guarantee requires information about that gradient.
+Wu, Mansouri and Zhu~\cite{wu2026spectral} proved spectral-margin
+recovery for the Newton--Schulz cubic with a fixed positive stabilizer.
+For Jordan's quintic, they used logarithmic inner counts and harmonic
+outer steps. With a randomized stabilizer that depends on the gradient,
+they obtained a margin gap of order $\log\log T/\log T$ and asked
+whether the stabilizer could be kept fixed.
+Corollary~\ref{cor:mu70-jordan} gives an affirmative answer for
+momentum-free training with the exponential loss. The reason is that
+four consecutive scalar iterates have a common limiting mean $\mu$
+outside a countable set. The same argument applies to other polynomials
+under the orbit-average condition~\eqref{eq:mu70-orbit-mean}.
+
+For each fixed $\varepsilon>0$, Theorem~\ref{thm:mu70-prescribed}
+gives one sequence of inner counts chosen before seeing the data.
+Deterministic outer steps chosen from the data then recover the full
+spectral margin on every finite strictly separable sample, from every
+initial matrix. Alternatively, one can draw the steps before training
+from a single law independent of the data. Recovery then holds almost
+surely for each fixed sample and initial matrix. The margin gap
+in~\eqref{eq:mu70-exact-recovery} is $O(1/S_T)$, where
+$S_T=\sum_{t<T}\eta_t$. An explicit bound on the inner work needed
+to reach a given margin accuracy remains open for this construction.
+
+The fixed-count Frobenius limit in~\cite{wu2026spectral} also has a
+counterpart for growing counts. Suppose their increases are bounded
+on late intervals of unit accumulated outer step size. As the data
+scale tends to infinity, the late iterates approach the Frobenius
+max-margin direction in the sense of~\eqref{eq:mu70-dilated-direction}.
+The sharp worst-case fraction of the spectral margin in this limit is
+$2/(1+\sqrt r)$, where $r$ is the smaller matrix dimension
+(Corollary~\ref{cor:mu70-rank-fraction}). For Jordan's quintic the
+explicit long-block schedule~\eqref{eq:mu70-universal-block} guarantees
+$\liminf_{T\to\infty}\rho_T/\gamma_{\rm op}\ge z/\nu\simeq0.95743$
+on every such sample. Whether one deterministic choice of both counts
+and outer steps gives the full margin on every real-valued sample
+remains open.
 
 \paragraph{Formal verification.}
 The Lean~4.35 development proves Theorem~\ref{thm:mu70-fixed-point}
