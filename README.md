@@ -20,6 +20,12 @@ The two training theorems in Section 3 allow a Lebesgue-null set of exceptional 
 
 For the prescribed-count theorem, one deterministic sequence of inner counts and one Borel probability law on entire outer step sequences are chosen before the matrix dimensions, the sample and the initialization. For each fixed sample and initialization, both estimates hold almost surely. A deterministic choice of outer steps therefore exists for each such sample with the same prescribed counts. For Jordan’s quintic, Lean derives this result from the scalar classification above. [Quantifiers and training rates](MuonMargin/Model.lean#L244) · [Prescribed-count theorem](MuonMargin/Prescribed.lean) · [Jordan specialization](MuonMargin/JordanPrescribed.lean)
 
+## Deterministic blocks for Jordan’s quintic
+
+The manuscript constructs two diagonal examples for which a prescribed long-block schedule converges to a margin strictly below the optimum. Repeating the examples gives failure from zero. In each fixed matrix dimension the guaranteed margin fraction is strictly above the ratio of the two extreme positive orbit means. For the four-count harmonic schedule, a fixed pair of examples admits arbitrarily late intervals of positive accumulated step size near a repelling input. The initialization can depend on the interval. Recovery with a single deterministic schedule on all real samples remains open.
+
+Lean verifies the exact margins on the rational examples, the coordinate-ratio limit under bounded transverse displacement, invariance of the actual training trajectory under matched sample repetition, countability of the exceptional mass phases, and the quantitative separation of nearby four-count inputs. The manuscript proves the dynamical trapping and the finite-interval statements. [Two-example geometry](MuonMargin/TrapGeometry.lean) · [Repeated examples](MuonMargin/RepeatSample.lean) · [Exceptional phases](MuonMargin/ExceptionalMass.lean) · [Four-count estimates](MuonMargin/JordanSensitivity.lean)
+
 ## The dilation obstruction for Jordan’s coefficients
 
 Write $S_t$ for the sum of the outer steps before iteration $t$. Suppose the steps tend to zero and their sum diverges. Suppose also that the inner count rises by only a bounded amount on each late interval with $S_t-S_j\le 1$.

@@ -227,6 +227,14 @@ noncomputable def fourMean (p : ℝ → ℝ) (s : ℝ) : ℝ :=
 noncomputable def compactPolar {m r : ℕ} (z : FMatrix m r) : FMatrix m r :=
   spectralMap (fun _ ↦ 1) z
 
+/-- The examples share score one at the candidate limiting direction diag(1,τ). -/
+noncomputable def trapExample (τ b : ℝ) : FMatrix 2 2 := diagonalMatrix (1 - τ*b) b
+
+/-- The two examples have different slopes in the coordinate transverse to diag(1,τ). -/
+noncomputable def trapSample (τ l h : ℝ) (i : Fin 2) : FMatrix 2 2 :=
+  trapExample τ (if i = 0 then l else h)
+
+
 end MuonMargin
 
 @[expose] public section
@@ -850,5 +858,66 @@ private axiom ref_jordan_prescribed_recovery {ε : ℝ} (hε : 0 < ε) :
 theorem jordan_prescribed_recovery {ε : ℝ} (hε : 0 < ε) :
     ∃ μ ∈ Set.Icc (90400254/10^8:ℝ) (90400257/10^8), PrescribedRecovery quintic ε μ :=
   @ref_jordan_prescribed_recovery ε hε
+
+private axiom ref_two_example_margins (n : ℕ) :
+    let τ : ℝ := 1 - (1/2:ℝ)^n
+    let l : ℝ := (1/2:ℝ)^30
+    let h : ℝ := 2^10
+    SpectralOptimum (trapSample τ l h) (1+(1/2:ℝ)^(n+30)) ∧
+      spectralScore (trapSample τ l h) (diagonalMatrix 1 τ) = 1 ∧
+      1 < 1+(1/2:ℝ)^(n+30)
+
+theorem two_example_margins (n : ℕ) :
+    let τ : ℝ := 1 - (1/2:ℝ)^n
+    let l : ℝ := (1/2:ℝ)^30
+    let h : ℝ := 2^10
+    SpectralOptimum (trapSample τ l h) (1+(1/2:ℝ)^(n+30)) ∧
+      spectralScore (trapSample τ l h) (diagonalMatrix 1 τ) = 1 ∧
+      1 < 1+(1/2:ℝ)^(n+30) :=
+  @ref_two_example_margins n
+
+private axiom ref_bounded_transverse_ratio {x y : ℕ → ℝ} {τ : ℝ} (hx : Tendsto x atTop atTop)
+    {C : ℝ} (hy : ∀ᶠ t in atTop, |y t-τ*x t| ≤ C) :
+    Tendsto (fun t ↦ y t / x t) atTop (𝓝 τ)
+
+theorem bounded_transverse_ratio {x y : ℕ → ℝ} {τ : ℝ} (hx : Tendsto x atTop atTop)
+    {C : ℝ} (hy : ∀ᶠ t in atTop, |y t-τ*x t| ≤ C) :
+    Tendsto (fun t ↦ y t / x t) atTop (𝓝 τ) :=
+  @ref_bounded_transverse_ratio x y τ hx C hy
+
+private axiom ref_repetition_trajectory {m r n d : ℕ} (p : ℝ → ℝ) (A : Fin (n+1) → FMatrix m r)
+    (s : Fin (d+1) → Fin (n+1)) (v : FMatrix m r) (ε : ℝ) (K : ℕ → ℕ) (η : ℕ → ℝ)
+    (count : ∀ i, ((Finset.univ.filter fun j ↦ s j = i).card : ℝ) / (d+1:ℕ) =
+      Real.exp (-inner ℝ (A i) v) / (n+1:ℕ)) (t : ℕ) :
+    v + polynomialRun p (A ∘ s) 0 ε K η t = polynomialRun p A v ε K η t
+
+theorem repetition_trajectory {m r n d : ℕ} (p : ℝ → ℝ) (A : Fin (n+1) → FMatrix m r)
+    (s : Fin (d+1) → Fin (n+1)) (v : FMatrix m r) (ε : ℝ) (K : ℕ → ℕ) (η : ℕ → ℝ)
+    (count : ∀ i, ((Finset.univ.filter fun j ↦ s j = i).card : ℝ) / (d+1:ℕ) =
+      Real.exp (-inner ℝ (A i) v) / (n+1:ℕ)) (t : ℕ) :
+    v + polynomialRun p (A ∘ s) 0 ε K η t = polynomialRun p A v ε K η t :=
+  @ref_repetition_trajectory m r n d p A s v ε K η count t
+
+private axiom ref_exceptional_mass_phases (r : ℕ) (D : Set ℝ) (hD : D.Countable) :
+    {θ : ℝ | ∃ u : Fin r → ℝ, (∑ i, u i) = 1 ∧
+      ∀ i, u i = 0 ∨ Real.exp θ * u i ∈ D}.Countable
+
+theorem exceptional_mass_phases (r : ℕ) (D : Set ℝ) (hD : D.Countable) :
+    {θ : ℝ | ∃ u : Fin r → ℝ, (∑ i, u i) = 1 ∧
+      ∀ i, u i = 0 ∨ Real.exp θ * u i ∈ D}.Countable :=
+  @ref_exceptional_mass_phases r D hD
+
+private axiom ref_four_count_sensitivity (j k : ℕ) :
+    ∃ x ∈ Set.Ioc (0:ℝ) ((2/3:ℝ)^j), ∃ y ∈ Set.Ioc (0:ℝ) ((2/3:ℝ)^j),
+      (86/100:ℝ) ≤ 4^j*x ∧ |x-y| ≤ (2/3:ℝ)^j*(1000/1001:ℝ)^k ∧
+      (1/1000:ℝ) < fourMean quintic (quintic^[j+k] x) -
+        fourMean quintic (quintic^[j+k] y)
+
+theorem four_count_sensitivity (j k : ℕ) :
+    ∃ x ∈ Set.Ioc (0:ℝ) ((2/3:ℝ)^j), ∃ y ∈ Set.Ioc (0:ℝ) ((2/3:ℝ)^j),
+      (86/100:ℝ) ≤ 4^j*x ∧ |x-y| ≤ (2/3:ℝ)^j*(1000/1001:ℝ)^k ∧
+      (1/1000:ℝ) < fourMean quintic (quintic^[j+k] x) -
+        fourMean quintic (quintic^[j+k] y) :=
+  @ref_four_count_sensitivity j k
 
 end MuonMargin.Palomar

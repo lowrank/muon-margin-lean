@@ -1,5 +1,9 @@
 \documentclass[11pt,a4paper]{article}
 \input{research-preamble}
+\usepackage{tikz}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ff}{\mathrm F}
+\newcommand{\phase}{\mathbb T}
 \hypersetup{citecolor=magenta,pdftitle={Margin selection for polynomial Muon updates},
   pdfsubject={Polynomial singular-value updates on separable matrix data}}
 \title{Margin selection for polynomial Muon updates}
@@ -22,8 +26,10 @@ the sample. For a quintic
 $p(s)=as-bs^3+cs^5$, we give coefficient conditions for convergence to
 one and for attraction to a four-cycle. In the latter case the guaranteed
 fraction for long blocks is the ratio of the smallest to the largest of
-three periodic-orbit means. Jordan's coefficients give a ratio of about
-$0.95743$. Conversely, if the count increases by a bounded amount per
+three periodic-orbit means. For Jordan's coefficients this fraction is
+about $0.95743$ and improves strictly in every fixed dimension. Two
+diagonal $2\times2$ examples show that these blocks can miss the full
+margin, even from zero initialization after repeating the examples. Conversely, if the count increases by a bounded amount per
 unit of accumulated outer step, large data dilations force the classifier
 towards its Frobenius max-margin direction. In smaller matrix dimension
 $r$ the sharp worst-case fraction in this limit is $2/(1+\sqrt r)$.
@@ -81,8 +87,18 @@ give the limiting extrema needed for a deterministic long-block
 guarantee. The four-cycle observed for Jordan's
 coefficients~\cite{muonspectral2026} is an application of this test.
 On structured samples we obtain full recovery with four prescribed
-counts per block. Whether a single deterministic schedule gives the
-full margin for this quintic on every real-valued sample remains open.
+counts per block.
+
+For arbitrary samples the explicit long blocks have a strict limitation.
+Theorem~\ref{thm:det-trap} constructs two diagonal examples for which
+the identity is the unique spectral-margin direction, yet the normalized
+iterate converges to $\operatorname{diag}(1,\tau)$ with $\tau<1$.
+The second singular input repeatedly meets preimages of the repelling
+fixed point. The resulting difference between the two coordinate updates
+persists along training. In the other direction, Theorem~\ref{thm:det-gain}
+uses the logarithm of the loss to improve the lower bound in every fixed
+dimension. Whether another deterministic schedule gives the full margin
+for this quintic on every real-valued sample remains open.
 
 There is also a necessary condition on any such universal schedule.
 When inner counts can rise by only a bounded amount per unit of outer
@@ -2405,7 +2421,897 @@ the Frobenius direction, each divided by $\gamma_{\rm op}=3$.
 \href{https://gist.github.com/lowrank/6c1e3ea6ba1132e859d4817fb99355d3/510b51843f203d220b9335c992906768eaddd98d}{Data and plotting code (Gist)}.}
 \label{fig:mu70-averages}
 \end{figure}
-\newpage
+\section{Deterministic blocks for Jordan's quintic}\label{sec:det-blocks}
+
+We return to the schedule in Corollary~\ref{thm:mu70-block-margin}. We take
+$m_b=\lceil\sqrt{\log(b+2)}\rceil$, $\kappa_b=m_b$ in
+\eqref{eq:mu70-long-block}, and use the outer steps in
+\eqref{eq:mu70-universal-block}. In this section we write
+$\gamma=\gamma_{\rm op}$ and $R=\max_i\|\sA_i\|_*$.
+The three scalar means $z<\mu<\nu$ are given in
+Corollary~\ref{cor:mu70-jordan}. The long blocks guarantee at least
+$z/\nu$ times the margin on every sample. We ask how far this estimate
+can be improved. Two diagonal examples give a strict upper bound below
+one, and the lower bound improves strictly in every fixed dimension.
+
+We recall the phase coordinate to specify exactly where we use attraction.
+There are an increasing $C^1$ function $h$ near zero with
+$h(s)/s\to1$, and a continuous function $F$ on $\mathbb R$, such that
+\begin{equation}\label{eq:det-phase-coordinate}
+ p^{\circ K}(s)=F(K\ell+\log h(s)),\qquad F(v+\ell)=p(F(v))
+\end{equation}
+for all sufficiently small $s>0$ in the first identity. Set $P=4\ell$,
+$\phase=\mathbb R/P\mathbb Z$, and let $E\subset\phase$ consist of the
+phases $v$ for which $F(v)$ lies outside the basin of the four-cycle.
+The basin is open, and membership is unchanged by one forward iterate.
+Thus $E$ is closed and invariant under translation by $\ell$.
+It is also countable. Indeed, on any interval of length $P$ one can write
+$F(v)=p^{\circ n}(h^{-1}(e^{v-n\ell}))$ with one fixed $n$. The inner
+map is injective and takes values in $(0,1)$, where only countably many
+inputs fail to enter the basin.
+
+\subsection{The loss at the start of a block}
+
+Write $H_b=S_{t_{b+1}}-S_{t_b}$, $L_b=L(\sW_{t_b})$ and $v_b=-\log L_b$.
+At the block start, the matrix $\overline{\sA}_b=\sC_{t_b}/L_b$ is a
+convex combination of the signed data. Let $\sigma_{bj}$ be its singular
+values and set
+\begin{equation}\label{eq:det-normalized-mass}
+ u_{bj}=\frac{\sigma_{bj}}{\gamma},\qquad
+ s_{bj}=\frac{\gamma L_b}{\varepsilon+\|\sC_{t_b}\|_{\ff}}u_{bj},\qquad
+ d_{bj}=\frac1{m_b}\sum_{i=0}^{m_b-1}p^{\circ(m_b+i)}(s_{bj}).
+\end{equation}
+We have $\sum_j u_{bj}\ge1$, since pairing $\overline{\sA}_b$ with a
+maximizer in \eqref{eq:muon-margin-data} gives at least $\gamma$.
+The scalar $a_b=\sum_j u_{bj}d_{bj}$ is the score of the mean update
+at the block start, divided by $\gamma$. We use the phase
+\begin{equation}\label{eq:det-theta}
+ \theta_b=\log(\gamma/\varepsilon)-v_b\pmod P .
+\end{equation}
+
+\begin{lemma}\label{lem:det-block}
+The increments of $v_b$ satisfy
+\begin{equation}\label{eq:det-loss-block}
+ v_{b+1}-v_b=\gamma H_b(a_b+o(1)),\qquad
+ a_b\ge z-o(1),\qquad \max_j d_{bj}\le\nu+o(1).
+\end{equation}
+In particular $v_b\to\infty$ and the positive increments eventually
+have size $o(1)$. Along any subsequence on which $u_{bj}\to u>0$
+and $\theta_b\to\theta$, one has $\liminf_b d_{bj}\ge z$. If in addition
+$\theta+\log u\notin E$, then $d_{bj}\to\mu$ along this subsequence.
+\end{lemma}
+
+\begin{proof}
+Set $R=\max_i\|\sA_i\|_*$ and let $\Lambda=\max(2,\max_{[-M,M]}|p'|)$.
+Every update has operator norm at most $M$. Thus the scores within a
+block differ from their initial values by at most $RMH_b$. From the
+exponential weights it follows that the negative gradient changes by
+$O(L_bH_b)$ in Frobenius norm. Normalizing costs a factor at most
+$2/(\varepsilon+\|\sC_{t_b}\|_{\ff})$. Since
+$\|\sC_{t_b}\|_{\ff}\ge\gamma L_b/\sqrt r$, the normalized input
+changes by $O(H_b)$.
+
+One application of $p$ to singular values is $\Lambda$-Lipschitz in
+Frobenius norm on the stated interval. For symmetric matrices this
+follows by evaluating the difference in their two eigenbases and using
+$|p(x)-p(y)|\le\Lambda|x-y|$. For rectangular matrices use the symmetric
+dilation with off-diagonal blocks $\sB$ and $\sB^\top$. In
+\eqref{eq:mu70-universal-block}, $b\le t_b\le bm_b$ for $b\ge1$ and
+$H_b\Lambda^{2m_b}\to0$. The step sizes within a block have ratio
+tending to one. Consequently the block displacement divided by $H_b$
+differs by $o(1)$ in Frobenius norm from the matrix with responses
+$d_{bj}$ at its starting input. A first-order Taylor expansion of
+$-\log L$ on this displacement gives the first identity in
+\eqref{eq:det-loss-block}. The remainder is $O(H_b^2)$ since the Hessian
+of $\log L$ is the covariance of the bounded signed examples.
+
+We have $S_{t_b}=O(1+\log\log(t_b+2))$ and
+$L_b\ge \exp[-R(\|\sW_0\|_{\op}+MS_{t_b})]$. Hence
+$\lambda^{m_b}s_{bj}\to\infty$ whenever $u_{bj}$ stays bounded away
+from zero. Lemma~\ref{lem:mu70-orbit-averages} and the absorbing interval in Lemma~\ref{lem:mu70-small} give
+$\liminf d_{bj}\ge z$ for each such channel and $\max_jd_{bj}\le\nu+o(1)$
+for all channels. The vectors $(u_{bj})_j$ lie in a fixed compact set.
+On taking a convergent subsequence, the channels with limit zero contribute
+$o(1)$ to $a_b$. The others have limiting total mass at least one. This
+gives the lower bound in \eqref{eq:det-loss-block}. Summing it shows $v_b\to
+\infty$, since $\sum_b H_b=\infty$. The upper bound on $a_b$ and
+$H_b\to0$ give $v_{b+1}-v_b\to0$.
+
+Finally, $\|\sC_{t_b}\|_{\ff}\le R L_b\to0$. For $u_{bj}\to u>0$
+the phase of $\log h(s_{bj})$ tends to $\theta+\log u$ and
+$m_b\ell+\log h(s_{bj})\to\infty$. Near any phase outside $E$, all
+four-step orbits enter small trapping neighborhoods of the cycle after
+a common finite number of four-step iterations. This follows by continuity
+at the given phase and attraction. A finite cover gives the same conclusion
+on each compact subset of $\phase\setminus E$. The property also holds after any of the four shifts
+by $\ell$ in \eqref{eq:det-phase-coordinate}. Each complete group of four
+terms in $d_{bj}$ then has mean arbitrarily close to $\mu$, and at most
+three terms remain. This proves the last assertion.
+\end{proof}
+
+\subsection{Two diagonal training examples}
+
+\begin{theorem}\label{thm:det-trap}
+There are two signed diagonal $2\times2$ matrices and a number $0<\tau<1$
+with the following property. For every fixed $\varepsilon>0$ and every
+positive step prefactor in \eqref{eq:mu70-universal-block}, a nonempty open set of
+initial matrices satisfies
+\begin{equation}\label{eq:det-strict-failure}
+ \frac{\sW_T}{\|\sW_T\|_{\op}}\longrightarrow\diag(1,\tau),\qquad
+ \rho_T\longrightarrow 1<\gamma .
+\end{equation}
+The identity is the unique spectral-margin direction. One may take
+$\sA_i=\diag(1-\tau b_i,b_i)$ with
+\begin{equation}\label{eq:det-rational-family}
+ b_1=2^{-30},\qquad b_2=2^{10},\qquad \tau=1-2^{-n}
+\end{equation}
+for every sufficiently large integer $n$. For each stabilizer and step prefactor there
+are also positive integer multiplicities of these same examples for which
+\eqref{eq:det-strict-failure} holds from $\sW_0=0$.
+\end{theorem}
+
+The examples have diagonal entries $(1-\tau b_i,b_i)$, where
+$0<b_1<1<b_2$ will be chosen below. On a diagonal parameter write
+\begin{equation}\label{eq:det-xy}
+ x=W_{11},\qquad y=W_{22}-\tau W_{11},\qquad
+ T(y)=\tfrac12(e^{-b_1y}+e^{-b_2y}).
+\end{equation}
+The two scores are $x+b_i y$, so $L=e^{-x}T(y)$. We use $v=-\log L$ as
+the independent variable. If $y$ stays in a bounded interval as $v\to\infty$,
+then $x=v+O(1)$ and $W_{22}=\tau x+O(1)$. Thus boundedness of $y$ implies
+the asserted limiting direction. The question is how the two scalar
+responses can keep $y$ bounded for all time.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.06cm,y=.80cm,font=\small]
+ \fill[black!7] (0.45,0.5)--(0.45,2.65)--(1.55,1.5)
+   .. controls (2.15,1.56) and (2.78,1.86) .. (3.75,1.94)
+   --(3.75,2.65)--(4.85,1.5)
+   .. controls (5.45,1.56) and (6.08,1.86) .. (7.05,1.94)
+   --(7.05,0.5)--cycle;
+ \draw[->] (0,-.04)--(0,3.25) node[above] {$y$};
+ \draw[->] (0,0)--(7.7,0) node[right] {$v$};
+ \draw[thin] (.45,.5)--(7.05,.5);
+ \draw[very thick] (.45,2.65)--(1.55,1.5)
+   .. controls (2.15,1.56) and (2.78,1.86) .. (3.75,1.94);
+ \draw[very thick] (3.75,2.65)--(4.85,1.5)
+   .. controls (5.45,1.56) and (6.08,1.86) .. (7.05,1.94);
+ \draw[densely dashed] (3.75,1.94)--(3.75,2.65);
+ \foreach \x/\s in {.45/A_j,1.55/B_j,3.75/A_{j+1},4.85/B_{j+1}}
+   \draw (\x,.07)--(\x,-.07) node[below] {$\s$};
+ \foreach \y/\s in {.5/Y_-,1.5/Y_0,2.65/Y_1}
+   \draw (.06,\y)--(-.06,\y) node[left] {$\s$};
+ \node[above right] at (.97,2.10) {$s_2=q_j$};
+ \node[above right] at (4.27,2.10) {$s_2=q_{j+1}$};
+\end{tikzpicture}
+\caption{The comparison region in $(v,y)$ coordinates. The descending
+segments follow exact levels of the second input. The rising segments
+end below $Y_1$, so the next downward segment can begin with an upward
+jump of the boundary. The horizontal lengths and vertical slopes are
+schematic.}
+\label{fig:det-boundary}
+\end{figure}
+
+The diagonal entries of the weighted mean $\overline{\sA}$ are
+\begin{equation}\label{eq:det-weighted-ab}
+ h_2(y)=\frac{b_1e^{-b_1y}+b_2e^{-b_2y}}{e^{-b_1y}+e^{-b_2y}},
+ \qquad h_1(y)=1-\tau h_2(y).
+\end{equation}
+Here $h_1,h_2$ denote the two signed coordinates, and $h$ in
+\eqref{eq:det-phase-coordinate} is the scalar change of variable.
+Differentiation of \eqref{eq:det-weighted-ab} gives
+\begin{equation}\label{eq:det-coordinate-speeds}
+ h_2'(y)=-V(y),\qquad V(y)=(h_2(y)-b_1)(b_2-h_2(y)).
+\end{equation}
+Put $r(y)=(h_1(y)^2+h_2(y)^2)^{1/2}$. The absolute normalized inputs
+are $s_i=|h_i(y)|/(\varepsilon e^v+r(y))$. If the interpolation of the
+iterates has velocity $(D_1,D_2)$ in the two diagonal entries per unit
+of outer step, direct differentiation of \eqref{eq:det-xy} gives
+\begin{equation}\label{eq:det-barrier-velocity}
+ \dot y=D_2-\tau D_1,\qquad \dot v=h_1D_1+h_2D_2,
+ \qquad \frac{dy}{dv}=\frac{D_2/D_1-\tau}{1+h_2(D_2/D_1-\tau)}
+\end{equation}
+whenever $D_1,\dot v>0$. The last expression makes the role of the fixed
+point particularly simple. If $(D_1,D_2)$ is close to $(\mu,z)$, then
+$dy/dv$ is strictly negative for $\tau$ close to one. If both responses
+are close to $\mu$, the upward velocity can be made as small as desired
+by taking $\tau$ close to one.
+
+\paragraph{Following a block between its endpoints.}
+Join the actual block endpoints by straight lines, using $S$ as time.
+The velocity on block $b$ is its displacement divided by $H_b$.
+At \emph{every} point of this segment, the velocity differs by $o(1)$ in
+Frobenius norm from the mean of $\mathcal P_{m_b+i}(\sB)$, $0\le i<m_b$,
+evaluated at that point. Indeed each evaluation point and each actual
+iterate in the block is within $2MH_b$ in operator norm of the other.
+The proof of Lemma~\ref{lem:det-block} bounds the error by
+$O(H_b\Lambda^{2m_b})$ plus the error from the step-weight ratios. These
+bounds are uniform in the block's starting parameter for the fixed data.
+This estimate will allow us to test velocities exactly on a boundary even
+if no actual iterate lands on it.
+
+\paragraph{Choice of the two examples.}
+Write $d_0=1-z/\mu$. The scalar bounds $z<869/1000$ and $\mu>903/1000$
+in Corollary~\ref{cor:mu70-jordan} give $d_0>1/32$.
+Take $B=2^{10}$, $b_1=B^{-3}$ and $b_2=B$, so $B>32/d_0$. From
+\eqref{eq:det-coordinate-speeds}, whenever $B^{-2}<h_2<2B^{-2}$ and
+$1/2\le\tau\le1$,
+\begin{equation}\label{eq:det-speed-strip}
+ \frac B3< - (\log h_2)'=\frac{V}{h_2}<B,
+ \qquad 0<(\log h_1)'=\frac{\tau V}{1-\tau h_2}<\frac4B .
+\end{equation}
+In this interval $h_1,h_2>0$. In particular, a change in $y$ has a large
+effect on the phase of the second coordinate and a small effect on the
+phase of the first.
+
+Let $q_j=g^{\circ j}(z)$, where $g$ is the inverse of the increasing
+branch of $p$ at zero, and set $c_z=\lim_j\lambda^j q_j>0$. This limit
+follows from $h(g(s))=h(s)/\lambda$ and $h(s)/s\to1$, once the inverse
+iterates have entered the neighborhood of zero. They do enter it since
+$p(s)/s$ is bounded below by a constant greater than one on the increasing
+branch (Lemma~\ref{lem:mu70-small}).
+
+First take $\tau=1$. As $h_2$ varies through $(B^{-2},2B^{-2})$, the
+phase $\log(c_z h_1/h_2)$ varies over a nondegenerate interval. Since $E$
+is closed and countable, we can choose a closed interval $I=[Y_0,Y_1]$
+of positive length in $y$ on which this phase stays a positive distance
+from $E$. Shrink $I$ so that
+\begin{equation}\label{eq:det-strip-length}
+ 0<\log h_2(Y_0)-\log h_2(Y_1)<\ell/4 .
+\end{equation}
+Both the phase separation and \eqref{eq:det-speed-strip} persist for all
+$\tau$ sufficiently close to one. Put $d=Y_1-Y_0$. Choose a constant
+$0<\beta<\min(1/4,d/(16\ell))$ and then fix $\tau<1$ sufficiently
+close to one that
+\begin{equation}\label{eq:det-tau}
+ 1-\tau<\min(\beta/4,d_0/8)
+\end{equation}
+and the phase separation still holds. This completes the choice of the data.
+
+\paragraph{The descending part of the upper boundary.}
+Solving $s_2=q_j$ for the loss coordinate gives the exact level curve
+\begin{equation}\label{eq:det-level-curve}
+ v=V_j(y)=\log\frac{h_2(y)/q_j-r(y)}{\varepsilon}
+ =-\log(\varepsilon q_j)+\log h_2(y)+O(q_j),\qquad y\in I .
+\end{equation}
+The remainder and its first derivative are $O(q_j)$ uniformly on $I$,
+as follows by factoring out $h_2/q_j$ inside the logarithm. For all
+large $j$ put $A_j=V_j(Y_1)$, $B_j=V_j(Y_0)$. Since
+$q_{j+1}/q_j\to1/\lambda$, \eqref{eq:det-strip-length} gives
+$A_j<B_j<A_{j+1}$ and $A_{j+1}-A_j<2\ell$. The inverse function
+$Y(v)=V_j^{-1}(v)$ decreases from $Y_1$ to $Y_0$ on $[A_j,B_j]$.
+By \eqref{eq:det-speed-strip}, its derivative satisfies
+\begin{equation}\label{eq:det-down-deriv}
+ -4/B<Y'(v)<0 .
+\end{equation}
+
+On this boundary $p^{\circ K}(s_2)=z$ for every $K\ge j$. The other input
+equals $q_j h_1/h_2$. The phase of its scalar coordinate differs by $o(1)$
+from $\log(c_z h_1/h_2)-j\ell$, uniformly in $y\in I$. This phase stays
+away from $E$ since $E+\ell=E$. Whenever $m_b\ell-v$ is sufficiently
+large, the first response on the boundary is therefore uniformly close
+to $\mu$. Indeed $j\ell=v+O(1)$ there, and the uniform trapping argument
+in Lemma~\ref{lem:det-block} applies to the first input. In particular
+$m_b\ge j$. Up to the interpolation error, $(D_1,D_2)$ is close to
+$(\mu,z)$. By \eqref{eq:det-barrier-velocity} and \eqref{eq:det-tau}, for all
+sufficiently large indices the actual velocity on this boundary satisfies
+\begin{equation}\label{eq:det-down-inward}
+ \frac{dy}{dv}<-d_0/2<-4/B<Y'(v).
+\end{equation}
+
+\paragraph{Returning to the next level.}
+On $[B_j,A_{j+1}]$ we connect the bottom of this boundary to the start
+of the next one. Write $\phi_i(v,y)=-v+\log(h_i(y)/\varepsilon)$ modulo
+$P$ for $y\in I$. Let $\chi$ be a smooth periodic function taking values
+in $[0,1]$, equal to one on an open neighborhood of $E$. Its support can
+be enclosed in arcs of arbitrarily small total length, since $E$ is a
+compact null set. Starting at $Y(B_j)=Y_0$, solve
+\begin{equation}\label{eq:det-up-curve}
+ Y'(v)=\beta+2\chi(\phi_1(v,Y(v)))+2\chi(\phi_2(v,Y(v))).
+\end{equation}
+While $Y\in I$, we have $0<Y'<5$. By \eqref{eq:det-speed-strip}, the first
+phase decreases at a speed between $1/2$ and $1$, and the second at a
+speed between $1$ and $1+5B$. Over a loss interval of length $2\ell$,
+each phase traverses at most $2+(1+5B)2\ell/P$ periods, counting the
+partial periods at the two ends. Its time in the support of $\chi$ is
+therefore bounded by twice this number times the length of the covering
+arcs. Choose their length so small that the two terms involving $\chi$
+in \eqref{eq:det-up-curve} together contribute less than $d/4$ to the rise.
+The constant term contributes at most $2\ell\beta<d/8$. Thus the solution
+stays in $I$ on the whole interval and ends below $Y_0+d/2$. This argument
+also proves existence up to $A_{j+1}$ by applying the estimate up to a
+hypothetical first exit from $I$.
+
+It remains to compare the velocity on this rising curve with the training
+velocity. When a phase lies in the neighborhood where $\chi=1$, its right
+side in \eqref{eq:det-up-curve} is at least two. On $I$ both responses are
+between $z-o(1)$ and $\nu+o(1)$ once $m_b\ell-v$ is large. Consequently
+\eqref{eq:det-barrier-velocity} gives $dy/dv<1$ there, using
+$\nu/z<1.1$ and $\tau>1-\beta/4$. If neither phase belongs to that
+neighborhood, the pair stays in a compact subset of $\phase\setminus E$.
+The phases of $\log h(s_i)$ differ from $\phi_i(v,y)$ by $o(1)$ uniformly
+on $I$ as $v\to\infty$. Both responses are then close to $\mu$. Equation
+\eqref{eq:det-barrier-velocity} gives
+\[
+ \frac{dy}{dv}=\frac{1-\tau}{1+h_2(1-\tau)}+o(1)<\beta/2<Y'(v).
+\]
+At $A_{j+1}$ the upper boundary is allowed to jump upward to $Y_1$.
+Thus no increasing-$v$ trajectory below the boundary can leave the
+region at this junction.
+
+\begin{proof}[Proof of Theorem~\ref{thm:det-trap}]
+Choose $Y_-<Y_0$ so that $h_1(Y_-)<0$. This is possible since
+$h_2(y)\to B$ as $y\to-\infty$. At $y=Y_-$ the first signed response
+is negative and the second is positive. Their magnitudes are bounded
+below for sufficiently amplified inputs. Hence $\dot y=D_2-\tau D_1>0$
+on this lower boundary, including the interpolation error for late blocks.
+
+We show that some initial matrices enter the region, keeping track of the
+initial loss for the assertion about multiplicities. Start anywhere with
+$|v(0)|\le1$. Each interpolated state on block $b$ satisfies
+$|v|\le1+MR S_{t_{b+1}}$, since $\log L$ is $R$-Lipschitz in operator
+norm. Consequently $m_b\ell-v\to\infty$ uniformly in these starting
+matrices. Also $b_1\le h_2(y)\le B$ and $r(y)$ is bounded on the real
+line. Hence $\lambda^{m_b}s_2\to\infty$ uniformly and the second frozen
+response is at least $z/2$ on all sufficiently late blocks. The first
+frozen response has the sign of $h_1$ or is zero. The interpolation error
+and \eqref{eq:det-barrier-velocity} now give $\dot v\ge b_1z/4$ uniformly on
+these blocks. Since $S_T\to\infty$, $v\to\infty$ uniformly as well.
+Thus one can choose $b_*$ large enough that every later block lies beyond
+the start of the constructed boundary and all strict velocity estimates
+hold there whenever the interpolation meets that boundary.
+
+In particular consider the initial loss level $v(0)=0$. It is
+parametrized by $y(0)=s\in\mathbb R$, $x(0)=\log T(s)$. The map
+$s\mapsto y(t_{b_*})$ is continuous and
+$|y(t_{b_*})-s|\le(1+\tau)M S_{t_{b_*}}$, uniformly in $s$.
+By the intermediate value theorem its image is the real line. An open,
+nonempty set of $s$ therefore gives $Y_-<y(t_{b_*})<Y_0$, strictly below
+every piece of the upper boundary. The same strict inequalities persist
+on an open set of initial matrices with $|v(0)|<1$, by continuity of the
+finite updates. Off-diagonal entries stay constant and have no effect on
+the scores.
+
+The inequalities for $dy/dv$ are strict on both smooth pieces of the
+upper boundary. They also hold one-sidedly at the corners and at block
+endpoints, where the interpolated velocity can change. A first crossing
+from below is therefore impossible. The lower boundary is preserved by
+the same argument. Only finitely many junctions and block endpoints
+occur on bounded time intervals. We obtain $Y_-\le y(v)\le Y_1$ for
+all future $v$. The actual iterates within a block differ from its linear
+interpolation by $O(H_b)$, so they also have $x\to\infty$ and bounded $y$.
+
+Since $b_1<1$ and $\tau<1$, the first example is positive definite and
+its nuclear norm is $1+(1-\tau)b_1$. The identity attains this score,
+and its score on the second example is larger. Hence
+$\gamma=1+(1-\tau)b_1>1$. The identity is the unique maximizer for the
+first example, since both diagonal entries of an operator-norm contraction
+must equal one to attain this score. The boundedness in \eqref{eq:det-xy} gives
+$\sW_T/\|\sW_T\|_{\op}\to\diag(1,\tau)$, whose score is exactly one on
+both examples. The interval $I$ and $\beta$ were chosen at $\tau=1$.
+All subsequent restrictions on $\tau$ hold throughout a left neighborhood
+of one. This proves \eqref{eq:det-rational-family}.
+
+For the zero initialization, choose $s$ in the open set on $v(0)=0$
+so that $e^{-(b_2-b_1)s}=n_2/n_1$ is a positive rational. Denote this
+initial diagonal matrix by $\sW_*$. Its two initial exponential weights
+sum to one after division by two, since $L(\sW_*)=1$, and their ratio is
+$n_2/n_1$. The empirical loss of the sample with $n_i$ copies of
+$\sA_i$ therefore satisfies the exact identity
+\[
+ L_{\rm rep}(\sW)=\frac{n_1 e^{-\langle\sA_1,\sW\rangle_{\ff}}
+                 +n_2 e^{-\langle\sA_2,\sW\rangle_{\ff}}}{n_1+n_2}
+                 =L(\sW_*+\sW).
+\]
+By differentiation the gradients agree under translation with the very
+same stabilizer. Training on the repeated sample from zero thus reproduces
+the trajectory from $\sW_*$ translated by $-\sW_*$. This bounded
+translation preserves the limiting direction, and repetitions preserve
+the margin in \eqref{eq:muon-margin-data}.
+\end{proof}
+
+\begin{corollary}\label{cor:det-resolved-blocks}
+Keep the same two examples. More generally, let block $b$ use consecutive
+counts $\kappa_b,\ldots,\kappa_b+m_b-1$. Assume $S_T\to\infty$, the
+ratio of the largest to the smallest step in each block tends to one, and
+\begin{equation}\label{eq:det-other-blocks}
+ H_b\Lambda^{\kappa_b+m_b}\to0,\qquad
+ \kappa_b\ell-MR S_{t_{b+1}}\to\infty .
+\end{equation}
+If $m_b\to\infty$, or if $m_b$ is eventually a multiple of four, both
+conclusions of Theorem~\ref{thm:det-trap} hold for these blocks.
+Here $R=\max_i\|\sA_i\|_*$ for the two given examples.
+\end{corollary}
+
+\begin{proof}
+The first limit gives the comparison of the interpolated velocity with
+the response on the boundary. The second gives $\kappa_b\ell-v\to\infty$
+uniformly for $|v(0)|\le1$, and in particular $\kappa_b\ge j$ on the
+levels $s_2=q_j$. Away from $E$, each complete group of four sufficiently
+late iterates has mean arbitrarily close to $\mu$. Any incomplete group
+is negligible if $m_b\to\infty$ and absent if $4\mid m_b$.
+For the bound on a bridge meeting $E$, every amplified response is
+between $s_{\min}$ and $M$. For Jordan's polynomial we may take
+$s_{\min}=p(r_+)$ and $M=p(r_-)$, the values at its two positive critical
+points $r_-<r_+$, with $M/s_{\min}<1.8$ by Corollary~\ref{cor:mu70-jordan}.
+Thus the same bound $dy/dv<1$ holds on those bridges. Using $s_{\min}/2$
+in the lower speed bound for $v$ completes the proof.
+\end{proof}
+
+\subsection{A strict improvement in every fixed dimension}
+
+For $u>0$ and $\theta\in\phase$ define
+\[
+ c(\theta,u)=
+ \begin{cases} z,&\theta+\log u\in E,\\ \mu,&\theta+\log u\notin E.
+ \end{cases}
+\]
+At $u=0$ define the product $u\,c(\theta,u)$ to be zero. Consider the
+following function, which depends only on the scalar polynomial and $r$,
+\begin{equation}\label{eq:det-phase-bound}
+ g_r(\theta)=\inf_{u_j\ge0,\ \sum_{j=1}^r u_j\ge1}
+                         \sum_{j=1}^r u_jc(\theta,u_j).
+\end{equation}
+The constraint comes from the definition of the spectral margin. At a
+given phase of the loss, the $r$ singular values must satisfy it together.
+
+\begin{theorem}\label{thm:det-gain}
+For every finite strictly separable sample with smaller matrix dimension
+at most $r$, every initialization and every fixed $\varepsilon>0$, the
+deterministic schedule \eqref{eq:mu70-universal-block} satisfies
+\begin{equation}\label{eq:det-gain}
+ \liminf_{T\to\infty}\frac{\rho_T}{\gamma}\ \ge\ C_r,
+ \qquad C_r=\frac1\nu
+ \left(\frac1P\int_0^P\frac{d\theta}{g_r(\theta)}\right)^{-1}
+ >\frac z\nu .
+\end{equation}
+The constant is independent of the sample size, data scale and initial
+matrix. For this particular lower bound, $C_r\to z/\nu$ as $r\to\infty$.
+\end{theorem}
+
+\begin{proof}
+The objective in \eqref{eq:det-phase-bound} is lower
+semicontinuous in $(\theta,\mathbf u)$ since $E$ is closed and
+$z<\mu$. At a zero coordinate its contribution tends to zero. The choice
+$(1,0,\ldots,0)$ gives $g_r\le\mu$, while every competitor has cost at
+least $z\sum_j u_j$. We can therefore minimize on the compact set
+$1\le\sum_j u_j\le\mu/z$. A convergent subsequence of minimizers shows
+that $g_r$ is lower semicontinuous, and $g_r\ge z$.
+
+Equality $g_r(\theta)=z$ requires a minimizer with $\sum_j u_j=1$
+and $\theta+\log u_j\in E$ for each $u_j>0$. To see the force of this
+condition, choose $\theta\in[0,P)$ and put
+\[
+ \mathcal D=\{0\}\cup\{e^x:x\in\mathbb R,\ x\bmod P\in E\}.
+\]
+Every $e^\theta u_j$ belongs to the countable set $\mathcal D$.
+Consequently $e^\theta$ is a sum of at most $r$ elements of $\mathcal D$.
+There are only countably many such sums. Thus $g_r>z$ almost everywhere,
+and $\{g_r=z\}$ is compact by lower semicontinuity. In particular the
+strict inequality in \eqref{eq:det-gain} holds.
+
+We next relate this scalar calculation to the actual trajectory. Fix any
+subsequence $b_k$ with $\theta_{b_k}\to\theta$. Take a further subsequence
+that attains the lower limit of the scores and along which the bounded
+masses and responses converge. Lemma~\ref{lem:det-block} gives a limiting
+score of at least $\sum_j u_jc(\theta,u_j)$. Padding with zero channels
+covers smaller matrix dimensions. Consequently
+\begin{equation}\label{eq:det-scorelimit}
+ \liminf_{k\to\infty} a_{b_k}\ge g_r(\theta).
+\end{equation}
+
+Put $f=1/g_r$ and take any continuous majorant $f_0\ge f$ on the circle.
+By compactness, \eqref{eq:det-loss-block} and \eqref{eq:det-scorelimit} imply
+\[
+ \frac{\gamma H_b}{v_{b+1}-v_b}\le f_0(\theta_b)+o(1).
+\]
+Indeed, a violation separated from zero has a subsequence whose phases
+converge, contradicting \eqref{eq:det-scorelimit}. Multiply by $v_{b+1}-v_b$
+and sum. These increments eventually partition a half-line in the loss
+variable, with lengths tending to zero. Uniform continuity of $f_0$ shows
+that the resulting sum differs from the integral of
+$f_0(\log(\gamma/\varepsilon)-v)$ by $o(v_B)$. Each complete period of
+that integral has the same mean. It follows that
+\[
+ \limsup_{B\to\infty}\frac{\gamma S_{t_B}}{v_B}
+ \le \frac1P\int_0^P f_0(\theta)\,d\theta .
+\]
+Since $f$ is bounded and upper semicontinuous, the Lipschitz majorants
+$f_n(\theta)=\sup_{\phi\in\phase}(f(\phi)-n\,\mathrm{dist}(\theta,\phi))$
+decrease to $f$. Bounded convergence gives the same inequality for $f$.
+On the other hand \eqref{eq:det-loss-block} and the block displacement estimate
+give $\|\sW_{t_B}\|_{\op}\le(\nu+o(1))S_{t_B}$. The smallest score is
+at least $v_B-\log N$. An unfinished block changes any score and the norm
+by $O(H_B)$. These observations give \eqref{eq:det-gain} for all $T$.
+
+Finally, $E$ contains a phase of the fixed point. Indeed the increasing
+branch of $p$ issuing from zero maps onto $[0,M]$. Its inverse iterated
+at $z$ tends to zero, so \eqref{eq:det-phase-coordinate} supplies such a phase.
+As $E+\ell=E$, for each $\theta$ there is some $u\in[1/r,\lambda/r]$
+with $\theta+\log u\in E$. Use $\lceil 1/u\rceil\le r$ copies of $u$ and
+pad with zeros in \eqref{eq:det-phase-bound}. Their sum is at most $1+\lambda/r$.
+Thus $z\le g_r(\theta)\le z(1+\lambda/r)$, which proves the asserted limit.
+\end{proof}
+
+\subsection{When the same schedule gives the full margin}
+
+There is a stronger conclusion if the individual singular values can be
+followed as the loss decreases. The following condition permits them to
+vanish at different rates and places no restriction on their singular
+vectors.
+
+\begin{theorem}\label{thm:det-powers}
+Under \eqref{eq:mu70-universal-block}, suppose each singular value $\sigma_{bj}$ of
+$\overline{\sA}_b$ is eventually zero or satisfies
+\begin{equation}\label{eq:det-powers}
+ \sigma_{bj}=c_j L_b^{\alpha_j}(1+o(1)),\qquad c_j>0,\quad \alpha_j\ge0 .
+\end{equation}
+Then $\rho_T\to\gamma$. If one only assumes that each $\sigma_{bj}$
+has a limit, with no rate for those tending to zero, then
+\begin{equation}\label{eq:det-score-only}
+ \liminf_{T\to\infty}\frac{\rho_T}{\gamma}\ge\frac\mu\nu\simeq0.99711 .
+\end{equation}
+In particular, convergence of the singular values to positive limits
+suffices for full recovery.
+\end{theorem}
+
+\begin{proof}
+For a channel satisfying \eqref{eq:det-powers}, equations
+\eqref{eq:det-normalized-mass} and \eqref{eq:det-phase-coordinate} give
+\begin{equation}\label{eq:det-affine-clock}
+ \log h(s_{bj})=\log(c_j/\varepsilon)-(1+\alpha_j)v_b+o(1).
+\end{equation}
+Also $m_b\ell+\log h(s_{bj})\to\infty$, since $v_b=O(1+S_{t_b})$
+and $m_b/(1+S_{t_b})\to\infty$. We claim that on all but a vanishing
+fraction of the accumulated step size, the response of this channel
+approaches $\mu$. More precisely, for every $\delta>0$,
+\begin{equation}\label{eq:det-weighted-good}
+ \lim_{B\to\infty}\frac1{S_{t_B}}
+       \sum_{\substack{b<B\\ |d_{bj}-\mu|>\delta}} H_b=0 .
+\end{equation}
+
+To prove this, enclose the compact null set $E$ in a finite union of arcs
+of total length less than $\xi$. We may choose two such neighborhoods
+with the closure of the smaller one inside the larger one. On the compact
+complement of the smaller neighborhood the four-step means converge
+uniformly by the trapping argument in Lemma~\ref{lem:det-block}. Hence a
+sufficiently late block with $|d_{bj}-\mu|>\delta$ must have the affine
+phase on the right of \eqref{eq:det-affine-clock} in the larger neighborhood.
+In the variable $v$ this affine phase has period $P/(1+\alpha_j)$ and
+spends at most a fraction $\xi/P$ of each period there. The intervals
+$[v_b,v_{b+1}]$ have mesh tending to zero. Their left-endpoint sums,
+weighted by $v_{b+1}-v_b$, have the same limiting fraction as integration
+for a finite union of arcs. By \eqref{eq:det-loss-block}, eventually
+$H_b\le 2(v_{b+1}-v_b)/(\gamma z)$ and $v_B/S_{t_B}$ stays bounded.
+Thus the upper step-weight fraction is $O(\xi)$. Letting $\xi\downarrow0$
+proves \eqref{eq:det-weighted-good}.
+
+Under \eqref{eq:det-powers}, take the union of the exceptional blocks for the
+finitely many positive channels. Elsewhere $\max_j d_{bj}\le\mu+\delta$
+and $a_b\ge(\mu-\delta)\sum_j u_{bj}\ge\mu-\delta$, since the zero
+channels have zero mass. All scores and responses are bounded on the fixed
+sample. Consequently \eqref{eq:det-weighted-good}, followed by $\delta\downarrow0$,
+gives
+\[
+ \liminf_{B\to\infty}\frac{v_B}{\gamma S_{t_B}}\ge\mu,
+ \qquad \limsup_{B\to\infty}\frac{\|\sW_{t_B}\|_{\op}}{S_{t_B}}\le\mu .
+\]
+Using the minimum score as in Theorem~\ref{thm:det-gain} proves full recovery.
+If each singular value has a limit, those with positive limits satisfy
+\eqref{eq:det-powers} with $\alpha_j=0$. Their masses sum to at least $1-o(1)$,
+and all responses are nonnegative. This proves the same lower bound on
+$v_B$. For the norm we still have the universal upper bound $\nu$ from
+Lemma~\ref{lem:det-block}, which gives \eqref{eq:det-score-only}.
+\end{proof}
+
+The next consequence can be checked from the data alone. It permits
+signed examples with different polar factors and a singular matrix in
+their convex hull. Set $c_0=z/\nu$.
+
+\begin{corollary}\label{cor:det-support}
+Suppose one example $\sA_1$ has full rank $r$. If for some $c<c_0$ and
+$\delta>0$ every $\sQ$ with $\|\sQ\|_{\op}=1$ and
+$\min_i\langle\sA_i,\sQ\rangle_{\ff}\ge c\gamma$ satisfies
+\begin{equation}\label{eq:det-exposed}
+ \langle\sA_i-\sA_1,\sQ\rangle_{\ff}\ge\delta\qquad(2\le i\le N),
+\end{equation}
+then \eqref{eq:mu70-universal-block} gives $\rho_T\to\gamma$.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:det-gain} puts the normalized iterates in this set eventually,
+and $v_b\to\infty$ gives $\|\sW_{t_b}\|_{\op}\to\infty$ by \eqref{eq:muon-margin-data}.
+Compared with the weight of $\sA_1$, every other exponential weight at
+the block start is at most $\exp(-\delta\|\sW_{t_b}\|_{\op})$. It follows
+that $\overline{\sA}_b\to\sA_1$. Its singular values have positive limits,
+so Theorem~\ref{thm:det-powers} applies.
+\end{proof}
+
+For example, take
+\begin{equation}\label{eq:det-example}
+ \sA_1=I_2,\qquad
+ \sA_2=\begin{pmatrix}4&1/4\\0&-1\end{pmatrix}.
+\end{equation}
+The identity attains $\gamma=2$, which is also the nuclear norm of $\sA_1$.
+Take $c=19/20<c_0$. If $\sQ$ satisfies the margin condition in
+Corollary~\ref{cor:det-support}, its diagonal entries sum to at least $2c$,
+so $Q_{11}\ge2c-1$. Each entry has absolute value at most one. Therefore
+\[
+ \langle\sA_2-\sA_1,\sQ\rangle_{\ff}
+ =3Q_{11}+\tfrac14 Q_{12}-2Q_{22}
+ \ge 3(2c-1)-\tfrac14-2=\tfrac9{20}.
+\]
+The midpoint of these two examples is singular, and the symmetric part of
+$\sA_1^\top\sA_2$ takes a negative value on the second coordinate vector.
+The identity is the unique operator-norm maximizer for $\sA_1$ and its
+score on $\sA_2$ is strictly below $\|\sA_2\|_*$. Thus the common-polar,
+uniformly full-rank hull and positive cross-product conditions in
+Section~\ref{sec:mu70-explicit} all fail on \eqref{eq:det-example}.
+
+\subsection{What a single gradient can certify}
+
+It is natural to try different weights for the inner counts in a block.
+The next proposition explains why a proof of full recovery needs
+information from successive gradients. In this example the data stay
+fixed, and even the normalized margins of the chosen parameters tend to
+the optimum.
+
+\begin{proposition}\label{prop:det-frozen}
+There is a fixed separable sample of three diagonal $3\times3$ matrices
+with $\gamma=1$ and a sequence of parameters $\sW^{(k)}$ with
+$\rho(\sW^{(k)})\to1$ having the following property. For every convex
+mixture $\sD$ of the updates $\mathcal P_K(\sB(\sW^{(k)}))$, $K\ge k$,
+\begin{equation}\label{eq:det-frozen-sharp}
+ \frac{\langle\overline{\sA}(\sW^{(k)}),\sD\rangle_{\ff}}
+ {\gamma\|\sD\|_{\op}}\le\frac z\nu+o(1).
+\end{equation}
+The error is uniform over the mixtures, including mixtures chosen after
+observing the gradient. Equal weights on $k$ and $k+1$ attain the limiting
+ratio. All three input singular values are positive, tend to zero, and
+satisfy $\lambda^k s\to\infty$.
+\end{proposition}
+
+\begin{proof}
+Let $g$ be the inverse of the increasing branch of $p$ from $0$ to its
+first positive critical point. This branch maps onto $[0,M]$ and
+$p(s)/s$ is bounded below there by a constant greater than one
+(Lemma~\ref{lem:mu70-small}). Hence $g^{\circ n}(x)\to0$ for each
+$x\in(0,M]$. Since $h(g(s))=h(s)/\lambda$ near zero and $h(s)/s\to1$,
+\begin{equation}\label{eq:det-inverse}
+ g^{\circ n}(x)=(c_x+o(1))\lambda^{-n},\qquad c_x>0 .
+\end{equation}
+Let $y_0,y_1$ be the points of the two-cycle, so $y_0+y_1=2\nu$. Put
+$j=\lfloor\sqrt k\rfloor$, $l=\lfloor\sqrt j\rfloor$, and take the
+diagonal entries of an input matrix $\sB$ to be
+\[
+ s_1=g^{\circ j}(z),\qquad s_2=g^{\circ(j+l)}(y_0),\qquad
+ s_3=g^{\circ(j+l)}(y_1).
+\]
+By \eqref{eq:det-inverse}, $(s_2+s_3)/s_1=O(\lambda^{-l})$ and
+$\lambda^k\min_j s_j\to\infty$. For large $k$ all the counts $K\ge k$
+have passed the specified preimages. Thus the first response is exactly
+$z$ and the last two are $y_0,y_1$ in one order or the other. Their sum
+remains $2\nu$ under any mixture, so $\|\sD\|_{\op}\ge\nu$.
+
+Take the signed examples $\sA_i=e_ie_i^\top$ for $1\le i\le3$. The
+identity attains $\gamma=1$. For large $k$ we have $\|\sB\|_{\ff}<1$.
+Set $\sC=\varepsilon\sB/(1-\|\sB\|_{\ff})$ and take $\sW^{(k)}$ diagonal
+with entries $-\log(3C_{ii})$. The negative gradient is then exactly
+$\sC$, and its normalized input is $\sB$. In particular
+$\overline{\sA}=\sB/\operatorname{tr}(\sB)$. Its score on $\sD$ equals
+$z+O(\lambda^{-l})$, giving \eqref{eq:det-frozen-sharp}. Two consecutive
+counts average the two cyclic responses to $\nu$, so the bound is attained
+in the limit. Finally the diagonal entries of $\sW^{(k)}$ are
+$j\ell+O(1)$ and $(j+l)\ell+O(1)$ for the last two. Since $l=o(j)$,
+their minimum divided by their maximum tends to one.
+\end{proof}
+
+The parameters in Proposition~\ref{prop:det-frozen} test a single evaluation
+at a time. Indeed the deterministic four-count theorem for a common
+maximizing direction applies to these very data by Theorem~\ref{thm:mu70-common}.
+For the long blocks \eqref{eq:mu70-universal-block}, Theorem~\ref{thm:det-gain} shows
+that training on any fixed finite-dimensional sample must improve on the
+single-gradient ratio. In particular, for the schedule \eqref{eq:mu70-universal-block}
+the worst achievable fraction on finite $2\times2$ samples from zero
+satisfies
+\[
+ \frac z\nu<C_2\le\inf_{\text{separable }2\times2\text{ samples}}
+ \liminf_{T\to\infty}\frac{\rho_T}{\gamma}
+ \le\frac1{1+(1-\tau)b_1}<1 .
+\]
+The upper bound uses the repeated sample in Theorem~\ref{thm:det-trap}.
+The construction gives a strict inequality and does not determine the
+size of the worst possible deficit. Its proof uses
+$H_b\Lambda^{2m_b}\to0$ to compare a discrete block with the update on
+the exact level $s_2=g^{\circ j}(z)$. The four-count, harmonic-step
+schedule with a log-squared inner count in Conjecture~\ref{conj:mu70-several}
+does not satisfy this estimate. Whether that schedule, or another pair
+of prescribed deterministic sequences, works on all finite samples
+remains open.
+
+
+\subsection{Four large counts near a repelling input}\label{sec:det-fast}
+
+We now return to the harmonic steps and the four prescribed counts in
+Conjecture~\ref{conj:mu70-several}. An estimate on a frozen gradient can fail at
+the scale of one outer step. The following calculation quantifies the failure.
+Write $A_4(s)=\tfrac14\sum_{i=0}^3p^{\circ i}(s)$.
+
+\begin{lemma}\label{lem:det-sensitive}
+For all integers $j,k\ge0$, there are $0<s,\tilde s\le(2/3)^j$ such that
+\begin{align}
+ 4^j s&\ge 0.86,\qquad
+ |s-\tilde s|\le (2/3)^j(1000/1001)^k,\label{eq:det-sensitive-input}\\
+ A_4(p^{\circ(j+k)}(s))-A_4(p^{\circ(j+k)}(\tilde s))&>10^{-3}.
+ \label{eq:det-sensitive-output}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Put $J=[0.85,0.89]$. The polynomial decreases on $J$, maps $J$ over
+itself, and satisfies $|p'|\ge1001/1000$ there. These bounds follow by
+substitution in \eqref{eq:mu70-jordan-coefficients}. Its inverse branch
+$G:J\to J$ fixes $z$ and is $1000/1001$-Lipschitz. On $[0,1/3]$ we have
+$3/2\le p'\le4$ and $p(1/3)>0.89$. The inverse branch $g$ at zero
+therefore satisfies $x/4\le g(x)\le 2x/3$ and is $2/3$-Lipschitz on
+$[0,0.89]$. Take $s=g^{\circ j}(z)$ and
+$\tilde s=g^{\circ j}(G^{\circ k}(87/100))$. These two Lipschitz
+bounds give \eqref{eq:det-sensitive-input}. After $j+k$ iterations
+the inputs reach $z$ and $87/100$, respectively. Since $A_4(z)=z>0.86802579$
+and direct rational substitution gives $A_4(87/100)<0.867025$,
+\eqref{eq:det-sensitive-output} follows.
+\end{proof}
+
+The two inputs can occur on the same loss level of the two-example model.
+Indeed, fix $y_*$ in the interior of the strip in \eqref{eq:det-speed-strip}
+and put $v_j=V_j(y_*)$, so $s_2(v_j,y_*)=g^{\circ j}(z)$. At this fixed
+loss the derivative of $\log s_2$ in $y$ is
+$(\log h_2)'-r'/(\varepsilon e^{v_j}+r)$, which is bounded away from
+zero near $y_*$. If $j=\lfloor\log(T+2)\rfloor$ and $j+k=K_T$ with
+log-squared counts, \eqref{eq:det-sensitive-input} gives
+$|\log(\tilde s/s)|=o(T^{-a})$ for every fixed $a>0$. Varying $y$
+by the same order on the level $v_j$ therefore realizes $\tilde s$.
+The two diagonal parameters are $o(T^{-a})$ apart in Frobenius norm,
+while the second entries of their frozen four-count means differ by
+more than $10^{-3}$.
+
+We next show that an actual trajectory can stay close to one of these
+levels for many consecutive updates. In the statement, the signed examples
+are fixed and the starting matrix is allowed to depend on the time $T$.
+
+\begin{proposition}\label{prop:det-fast-window}
+There are two diagonal examples $\sA_i=\diag(1-\tau b_i,b_i)$
+with $0<\tau<1$ and $\gamma>1$ for which the following holds.
+Fix $\varepsilon,\eta_*>0$ and use
+$K_{4b+i}=4\lceil\log^2(b+2)\rceil+i$, $0\le i<4$, and
+$\eta_t=\eta_* /(t+1)$. There exist $c,c_0,c_1>0$ such that for
+every sufficiently large integer $T$, one can choose an initial matrix
+so that, with $j=\lfloor\log(T+2)\rfloor$ and
+$T'=\lfloor(1+c)T\rfloor$,
+\begin{align}
+ \max_{T\le t\le T'} |\log(s_2(\sW_t)/q_j)|
+    &\le e^{-c_0(\log T)^2},\qquad q_j=g^{\circ j}(z),
+            \label{eq:det-fast-window}\\
+ v_{T'}-v_T&\ge c_1,\qquad
+ \sup_{T\le t\le T'}|\rho_t-1|=O(1/\log T).
+            \label{eq:det-fast-margin}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Let $\xi_{\min},\xi_{\max}$ be the extreme points of the attracting
+cycle. We use the strict inequalities
+\[
+ m_p<\xi_{\min}\le\xi_{\max}<u_2,\qquad u_2=p(m_p).
+\]
+Indeed the cycle lies in $[m_p,u_2]$ by Lemma~\ref{prop:mu70-cycle}.
+If it contained either endpoint, then $m_p$ would itself have period
+four, since the only preimage of $u_2$ in this interval is $m_p$.
+But $p^{\circ4}(m_p)=u_5>m_p$ by \eqref{eq:mu70-quintic-order}.
+Put $\delta=\min(\xi_{\min}-m_p,u_2-\xi_{\max})/8>0$.
+
+We need preimages of each endpoint close to $z$. For the interval
+$J$ in Lemma~\ref{lem:det-sensitive}, the intervals $p^{\circ n}(J)$
+increase with $n$. Their first six images contain the intervals with
+successive endpoint pairs
+\[
+ (834,896),\ (825,922),\ (787,936),\
+ (768,996),\ (704,1025),\ (687,1110) .
+\]
+Each pair gives the endpoints in units of $10^{-3}$. The inclusions follow by
+substituting just the two rational endpoints of the preceding interval
+and using continuity. The last interval contains $r_+$, so the eighth
+image contains both $m_p$ and $u_2$. Choose $w_-,w_+\in J$ with
+$p^{\circ8}(w_-)=m_p$ and $p^{\circ8}(w_+)=u_2$.
+
+In the two-example model take $b_2=B$, $b_1=B^{-3}$ with $B$ sufficiently
+large and then $\tau<1$ sufficiently close to one.
+As in \eqref{eq:det-strip-length}, choose a small interval $I$ inside
+$B^{-2}<h_2<2B^{-2}$ on which the phase $\log(c_z h_1/h_2)$ stays
+away from $E$. This is possible because $h_1/h_2=1/h_2-\tau$
+varies strictly and $E$ is closed and countable. Fix $y_*\in\operatorname{int}I$
+and $v_j=V_j(y_*)$. In local coordinates put
+\[
+ u=\log(s_2/q_j)=\log h_2(y)-\log(\varepsilon e^v+r(y))-\log q_j .
+\]
+For $|v-v_j|\le a_0$, $|u|\le a_0$, where $a_0>0$ is small and
+independent of large $j$, these coordinates specify a unique $y$ in a
+fixed compact subinterval of the interior of $I$.
+Indeed $\partial_y u=(\log h_2)' + O(e^{-v})<-B/4$ there,
+and $u(v_j,y_*)=0$.
+
+At time $t$ with $T\le t\le 2T$ consider the two levels
+\[
+ s_t^\pm=g^{\circ j}\big(G^{\circ(K_t-j-8)}(w_\pm)\big).
+\]
+At these levels the second responses $D_2$ are $m_p$ and $u_2$.
+The inverse-branch bounds in Lemma~\ref{lem:det-sensitive} give
+\[
+ |\log(s_t^\pm/q_j)|\le C(8/3)^j(1000/1001)^{K_t-j-8}.
+\]
+Since $K_t\ge c_2(\log T)^2$, we can choose $c_0>0$ so that this
+is less than $e^{-c_0(\log T)^2}/2$ for large $T$. Write
+$w_T=e^{-c_0(\log T)^2}$. For $|u|\le w_T$, the phase of the first
+input approaches $\log(c_z h_1/h_2)-j\ell$ uniformly on this chart.
+Also $K_t-j\to\infty$. Uniform attraction away from $E$ therefore
+places its single response $D_1$ between $\xi_{\min}-\delta$ and
+$\xi_{\max}+\delta$, independently of the residue of $K_t$. Taking
+$1-\tau$ small gives
+\[
+ D_2-\tau D_1<-4\delta\quad(s_2=s_t^-),\qquad
+ D_2-\tau D_1>4\delta\quad(s_2=s_t^+).
+\]
+
+For one actual update, $\Delta y=\eta_t(D_2-\tau D_1)$ and
+$\Delta v=\eta_t(h_1D_1+h_2D_2)+O(\eta_t^2)$ by
+\eqref{eq:det-barrier-velocity}. Taylor expansion of the coordinate
+$u$ gives
+\[
+ \frac{\Delta u}{\eta_t}=
+ -(1+O(e^{-v}))(h_1D_1+h_2D_2)
+ +\big((\log h_2)' +O(e^{-v})\big)(D_2-\tau D_1)+O(\eta_t).
+\]
+The first term is bounded by $2M$ on the strip for all sufficiently
+large $T$. Since $-(\log h_2)'>B/3$, choosing $B$ sufficiently large
+in terms of $M,\delta$ makes $\Delta u>\eta_t$ on the first level
+and $\Delta u<-\eta_t$ on the second. All remainder bounds are uniform
+after $B$ and $I$ are fixed. Thus the two levels have images on opposite
+sides of $[-w_T,w_T]$ because $w_T=o(1/T)$.
+
+Start at time $T$ with the segment $v=v_j$, $-w_T\le u\le w_T$.
+Choose $0<c<1$ so small that $MR\sum_{t=T}^{T'-1}\eta_t<a_0/2$
+for large $T$. Every subsequent iterate under consideration stays in
+the allowed $v$ interval, by the Lipschitz bound for $\log L$. Suppose
+a continuous subpath of initial states has stayed in the $u$ strip up
+to time $t$ and its endpoints meet the two edges. It passes through
+both levels $s_t^\pm$. Their images lie on opposite sides of the strip.
+By continuity, a closed subpath has images joining the two new edges
+and remaining between them. A single update moves $y$ by at most
+$(1+\tau)M\eta_t$, so this subpath stays on the chosen coordinate chart.
+To see the subpath selection, take the first crossing of the
+far edge and the last preceding crossing of the near edge. Induction
+now gives a trajectory satisfying \eqref{eq:det-fast-window}.
+
+On this trajectory $h_1$ and $D_1$ are bounded below by positive
+constants, while $h_2 D_2\ge0$. Summing the one-step increments of $v$
+gives the first inequality in \eqref{eq:det-fast-margin}. Also $y\in I$
+and $x=v+\log T(y)=j\ell+O(1)$, by \eqref{eq:det-level-curve}.
+The smallest score is $x+O(1)$ and the operator norm is $x+O(1)$,
+which proves the margin estimate. Finally each finite update restricted
+to diagonal matrices is a continuous map $W\mapsto W+d(W)$ with $d$
+bounded. To see that the map is onto, fix $V$. Brouwer's
+fixed-point theorem applies to $W\mapsto V-d(W)$ on a sufficiently
+large closed ball. Pulling the selected state back through the first
+$T$ updates gives an initialization at time zero.
+\end{proof}
+
+The interval in \eqref{eq:det-fast-window} has positive length in
+accumulated outer step size even as $T\to\infty$. To disprove the
+four-count conjecture one would need a single initial matrix with a
+persistent margin deficit. The construction chooses a starting matrix
+separately for each $T$.
+
 \section{Conclusion}
 
 Wu, Mansouri and Zhu~\cite{wu2026spectral} proved spectral-margin
@@ -2439,11 +3345,17 @@ max-margin direction in the sense of~\eqref{eq:mu70-dilated-direction}.
 The sharp worst-case fraction of the spectral margin in this limit is
 $2/(1+\sqrt r)$, where $r$ is the smaller matrix dimension
 (Corollary~\ref{cor:mu70-rank-fraction}). For Jordan's quintic the
-explicit long-block schedule~\eqref{eq:mu70-universal-block} guarantees
-$\liminf_{T\to\infty}\rho_T/\gamma_{\rm op}\ge z/\nu\simeq0.95743$
-on every such sample. Whether one deterministic choice of both counts
-and outer steps gives the full margin on every real-valued sample
-remains open.
+explicit long-block schedule~\eqref{eq:mu70-universal-block} has a
+worst-case margin fraction strictly between $z/\nu\simeq0.95743$ and
+one already on $2\times2$ samples. The lower bound holds uniformly in
+each fixed dimension (Theorem~\ref{thm:det-gain}). For the repeated
+two-example sample in Theorem~\ref{thm:det-trap}, the limiting fraction
+is $1/(1+(1-\tau)b_1)$. Proposition~\ref{prop:det-fast-window} gives
+intervals of positive outer time on which the harmonic four-count
+schedule follows a repelling input level. The initialization may
+depend on the interval.
+Conjecture~\ref{conj:mu70-several}, for four counts and harmonic outer
+steps, and the existence of a universal deterministic pair remain open.
 
 \paragraph{Formal verification.}
 The Lean~4.35 development proves Theorem~\ref{thm:mu70-fixed-point}
@@ -2471,8 +3383,17 @@ from these choices induce a Borel probability law on the outer
 step sequences. The counts and the law are chosen before the sample
 and the initial matrix. For Jordan's quintic, the scalar
 classification in Corollary~\ref{cor:mu70-jordan} supplies the
-almost-everywhere hypothesis in both training theorems. The statements
-and proofs are available at
+almost-everywhere hypothesis in both training theorems.
+
+For Section~\ref{sec:det-blocks}, Lean verifies the exact optimal and
+limiting-direction margins for the rational examples, the coordinate-ratio
+limit under bounded transverse displacement, and the translation identity
+for the whole training trajectory under matched sample multiplicities.
+It also proves the countability step used in Theorem~\ref{thm:det-gain}
+and the quantitative four-count separation in Lemma~\ref{lem:det-sensitive}.
+The invariant-region argument and the finite-window construction in
+Proposition~\ref{prop:det-fast-window} currently have manuscript proofs.
+The Lean statements and proofs are available at
 \url{https://github.com/lowrank/muon-margin-lean}.
 
 \bibliographystyle{siam}

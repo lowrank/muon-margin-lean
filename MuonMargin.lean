@@ -29,3 +29,7 @@ public import MuonMargin.Feedback
 public import MuonMargin.JordanLimits
 public import MuonMargin.JordanRecovery
 public import MuonMargin.JordanPrescribed
+public import MuonMargin.TrapGeometry
+public import MuonMargin.RepeatSample
+public import MuonMargin.JordanSensitivity
+public import MuonMargin.ExceptionalMass

@@ -40,7 +40,12 @@
     "MuonMargin.Palomar.feedback_recovery_ae",
     "MuonMargin.Palomar.jordan_feedback_recovery",
     "MuonMargin.Palomar.prescribed_recovery",
-    "MuonMargin.Palomar.jordan_prescribed_recovery"
+    "MuonMargin.Palomar.jordan_prescribed_recovery",
+    "MuonMargin.Palomar.two_example_margins",
+    "MuonMargin.Palomar.bounded_transverse_ratio",
+    "MuonMargin.Palomar.repetition_trajectory",
+    "MuonMargin.Palomar.exceptional_mass_phases",
+    "MuonMargin.Palomar.four_count_sensitivity"
   ],
   "permitted_axioms": [
     "propext",

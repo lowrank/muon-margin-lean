@@ -335,4 +335,37 @@ theorem jordan_prescribed_recovery {ε : ℝ} (hε : 0 < ε) :
     ∃ μ ∈ Set.Icc (90400254/10^8:ℝ) (90400257/10^8), PrescribedRecovery quintic ε μ :=
   @MuonMargin.jordan_prescribed_recovery ε hε
 
+theorem two_example_margins (n : ℕ) :
+    let τ : ℝ := 1 - (1/2:ℝ)^n
+    let l : ℝ := (1/2:ℝ)^30
+    let h : ℝ := 2^10
+    SpectralOptimum (trapSample τ l h) (1+(1/2:ℝ)^(n+30)) ∧
+      spectralScore (trapSample τ l h) (diagonalMatrix 1 τ) = 1 ∧
+      1 < 1+(1/2:ℝ)^(n+30) :=
+  @MuonMargin.trap_rational_margins n
+
+theorem bounded_transverse_ratio {x y : ℕ → ℝ} {τ : ℝ} (hx : Tendsto x atTop atTop)
+    {C : ℝ} (hy : ∀ᶠ t in atTop, |y t-τ*x t| ≤ C) :
+    Tendsto (fun t ↦ y t / x t) atTop (𝓝 τ) :=
+  @MuonMargin.trap_coordinate_ratio x y τ hx C hy
+
+theorem repetition_trajectory {m r n d : ℕ} (p : ℝ → ℝ) (A : Fin (n+1) → FMatrix m r)
+    (s : Fin (d+1) → Fin (n+1)) (v : FMatrix m r) (ε : ℝ) (K : ℕ → ℕ) (η : ℕ → ℝ)
+    (count : ∀ i, ((Finset.univ.filter fun j ↦ s j = i).card : ℝ) / (d+1:ℕ) =
+      Real.exp (-inner ℝ (A i) v) / (n+1:ℕ)) (t : ℕ) :
+    v + polynomialRun p (A ∘ s) 0 ε K η t = polynomialRun p A v ε K η t :=
+  @MuonMargin.polynomialRun_repeat m r n d p A s v ε K η count t
+
+theorem exceptional_mass_phases (r : ℕ) (D : Set ℝ) (hD : D.Countable) :
+    {θ : ℝ | ∃ u : Fin r → ℝ, (∑ i, u i) = 1 ∧
+      ∀ i, u i = 0 ∨ Real.exp θ * u i ∈ D}.Countable :=
+  @MuonMargin.countable_mass_phases r D hD
+
+theorem four_count_sensitivity (j k : ℕ) :
+    ∃ x ∈ Set.Ioc (0:ℝ) ((2/3:ℝ)^j), ∃ y ∈ Set.Ioc (0:ℝ) ((2/3:ℝ)^j),
+      (86/100:ℝ) ≤ 4^j*x ∧ |x-y| ≤ (2/3:ℝ)^j*(1000/1001:ℝ)^k ∧
+      (1/1000:ℝ) < fourMean quintic (quintic^[j+k] x) -
+        fourMean quintic (quintic^[j+k] y) :=
+  @MuonMargin.jordan_four_response_sensitivity j k
+
 end MuonMargin.Palomar
