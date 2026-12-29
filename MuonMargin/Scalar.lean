@@ -88,7 +88,7 @@ private theorem interval4 (s : ℝ) (hs : 1 ≤ s) (ht : s ≤ (5/4)) :
   rw [identity]
   apply bern_bounds <;> first | linarith | norm_num
 
-private theorem core_bounds {s : ℝ} (hs : 1/2 ≤ s) (ht : s ≤ 5/4) :
+theorem core_bounds {s : ℝ} (hs : 1/2 ≤ s) (ht : s ≤ 5/4) :
     1/2 ≤ quintic s ∧ quintic s ≤ 5/4 := by
   by_cases h₁ : s ≤ 3/4
   · exact interval2 s hs h₁
@@ -115,7 +115,7 @@ private theorem quintic_upper {s : ℝ} (h : 0 ≤ s) (h' : s ≤ 5/4) : quintic
   unfold quintic
   nlinarith only [mul_nonneg (pow_nonneg h 3) hcoef]
 
-private theorem small_grows {s : ℝ} (h : 0 ≤ s) (h' : s ≤ 1/2) : 2*s ≤ quintic s := by
+theorem small_grows {s : ℝ} (h : 0 ≤ s) (h' : s ≤ 1/2) : 2*s ≤ quintic s := by
   have sq := mul_self_le_mul_self h h'
   have hcoef : 0 ≤ slope - 2 - 5*s^2 := by unfold slope; nlinarith
   nlinarith only [quintic_lower h, mul_nonneg h hcoef]

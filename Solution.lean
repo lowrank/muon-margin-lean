@@ -282,4 +282,21 @@ theorem feedback_recovery_everywhere {m r n : ℕ} (A : Fin (n+1) → FMatrix m 
         (harmonicStep h) μ g :=
   @MuonMargin.feedback_recovery_everywhere m r n A hs w₀ p I ε μ M hε hμ hM hm hn hi good
 
+theorem jordan_three_limiting_means :
+    ∃ ξ ∈ Set.Icc (75281621/100000000:ℝ) (75301621/100000000), quintic^[4] ξ = ξ ∧
+    ∃ z ∈ Set.Icc (8680257976/10^10:ℝ) (8680257977/10^10), quintic z = z ∧
+    ∃ w ∈ Set.Icc (7092644739/10^10:ℝ) (7092644741/10^10), quintic (quintic w) = w ∧
+      let μ := fourMean quintic ξ
+      let ν := (w+quintic w)/2
+      let limit (s a : ℝ) := Tendsto (fun n : ℕ ↦ fourMean quintic (quintic^[n] s)) atTop (𝓝 a)
+      μ ∈ Set.Icc (90400254/10^8:ℝ) (90400257/10^8) ∧
+      ν ∈ Set.Icc (90662070/10^8:ℝ) (90662073/10^8) ∧
+      limit ξ μ ∧ limit z z ∧ limit w ν ∧
+      (∀ s ∈ Set.Ioo (0:ℝ) 1,
+        (limit s μ ↔ ∀ n : ℕ, quintic^[n] s ≠ z ∧ quintic^[n] s ≠ w ∧ quintic^[n] s ≠ quintic w) ∧
+        (limit s z ↔ ∃ n : ℕ, quintic^[n] s = z) ∧
+        (limit s ν ↔ ∃ n : ℕ, quintic^[n] s = w ∨ quintic^[n] s = quintic w)) ∧
+      {s ∈ Set.Ioo (0:ℝ) 1 | ¬ limit s μ}.Countable :=
+  MuonMargin.jordan_three_limiting_means
+
 end MuonMargin.Palomar

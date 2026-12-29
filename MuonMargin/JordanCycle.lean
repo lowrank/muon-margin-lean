@@ -16,14 +16,14 @@ open Filter
 open scoped Topology
 namespace MuonMargin
 
-private def box (x r : ℝ) := Set.Icc (x-r) (x+r)
+def box (x r : ℝ) := Set.Icc (x-r) (x+r)
 
 private noncomputable def x₀ : ℝ := 75291621/100000000
 private noncomputable def x₁ : ℝ := 104690703/100000000
 private noncomputable def x₂ : ℝ := 68191932/100000000
 private noncomputable def x₃ : ℝ := 113426764/100000000
 
-private theorem quintic_box {a b c x r y R : ℝ} {D : NNReal} (hr : 0 ≤ r) (hl : 0 ≤ x-r)
+theorem quintic_box {a b c x r y R : ℝ} {D : NNReal} (hr : 0 ≤ r) (hl : 0 ≤ x-r)
     (hb : 0 ≤ b) (hc : 0 ≤ c)
     (hd₁ : -(D:ℝ) ≤ a - 3*b*(x+r)^2 + 5*c*(x-r)^4)
     (hd₂ : a - 3*b*(x-r)^2 + 5*c*(x+r)^4 ≤ (D:ℝ))

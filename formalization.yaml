@@ -18,11 +18,15 @@ project:
     covers the prescribed squared-logarithmic count, the smaller logarithmic
     count for polynomials dominating the Newton–Schulz cubic, and the cubic itself.
     It also checks the sharp uniform cubic error for general quintic coefficients,
-    a locally attracting four-cycle for Jordan’s quintic, and convergence of the
+    the three limiting scalar means for Jordan’s quintic, and convergence of the
     finite-count average at fixed parameters under the scalar mean hypothesis. If
     the scalar means converge at every positive normalized input, adaptive counts
     on the changing matrix gradient attain both rates. The proof controls the
     accumulated matrix error and its contribution to the log loss simultaneously.
+    For the Jordan quintic the moving four-step mean converges on the entire
+    open unit interval. The preimages of the fixed point and two-cycle form
+    a countable exceptional set. On its complement the limit is the four-cycle
+    mean. All three limits are attained and have certified rational enclosures.
 
     For Jordan’s coefficients, write S_t for the sum of the steps before iteration t. Suppose the inner
     count has bounded upward changes on all late intervals with S_t − S_j ≤ 1.
@@ -165,6 +169,9 @@ alignment:
   - declaration: MuonMargin.Palomar.feedback_recovery_everywhere
     source: Section 3, A deterministic rule, pointwise-orbit-mean case. Data-dependent counts on the changing matrix gradient give both spectral recovery rates on every finite separable sample under convergence at every positive normalized input. The harmonic outer step coefficient is positive and each inner count is at least the iteration index.
 
+  - declaration: MuonMargin.Palomar.jordan_three_limiting_means
+    source: Sections 6 and 7, the scalar attractor and its application to Jordan’s coefficients. For every positive normalized input, the limit of four consecutive scalar iterates is identified by its orbit. The two exceptional basins are countable together. All three values are attained and their six-decimal roundings are certified.
+
 fidelity:
   divergences: >-
     Rectangular matrices carry the Frobenius inner product, and the spectral
@@ -176,8 +183,9 @@ fidelity:
     use positive schedules. Feedback recovery on the changing gradient is verified
     when the common scalar mean exists at every positive normalized input. The
     paper additionally handles a null exceptional set by preliminary motion and
-    constructs prescribed counts. Those extensions and the proof of the
-    full-measure Jordan basin are outside the current Lean targets. The dilation
+    constructs prescribed counts. Those two training extensions are outside the
+    current Lean targets. The scalar classification for Jordan’s quintic is
+    unconditional. Its proof uses an exact rational interval cover. The dilation
     theorem's nested eventual
     bounds quantify first over large data scales, then over late iterations,
     and imply the stated limit-superior estimates.

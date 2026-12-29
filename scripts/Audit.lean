@@ -24,6 +24,10 @@ import all MuonMargin.Recovery
 import all MuonMargin.RecoverySchedules
 import all MuonMargin.FourCycle
 import all MuonMargin.JordanCycle
+import all MuonMargin.JordanPartition
+import all MuonMargin.JordanCycles
+import all MuonMargin.JordanBasin
+import all MuonMargin.JordanLimits
 import all MuonMargin.OrbitMeans
 import all MuonMargin.Feedback
 import all MuonMargin

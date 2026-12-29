@@ -35,7 +35,8 @@
     "MuonMargin.Palomar.orbit_average_polar",
     "MuonMargin.Palomar.exists_balanced_count",
     "MuonMargin.Palomar.feedback_energy",
-    "MuonMargin.Palomar.feedback_recovery_everywhere"
+    "MuonMargin.Palomar.feedback_recovery_everywhere",
+    "MuonMargin.Palomar.jordan_three_limiting_means"
   ],
   "permitted_axioms": [
     "propext",

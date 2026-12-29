@@ -2312,8 +2312,17 @@ For the choice of coefficients
  (a,b,c)=\tfrac1{2000}(6889,9550,4063),
 \end{equation}
 the positive scalar iteration satisfies Lemma~\ref{prop:mu70-cycle}.
-Consequently Corollary~\ref{cor:mu70-quintic-recovery} applies with
-the mean of its four-cycle. The three explicit guarantees
+For $s\in(0,1)$, the mean of four consecutive iterates has the limit
+\[
+ \begin{cases}
+ z\simeq 0.868026,&\text{if the orbit reaches the fixed point},\\
+ \nu\simeq 0.906621,&\text{if the orbit reaches the two-cycle},\\
+ \mu\simeq 0.904003,&\text{otherwise}.
+ \end{cases}
+\]
+The first two cases comprise a countable set. Consequently
+Corollary~\ref{cor:mu70-quintic-recovery} applies with the four-cycle
+mean $\mu$. The three explicit guarantees
 in~\eqref{eq:mu70-general-bound}, \eqref{eq:mu70-block-margin} and
 \eqref{eq:mu70-four-ratio} have the respective fractions
 \[
@@ -2411,14 +2420,17 @@ and Corollary~\ref{prop:mu70-compare} for the matrix update
 \eqref{eq:mu70-fixed-rate}. It also proves the optimality of the cubic
 constant in~\eqref{eq:mu70-quintic-constants}. For Jordan's coefficients
 it verifies the dilation obstruction, the sharp dimensional fraction,
-and local attraction to an orbit of exact period four. At fixed
+and the three limiting scalar means in Corollary~\ref{cor:mu70-jordan}.
+The formal proof encloses the images of 108 rational intervals. An orbit
+that avoids the attracting interval eventually stays on expanding branches,
+where boundedness forces it to coincide with the fixed point or the two-cycle. At fixed
 parameters it verifies convergence of the matrix average for arbitrary
 finite sets of counts. For the changing gradient it proves the
 feedback estimate~\eqref{eq:mu70-exact-recovery} when the scalar means
 converge at every $s\in(0,1)$. In that case the paired errors
 in~\eqref{eq:mu70-paired-error} suffice. The extension to almost-everywhere
-convergence uses preliminary motion. That extension, the prescribed-count
-construction, and the full-measure basin are proved in Sections~\ref{sec:mu70-recovery} and~\ref{sec:mu70-cycle}.
+convergence uses preliminary motion. Section~\ref{sec:mu70-recovery} proves this training extension and the
+prescribed-count construction. Both remain to be formalized.
 The statements are available at
 \url{https://github.com/lowrank/muon-margin-lean}.
 
