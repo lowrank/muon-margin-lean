@@ -51,7 +51,11 @@
     "MuonMargin.Palomar.one_step_predecessor",
     "MuonMargin.Palomar.common_initial_state",
     "MuonMargin.Palomar.pointwise_tail_menu",
-    "MuonMargin.Palomar.residue_drift"
+    "MuonMargin.Palomar.residue_drift",
+    "MuonMargin.Palomar.spatial_cycle_weights",
+    "MuonMargin.Palomar.phase_access",
+    "MuonMargin.Palomar.accumulated_matrix_rate",
+    "MuonMargin.Palomar.accumulated_matrix_limit"
   ],
   "permitted_axioms": [
     "propext",

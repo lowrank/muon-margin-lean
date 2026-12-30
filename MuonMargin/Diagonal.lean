@@ -15,7 +15,7 @@ open scoped Topology
 
 namespace MuonMargin
 
-private theorem input_range {α ε : ℝ} (hα : 0 < α) (hε : 0 < ε) (w : Diagonal) :
+theorem input_range {α ε : ℝ} (hα : 0 < α) (hε : 0 < ε) (w : Diagonal) :
     0 < input α ε w ∧ 2*input α ε w ≤ 1 := by
   have hs := Real.sq_sqrt (show (0:ℝ) ≤ 5 by norm_num)
   have hp := Real.sqrt_nonneg 5
@@ -38,7 +38,7 @@ theorem diagonal_nonneg {α ε : ℝ} (hα : 0 < α) (hε : 0 < ε)
     have h₂ := (response_bounds (K t) hs.le (show input α ε w ≤ 1 by linarith)).1
     exact ⟨add_nonneg ih.1 (mul_nonneg (hη t) h₁),add_nonneg ih.2 (mul_nonneg (hη t) h₂)⟩
 
-private theorem diagonal_score_step (α ε : ℝ) (K : ℕ → ℕ) (η : ℕ → ℝ) (t : ℕ) :
+theorem diagonal_score_step (α ε : ℝ) (K : ℕ → ℕ) (η : ℕ → ℝ) (t : ℕ) :
     let w := diagRun α ε K η t
     score α (diagRun α ε K η (t+1))-score α w =
       α*η t*(2*response (K t) (2*input α ε w)+response (K t) (input α ε w)) := by

@@ -37,3 +37,5 @@ public import MuonMargin.CompactEscape
 public import MuonMargin.BackwardTrapping
 public import MuonMargin.PointwiseMenu
 public import MuonMargin.ResidueDrift
+public import MuonMargin.SpatialPhases
+public import MuonMargin.Accumulated

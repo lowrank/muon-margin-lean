@@ -34,10 +34,15 @@ For harmonic outer steps, another two-example construction gives a
 fixed initialization with suboptimal limiting margin for every rule
 using four consecutive counts with superlogarithmic base count.
 One additional diagonal coordinate also gives failure from zero.
-For unequal residue frequencies even one matrix can miss the optimum.
-If the count increases by a bounded amount per
-unit of accumulated outer step, large data dilations force the classifier
-towards its Frobenius max-margin direction. In smaller matrix dimension
+With harmonic steps, every count sequence eventually bounded below by a
+positive multiple of $\log t$ fails on some diagonal sample. In particular,
+every realization of our randomized construction has a failing start
+on the same two-example sample. On a single scaled example we also
+obtain a necessary condition for arbitrary outer steps: the linear
+amplification must be arbitrarily large compared with its accumulated
+step-weighted sum. Under bounded count growth per unit of outer time,
+large data dilations force the classifier towards its Frobenius
+max-margin direction. In smaller matrix dimension
 $r$ the sharp worst-case fraction in this limit is $2/(1+\sqrt r)$.
 \end{abstract}
 \begin{keywords}
@@ -110,10 +115,19 @@ backwards and use a summable estimate for the first coordinate to
 obtain one initialization for all time
 (Theorem~\ref{thm:mu70-harmonic-counterexample}). Theorem~\ref{thm:det-gain}
 uses the logarithm of the loss to improve the lower bound in every fixed
-dimension. Whether another deterministic schedule gives the full margin
-for this quintic on every real-valued sample remains open.
+dimension. In Theorem~\ref{thm:mu70-spatial} we place the four phases
+in a single gradient. This removes the condition on count residues.
+For harmonic steps, a universal rule would therefore require
+$\liminf K_t/\log(t+2)=0$. Even on one fixed pair of examples,
+every realization of our randomized construction admits a failing start
+(Corollary~\ref{cor:mu70-no-common-draw}).
 
-There is also a necessary condition on any such universal schedule.
+A different restriction comes from a single example. Write
+$a_t=p'(0)^{K_t}$. If $a_t/(1+\sum_{j<t}\eta_j a_j)$ stays bounded,
+then a dilation of $\operatorname{diag}(2,1)$ forces the margin fraction
+arbitrarily close to $5/6$. If this ratio tends to zero, the limiting
+fraction is exactly $5/6$ at every scale
+(Theorem~\ref{thm:mu70-amplification-budget}).
 When inner counts can rise by only a bounded amount per unit of outer
 step, dilating the training data keeps the amplified gradient near zero.
 The matrix update then becomes almost parallel to the negative gradient.
@@ -4259,6 +4273,532 @@ two-example family, and the augmentation in Corollary~\ref{cor:mu70-harmonic-zer
 gives the stated sample from zero.
 \end{proof}
 
+\subsection{An obstruction independent of the count residues}
+\label{sec:mu70-spatial}
+
+The order of the inner counts mattered in the preceding examples because
+one coordinate had to visit four phases at four different times. We can
+instead put four singular values in the same gradient. One update then
+samples all four phases, whatever the residue of its inner count.
+
+\begin{theorem}\label{thm:mu70-spatial}
+Let $S_t=\sum_{j<t}\eta_j\to\infty$, where the steps are positive.
+Suppose that, for some $\delta>0$,
+\begin{equation}\label{eq:mu70-spatial-schedules}
+ \eta_t=O((1+S_t)^{-1-\delta}),\qquad
+ \liminf_{t\to\infty}\frac{K_t}{S_t}>0 .
+\end{equation}
+For Jordan's quintic and every fixed $\varepsilon>0$, there are a finite
+dimension, two signed diagonal matrices, and one initialization for which
+\begin{equation}\label{eq:mu70-spatial-failure}
+       L(\mathsf W_t)\to0,\qquad
+       \limsup_{t\to\infty}\rho_t<\gamma_{\rm op}.
+\end{equation}
+There is also a finite, equally weighted diagonal sample satisfying
+\eqref{eq:mu70-spatial-failure} from zero. In particular, for harmonic
+steps every count sequence with $\liminf K_t/\log(t+2)>0$ fails on
+some sample. The counts may jump or change residue at every step.
+\end{theorem}
+
+Write $\lambda=p'(0)$, $\ell=\log\lambda$ and $P=4\ell$. In the
+coordinate of Lemma~\ref{lem:mu70-coordinate}, let $E$ be the compact
+countable set of exceptional phases on the circle of length $P$.
+On its complement, $f(\theta)=\lim_{k\to\infty}F(\theta+kP)$ is locally
+constant. Its four translates by $r\ell$, $0\le r<4$, list the attracting
+cycle in order. The convergence is uniform on compact subsets of the
+complement. Let $\mu$ be the cycle mean and $z<\mu$ the positive
+repelling fixed point. As in the proof of
+Theorem~\ref{thm:mu70-harmonic-counterexample}, let $q_j=g^{\circ j}(z)$
+on the increasing inverse branch at zero, and $c_z=\lim_j\lambda^j q_j>0$.
+
+For a finite list of positive numbers $a=(a_i)$ put
+\[
+ C_a=\sum_i a_i,\qquad
+ D_a(k,s)=\sum_i(a_i/C_a)\,p^{\circ k}(a_i s).
+\]
+Only small $s>0$ occur below. We say that $s$ is amplified along a
+sequence if $s\to0$ and $k\ell+\log s\to\infty$.
+
+\begin{lemma}\label{lem:mu70-spatial-lists}
+Fix $e>0$, put $d_0=1/8$, and let $O$ be any open neighborhood of $E$.
+There are two finite lists $a,b$ with the following properties.
+Along amplified inputs, $|D_a(k,s)-\mu|\le e$ eventually. Also
+$D_b(k,s)=\mu+o(1)$ uniformly when $\log s\bmod P$ lies outside $O$.
+On the exact levels $s=q_j$,
+\begin{equation}\label{eq:mu70-spatial-level}
+ D_b(k,q_j)\longrightarrow d_0z+(1-d_0)\mu
+        \qquad(j\to\infty,\ k-j\to\infty).
+\end{equation}
+The list $a$ is a union of groups proportional to
+$1,\lambda,\lambda^2,\lambda^3$, with equal total weight at each of
+the four positions within each group.
+\end{lemma}
+
+\begin{proof}
+Choose $J$ shifts $\theta_i\in(0,1)$ for which $E-\theta_i$ are pairwise
+disjoint. Each new shift need only avoid finitely many translates of the
+countable difference set $E-E$. These finitely many compact sets have
+disjoint neighborhoods. For shift $i$ use $e^{\theta_i}\lambda^r$ with
+multiplicity $n_r$, where the four positive integers $n_r$ satisfy
+$n_r\lambda^r=n_0$. Such integers exist since $\lambda=6889/2000$
+is rational. At any phase all but at most one group are uniformly away
+from their exceptional sets. In each of these groups the four responses
+converge uniformly to four successive cycle points. Indeed
+$\log h(a_i s)=\log s+\log a_i+o(1)$, and adding $k\ell$ permutes the
+points. Each group has weight at most $\exp(1)/J$. Taking $J$ large
+gives the first assertion.
+
+For $b$, place weight $d_0$ at multiplier $1$. Near each $\lambda^r$
+choose four further multipliers, one for each possible cycle phase
+at the level $q_j$. To justify this choice, observe that
+$F(\log c_z+r\ell)=z$. The derivative there is nonzero: near
+$\log c_z$ the function $F$ is a finite iterate on the increasing
+branch from zero up to $z$, in a coordinate with positive derivative.
+The next $r$ iterates multiply this derivative by $p'(z)^r\ne0$.
+Arbitrarily near $z$ one can realize each of the four basin phases.
+Indeed, the contracting local inverse fixing $z$ sends any nearby
+point in the attracting basin to $z$ in the limit. Successive inverse
+iterates shift its phase by one. Each of these choices lies in an open
+basin for $p^{\circ4}$. Thus the multipliers can be taken rational
+and arbitrarily close to $\lambda^r$.
+
+Give each of these four choices weight
+$(1/4-d_0{\bf1}_{r=0})/4$. All the weights and multipliers are positive
+rationals. Clearing denominators in weight divided by multiplier
+realizes these weights exactly by integer multiplicities. Away from
+$O$, the multipliers can be chosen so close to $\lambda^r$ that they
+give the same phase as $\lambda^r$, by compactness and local constancy.
+The total weight near each $\lambda^r$ is $1/4$.
+At $q_j$, the distinguished multiplier gives $z$ for $k\ge j$.
+For each other multiplier $b_i$,
+$j\ell+\log h(b_i q_j)\to\log(c_z b_i)$ inside its assigned basin.
+Across these choices each phase has total weight $(1-d_0)/4$.
+Uniform attraction in their neighborhoods proves
+\eqref{eq:mu70-spatial-level} for every residue of $k-j$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mu70-spatial}]
+Put $\sigma=d_0(\mu-z)>0$. Choose $0<\tau<1$ with
+$(1-\tau)\mu=\sigma/4$ and take $e<(1-\tau)\mu/16$.
+Use a large $B$ and slopes $l=B^{-3}$ and $B$. For $\beta\in\{l,B\}$
+the diagonal of the corresponding example is
+\begin{equation}\label{eq:mu70-spatial-sample}
+ \alpha\big((1-\tau\beta)(a_i/C_a)_i,\ \beta(b_j/C_b)_j\big),
+\end{equation}
+where the two lists are concatenated. The positive scale $\alpha$ will
+be chosen small. The first example is positive definite. The identity
+maximizes its score and gives a larger score on the second example.
+Thus $\gamma_{\rm op}=\alpha(1+(1-\tau)l)$.
+
+Let $x$ and $w$ be $\alpha$ times the weighted averages of the two
+groups of diagonal entries of $\mathsf W$, using respectively
+$a_i/C_a$ and $b_j/C_b$. Write $y=w-\tau x$, $v=-\log L$,
+$T(y)=(e^{-ly}+e^{-By})/2$. The two scores are $x+\beta y$, so
+$v=x-\log T(y)$. With $h_2=-T'/T$ and $h_1=1-\tau h_2$, put
+\[
+ r^2=h_1^2\sum_i(a_i/C_a)^2+h_2^2\sum_j(b_j/C_b)^2 .
+\]
+The scalar inputs to the two groups are
+\[
+ s_1=\frac{h_1}{C_a(r+\varepsilon e^v/\alpha)},\quad
+ s_2=\frac{h_2}{C_b(r+\varepsilon e^v/\alpha)} .
+\]
+On the strip used below $h_1,h_2>0$. With $D_1=D_a(K_t,s_1)$,
+$D_2=D_b(K_t,s_2)$ and $h_t=\alpha\eta_t$, the exact increments are
+\begin{equation}\label{eq:mu70-spatial-motion}
+ \Delta x=h_tD_1,\qquad \Delta y=h_t(D_2-\tau D_1),\qquad
+ \Delta v=h_t(h_1D_1+h_2D_2)+O(h_t^2).
+\end{equation}
+The last bound follows from the bounded second derivative of $\log T$.
+
+\paragraph{The descending part of the boundary.}
+Choose $I=[Y_0,Y_1]$ by
+$h_2(Y_1)=B^{-2}$ and $h_2(Y_0)=e^{\ell-u}B^{-2}$, where
+$0<u<\ell/4$ will be small. Since
+$h_2'=-(h_2-l)(B-h_2)$, throughout a neighborhood of $I$,
+\[
+ B/3\le-(\log h_2)'\le B,\qquad |(\log h_1)'|\le C/B,
+ \qquad d:=Y_1-Y_0\ge(\ell-u)/B .
+\]
+The level $s_2=q_j$ has equation
+$v=\log\big((h_2/(C_b q_j)-r)\alpha/\varepsilon\big)$.
+Its inverse $Y(v)$ descends from $Y_1$ to $Y_0$ on $[a_j,d_j]$.
+Its slope lies between $-4/B$ and $0$ for late $j$. The next interval
+starts after a gap of length $u+o(1)$, since $q_j/q_{j+1}\to\lambda$.
+
+On this level take $j\to\infty$ and $K_t-j\to\infty$.
+Lemma~\ref{lem:mu70-spatial-lists} then gives $D_2-\tau D_1<-\sigma/2$.
+More explicitly, for $U_j=\log(s_2/q_j)$ in coordinates $(v,y)$,
+\[
+ \partial_v U_j=-1+O(e^{-v}),\qquad
+ \partial_y U_j=(\log h_2)'+O(e^{-v}).
+\]
+Hence $\Delta U_j\ge h_t$ on $U_j=0$ by
+\eqref{eq:mu70-spatial-motion}, once $B$ is sufficiently large.
+All constants in the leading terms here are independent of $u$.
+On a fixed neighborhood of $I$, $h_1$ is close to one, $D_1\ge\mu-e$
+and $D_2\ge0$. Thus $c h_t\le\Delta v\le C h_t$ and
+$|\Delta y|/\Delta v\le C_0$ with an absolute $C_0$ on late steps.
+Use a line of slope $C_0+1$ on the gap, starting at $Y_0+d/4$.
+Taking $u$ so small that $2(C_0+1)u<d/2$ leaves upward jumps of
+at least $d/4$ at both junctions. Give the boundary its right-hand
+value there.
+
+Every target above this boundary has a predecessor above the preceding
+boundary in the region considered, for sufficiently late steps.
+Indeed the map in $(x,y)$ differs from the identity by a bounded
+continuous function and is onto by Brouwer's theorem. On a rising
+piece a step near the boundary has slope at most $C_0$.
+Across a junction the step is $O(h_t)$ and the jump has fixed size.
+On a descending piece an allowed target has $U'_j\le0$.
+If an arbitrary predecessor violates $U_j\le0$, the bounded change
+$|\Delta U_j|\le C_1 h_t$ near the curve gives
+$-C_1h_t\le U'_j\le0$. This neighborhood suffices because $s_2$
+decreases strictly in $y$ at fixed $v$ on the bounded strip for large $v$.
+At fixed $x$ its logarithmic derivative in $y$ is also negative near
+$I$, so $(x,U_j)$ are local coordinates. If $x'$ is the target first
+coordinate, consider the rectangle
+\[
+ |x-x'|\le (M+1)h_t,\qquad -(2C_1+1)h_t\le U_j\le0 .
+\]
+The new first coordinate minus $x'$ has opposite signs on the two
+vertical faces. The new $U_j$ minus $U'_j$ is negative on the bottom
+and positive on the top, by the estimate on $U_j=0$.
+These face inequalities give a common zero: project the identity
+minus this pair of differences back onto the rectangle and apply
+Brouwer's theorem. The strict face signs force any fixed point into
+the interior. Its output has the requested two coordinates. If this
+predecessor crosses a junction in reverse, the fixed jump supplies
+the same slack. This argument uses the value on the exact level and
+requires no bound on derivatives of $p^{\circ K_t}$.
+
+\paragraph{The first coordinate.}
+Put $H_t=\alpha S_t$. We give the uniform estimates that keep the
+predecessors in a compact set at their starting time. Choose a floor
+$Y_f<Y_0$ so close to $Y_0$ that $h_2\le 2\lambda B^{-2}$ on
+$y\ge Y_f$. On this half-line $h_1$ is close to one and
+$|(\log h_1)'|\le C/B$. Temporarily restrict to a bounded interval
+above the floor and to
+\begin{equation}\label{eq:mu70-spatial-tube}
+              |x-\mu H_t-DH_{t_0}|\le2,\qquad t\ge t_0 .
+\end{equation}
+Here $D\ge0$ is fixed before $\alpha$. Choose $\alpha$ small enough that
+$K_t\ell\ge(\mu+D+2)H_t$ eventually, as allowed by
+\eqref{eq:mu70-spatial-schedules}. Now $v=x+O(1)$ throughout the
+tube. All the inputs are amplified with at least a constant times
+$H_t$ scalar iterations to spare. In particular $K_t-j\to\infty$
+near the descending levels. These observations justify the amplification
+conditions above uniformly on the specified region.
+
+For $\psi=\log s_1$, equations \eqref{eq:mu70-spatial-motion} and
+$\log s_1=\log(h_1\alpha/(C_a\varepsilon))-v+O(e^{-v})$ give
+$c h_t\le\psi_t-\psi_{t+1}\le C h_t$. The $O(e^{-v})$ term has both
+first derivatives $O(e^{-v})$ on the strip. Consider an outer-time
+interval $n\le H_t<n+1$. Its phases sweep a bounded number of periods.
+Let $m=\lceil A\log(n+2)\rceil$ with $A$ large.
+For each of the finitely many groups in $a$, use the exceptional arcs
+in Lemma~\ref{lem:mu70-quantitative-phase}, translated by its shift
+and by the four residues if necessary. Enlarge them by
+$C(e^{-c n}+\sup_{n\le H_t<n+1}h_t)$ on each side.
+This covers the mesh of the sampled phase and the coordinate error
+$\log h(a_i s_1)-\log(a_i s_1)=O(s_1^2)$; the latter follows from
+the derivative product in Lemma~\ref{lem:mu70-coordinate}.
+Off these arcs the four simultaneous responses in each group have
+mean $\mu+O(e^{-cm})$ for every $K_t\bmod4$. On the arcs all
+responses are bounded. By the lower speed bound, the sum of $h_t$
+spent there is at most a constant times the total enlarged length:
+use the disjoint intervals $[\psi_{t+1},\psi_t]$.
+For any part of this outer-time interval the resulting absolute
+error in $\sum h_t(D_1-\mu)$ is bounded by
+\[
+ C\big((n+2)^{-2}+
+       (1+\log(n+2))^{C'}(e^{-cn}+(1+n)^{-1-\delta})\big).
+\]
+Condition \eqref{eq:mu70-spatial-schedules} gives the last term.
+The series converges. Consequently, on every finite segment $[s,t]$
+in the tube, $|x_t-x_s-\mu(H_t-H_s)|\le r_s$ for a deterministic
+$r_s\downarrow0$, independent of the terminal time and of $t_0$
+once $t_0$ is sufficiently late.
+
+\paragraph{An upper bound for the transverse coordinate.}
+Choose the neighborhood $O$ in Lemma~\ref{lem:mu70-spatial-lists} to
+be a finite union of arcs of sufficiently small total length.
+For $y\ge Y_*$, with $Y_*$ large, the second phase $\log s_2$ differs
+arbitrarily little from $-v+\log(l\alpha/(C_b\varepsilon))$, uniformly
+for large $v$. On steps for which this last phase avoids a slightly
+larger union of arcs, $D_2=\mu+o(1)$ and $D_1\le\mu+e$.
+Hence $\Delta y\ge (1-\tau)\mu h_t/2$. On the other steps
+$|\Delta y|\le 2Mh_t$. During a complete loss period of length $P$
+above $Y_*$, the total $h_t$ is bounded below by a positive constant.
+The steps starting on the larger arcs have total $h_t$ at most a
+constant times their length plus $o(1)$, since $\Delta v\asymp h_t$
+and the mesh tends to zero. The constants in these comparisons
+can be fixed using $h_1\ge1/2$, $h_2\le 2\lambda B^{-2}$
+and $D_1\ge\mu-e$, before choosing $O$ and the lists.
+Every such complete period therefore increases $y$.
+The two partial periods at the ends cost at most a fixed $C_*$.
+It follows that $y_t\ge y_s-C_*$ on any segment staying above $Y_*$
+in the tube. We may take $Y_*>Y_1+2$ and then fix the bounded interval
+in \eqref{eq:mu70-spatial-tube} as $[Y_f,Y_*+C_*+4]$.
+
+\paragraph{One initialization.}
+Start at an arbitrary late terminal time $T$ with
+$x_T=\mu H_T+DH_{t_0}$ and $y_T=Y_1+1$. Choose predecessors down
+to $t_0$ by the preceding face argument. The induction closes as follows.
+A new candidate differs from its target by $O(h_t)$, hence lies in
+the enlarged tube and above $Y_f$ if the accepted target was above
+the boundary. The first-coordinate estimate on the extended segment
+restores \eqref{eq:mu70-spatial-tube} with $1$ in place of $2$.
+A point above $Y_*+C_*+2$ would have to return to $Y_*$ before
+the terminal time; the high-region estimate excludes this. Thus every
+chosen predecessor satisfies the bounds, uniformly in $T$.
+At fixed $t_0$ their starts lie in a compact rectangle. A convergent
+subsequence and continuity of each finite composition give one infinite
+trajectory with $x_t=\mu H_t+DH_{t_0}+O(1)$ and bounded $y_t$.
+The two-dimensional update is onto at every earlier time, so this
+trajectory has an initialization at time zero. Arbitrary assigned
+averages $x,w$ are realized by diagonal matrices. Along this trajectory
+the scores are $x_t+O(1)$ and $\|\mathsf W_t\|_{\rm op}\ge x_t/\alpha$.
+This proves \eqref{eq:mu70-spatial-failure}.
+
+For the zero start, run the construction with reference stabilizer one.
+Take $D>1+MR$, where $R$ bounds the nuclear norms in
+\eqref{eq:mu70-spatial-sample} before scaling. Each earlier step changes
+either score by at most $MRh_t$. Therefore at a preimage $V$ at time
+one, $\min_i\langle A_i,V\rangle\ge(\mu+D-MR)H_{t_0}-O(1)$, which
+can be made arbitrarily large. As in Corollary~\ref{cor:mu70-harmonic-zero},
+this puts all the required weights in \eqref{eq:mu70-aux-weight}
+strictly between zero and one for the prescribed stabilizer.
+Proposition~\ref{prop:mu70-zero-augmentation} realizes the trajectory
+up to translation and preserves the optimal margin. Its norm diverges,
+so the translation changes its normalized margin by $o(1)$.
+\end{proof}
+
+The quantifiers in the almost-sure result of Section~\ref{sec:mu70-prescribed}
+now have a converse for the schedule constructed there.
+
+\begin{corollary}\label{cor:mu70-no-common-draw}
+There is a fixed pair of diagonal examples such that every realization
+of the prescribed-count construction in Theorem~\ref{thm:mu70-prescribed}
+fails from some initialization on this pair. For every fixed initialization
+on the same pair, recovery holds with probability one. For almost every
+draw the failing starts are nonempty and have two-dimensional Lebesgue
+measure zero even when the starts are restricted to diagonal matrices
+constant on each of the two groups.
+\end{corollary}
+
+\begin{proof}
+At stage $b$ every count is at least $b$ and the largest step is
+$O(1/b)$. The total step size lies between $1/b$ and $1/b+2^{1-b}$.
+Thus $S_t=\log b+O(1)$ there, uniformly over the draws.
+In \eqref{eq:mu70-spatial-schedules} the count ratio tends to infinity,
+so the proof permits $\alpha=1$ for all these schedules. Both lists
+and both slopes in \eqref{eq:mu70-spatial-sample} were chosen before
+the schedule. Only the initialization is selected by the backwards
+argument, and it can be taken constant on each group. The probability-one
+statement is Theorem~\ref{thm:mu70-prescribed}. Failure is a Borel event
+in the draw and the starting entries: each finite iterate depends
+continuously on the entries and measurably on the draw, and convergence
+is a countable limit condition. Apply Fubini's theorem on bounded
+squares in the two starting entries, then exhaust the plane.
+\end{proof}
+
+Small counts can occur infinitely often, even on half of the iterations.
+Their effect depends on the size of the gradient when they are used.
+
+\begin{corollary}\label{cor:mu70-spatial-separated}
+Let $\eta_t>0$ tend to zero. Suppose a set $G$ of indices has
+$J_t=\sum_{j<t,\ j\in G}\eta_j\to\infty$. On $G$ suppose
+$\eta_t=O((1+J_t)^{-1-\delta})$ for some $\delta>0$ and
+$\liminf_{t\in G,\ t\to\infty}K_t/J_t>0$. On its complement assume
+\begin{equation}\label{eq:mu70-spatial-small-counts}
+  K_t=o(J_t),\qquad
+  \sum_{t\notin G}\eta_t e^{-cJ_t}<\infty \quad\text{for every }c>0 .
+\end{equation}
+Then both counterexamples of Theorem~\ref{thm:mu70-spatial} hold.
+For example, take harmonic steps, use counts at least $c_1\log(t+2)$
+on the even indices for some $c_1>0$, and any growing
+$o(\log(t+2))$ counts on the odd indices.
+\end{corollary}
+
+\begin{proof}
+Keep the same lists and repeat the entire second list a fixed number
+of times. Its normalized squared weights $\sum_j(b_j/C_b)^2$ are divided
+by this number. Its response as a function of the base input $s_2$
+is unchanged. Choose the number so large that on $y\ge Y_f$
+\[
+ h_2\sum_j(b_j/C_b)^2\ \le\ (\tau/4)h_1\sum_i(a_i/C_a)^2 .
+\]
+Use $H_t=\alpha J_t$ in the tube \eqref{eq:mu70-spatial-tube}.
+The estimates on $G$ hold as before. Outside $G$ set
+$a_t=\lambda^{K_t}e^{-v_t}$. In the tube $a_t\le C e^{-cJ_t}$
+for some $c>0$, uniformly for $D\ge0$ fixed.
+The bound $|p^{\circ k}(s)-\lambda^ks|\le C(\lambda^ks)^3$ in
+Lemma~\ref{lem:mu70-small} gives
+\[
+ D_1=\frac{\alpha}{\varepsilon}a_t h_1\sum_i(a_i/C_a)^2(1+o(1)),
+ \qquad
+ D_2=\frac{\alpha}{\varepsilon}a_t h_2\sum_j(b_j/C_b)^2(1+o(1)).
+\]
+Thus $D_2\le\tau D_1/2$ on late omitted indices, and $D_1\asymp a_t$.
+All Taylor remainders for one such update are $O((h_tD_1)^2)$,
+since its displacement is $O(h_tD_1)$. In particular
+$\Delta v\asymp h_tD_1>0$. On the descending level $\Delta U_j>0$:
+the upper bound on $\Delta y$ is $-\tau h_tD_1/2$, and
+$\partial_y U_j\le-B/3+o(1)$. The rising-piece slope bound also
+holds because $|\Delta y|/\Delta v$ is bounded there. Enlarge $C_0$
+and reduce the gap $u$ at the outset if needed. The face argument
+then applies at every index, including those outside $G$.
+
+The total displacement on the omitted indices after time $s$ tends
+to zero as $s\to\infty$, by \eqref{eq:mu70-spatial-small-counts}.
+For the first-coordinate estimate, the phase $\log s_1$ still
+decreases on the omitted steps: its leading increment is $-\Delta v$
+and $|(\log h_1)'\Delta y|\le (C/B)h_tD_1$. In each interval
+$n\le H_t<n+1$ its total variation is bounded, including the omitted
+steps. The intervals swept out at the retained indices still have
+disjoint interiors, so the summable estimate there holds without a
+mesh condition on the omitted indices. Adding their convergent tail
+proves the first-coordinate bound. For the high-region estimate their
+loss increments and transverse displacement have arbitrarily small total
+on a late tail. Every complete late loss period still increases $y$.
+The backwards construction now gives \eqref{eq:mu70-spatial-failure}
+from a fixed start.
+
+We justify the zero start separately since $S_{t_0}$ can exceed
+$J_{t_0}$ by an unbounded factor. Use reference stabilizer one
+and take $D>2+MR$, where $R$ is as in the theorem. At $t_0$ both
+scores exceed $(\mu+D)H_{t_0}-C$. Pull back to time one by arbitrary
+preimages. On $G$ the total possible change in either score before
+$t_0$ is at most $MRH_{t_0}$. On the other indices we use the
+loss itself. Given any fixed $c>0$, \eqref{eq:mu70-spatial-small-counts}
+implies
+\[
+  \sum_{j<t_0,\ j\notin G}\eta_j\lambda^{K_j}
+           \le C_c e^{cJ_{t_0}} .
+\]
+Indeed $\lambda^{K_j}\le C_c e^{cJ_j/2}$ there; factor out
+$e^{cJ_{t_0}}$ and sum $\eta_j e^{-cJ_j/2}$.
+As long as both scores exceed $H_{t_0}$, the gradient norm is at
+most a fixed multiple of $e^{-H_{t_0}}$. Each response is at most
+its input times $\lambda^{K_j}$. Taking $c<\alpha$ therefore bounds
+the total omitted score change by $o(1)$. In the backward induction
+a new candidate preimage differs by at most $MR\sup_j h_j$ in score.
+Starting with the stronger bound $2H_{t_0}-C$ leaves room for this
+step, and the two cumulative estimates restore the stronger bound.
+Thus the scores at time one grow without bound as $t_0\to\infty$.
+The same augmentation gives failure from zero. In the harmonic example
+$J_t=(\eta_0/2)\log(t+2)+O(1)$, which verifies all the hypotheses.
+\end{proof}
+
+\subsection{A necessary condition from the accumulated amplification}
+\label{sec:mu70-amplification-budget}
+
+There is a second test that applies to arbitrary positive steps
+$\eta_t\to0$ with divergent sum. It uses the same single example as
+the dilation argument. Write $a_t=\lambda^{K_t}$. For a fixed $H>0$ set
+\begin{equation}\label{eq:mu70-amplification-budget}
+ B_0=1,\quad b_t=\min\{a_t,HB_t\},\quad
+ B_{t+1}=B_t+\eta_t b_t,\quad
+ E_T=\sum_{\substack{t<T\\ a_t>HB_t}}\eta_t .
+\end{equation}
+The cap counts a large amplification at most at the rate $H B_t$.
+The outer time on which it takes effect is recorded by $E_T$.
+
+\begin{theorem}\label{thm:mu70-amplification-budget}
+If $E_T=o(\log B_T)$ for some $H>0$, Jordan's update fails to recover
+the spectral margin on all finite samples. More precisely, on the
+single example $\alpha\operatorname{diag}(2,1)$, from zero and for
+every fixed $\varepsilon>0$, all sufficiently large $\alpha$ give
+\begin{equation}\label{eq:mu70-budget-fraction}
+ L(\mathsf W_t)\to0,\qquad
+ \limsup_{t\to\infty}
+  \left|\frac{\rho_t}{\gamma_{\rm op}}-\frac56\right|
+       \le C(H/\alpha)^2 ,
+\end{equation}
+where $C$ depends only on the polynomial. In particular, a necessary
+condition on any universally successful deterministic schedule is
+\begin{equation}\label{eq:mu70-budget-necessary}
+ \limsup_{t\to\infty}
+  \frac{\lambda^{K_t}}{1+\sum_{j<t}\eta_j\lambda^{K_j}}=\infty .
+\end{equation}
+If the ratio in \eqref{eq:mu70-budget-necessary} tends to zero,
+the limiting fraction is exactly $5/6$ at every data scale $\alpha>0$.
+\end{theorem}
+
+\begin{proof}
+Let $X,Y$ be the two entries, $v=\alpha(2X+Y)$, and $V=e^v$.
+The smaller singular input is $s=\alpha/(\sqrt5\,\alpha+\varepsilon V)$.
+Writing $d(s)=p^{\circ K_t}(s)$ at time $t$, we have
+\[
+ \Delta X=\eta_t d(2s),\qquad
+ \Delta Y=\eta_t d(s),\qquad
+ \Delta v=\alpha\eta_t(2d(2s)+d(s)).
+\]
+By Lemma~\ref{lem:mu70-small} there is $c>0$ depending only on $p$
+such that $c\min(1,a_ts)\le d(s)\le M\min(1,a_ts)$. The same
+estimate holds at $2s$. In particular $v$ increases to infinity:
+a bounded $v$ would keep $s$ bounded away from zero, whereas
+$a_t\ge1$ and $\sum_t\eta_t=\infty$.
+
+Put $Z=\varepsilon V/\alpha^2$. Eventually
+$1/(2\alpha Z)\le s\le1/(\alpha Z)$. Since $e^u-1\ge u$,
+after decreasing the constant $c$ we obtain
+\begin{equation}\label{eq:mu70-budget-growth}
+       \Delta Z\ge c\eta_t\min\{\alpha Z,a_t\}
+                  \ge c\eta_t\min\{\alpha Z,b_t\}.
+\end{equation}
+We claim that $Z_t\ge k B_t$ eventually, where $k=c/2$,
+provided $c\alpha\ge2H$. Once true, the claim persists:
+$\alpha kB_t\ge b_t$ and \eqref{eq:mu70-budget-growth} gives
+$\Delta Z\ge c\Delta B$. While $Z_t<kB_t$,
+\[
+   \Delta Z/Z_t\ge2\,\Delta B/B_t .
+\]
+Here $\Delta B/B_t\le H\eta_t\to0$ and $B_t\to\infty$ since
+$b_t\ge\min(1,H)$. If the crossing never occurred,
+$\log(Z_t/B_t)$ would increase by at least
+$(\Delta B/B_t)/3$ on each late step. These increments have divergent
+sum, since $\sum\log(B_{t+1}/B_t)=\infty$. This proves the claim.
+
+On $a_t\le HB_t$ it follows that $a_ts\le H/(k\alpha)$.
+For $\alpha$ sufficiently large compared with $H$, the cubic error
+in Lemma~\ref{lem:mu70-small} now gives
+$|d(2s)-2d(s)|\le C(H/\alpha)^2d(s)$.
+On the remaining steps the absolute difference is at most $3M$.
+Summing from any fixed late time yields
+\[
+    |X_T-2Y_T|\le C(H/\alpha)^2Y_T+3ME_T+O(1).
+\]
+The two scalar responses are comparable at every step, by the two
+bounds in terms of $\min(1,a_ts)$ above. Thus $Y_T\ge c' v_T/\alpha$.
+The lower bound on $Z_T$ gives $v_T\ge\log B_T+O(1)$, so $E_T=o(Y_T)$.
+Finally the margin fraction is
+$(2X_T+Y_T)/(3\max(X_T,Y_T))$. This proves
+\eqref{eq:mu70-budget-fraction}, since the fraction equals $5/6$ when
+$X_T=2Y_T$ and is Lipschitz as a function of $X_T/Y_T$ near two.
+
+For the last two assertions use $B_t^*=1+\sum_{j<t}\eta_j a_j$.
+If $a_t/B_t^*$ is bounded on a tail, start the comparison
+\eqref{eq:mu70-budget-growth} on that tail with $B_t^*$ and
+$b_t=a_t$. The crossing argument uses only $b_t\le H B_t^*$ there.
+All later steps then satisfy the cubic estimate. If the ratio tends
+to zero, we may take $H$ arbitrarily small for the given $\alpha$.
+This proves the exact limit.
+\end{proof}
+
+For example, suppose $K_t\to\infty$ and
+$K_t\le \log(1+S_t)/\log\lambda+C$ eventually.
+Then $a_t=O(1+S_t)$, whereas
+\[
+      \frac{1+\sum_{j<t}\eta_j a_j}{1+S_t}\longrightarrow\infty .
+\]
+Indeed, for any $A>0$ we have $a_j\ge A$ after a fixed index,
+and the preceding steps have finite total weight. The margin fraction
+is therefore exactly $5/6$ in the limit at every scale. For harmonic
+steps this includes counts up to
+$\log\log(t+2)/\log\lambda+O(1)$, even with unbounded upward jumps.
+
 \section{Conclusion}
 
 Wu, Mansouri and Zhu~\cite{wu2026spectral} proved spectral-margin
@@ -4309,9 +4849,16 @@ a finite diagonal sample at every prescribed positive stabilizer.
 Theorem~\ref{thm:mu70-unbalanced} gives an exact drift on one matrix
 when the residue frequencies in a block are unequal. Thus every fixed
 periodic pattern fails under the growth and step conditions of
-Corollary~\ref{cor:mu70-all-blocks}. The construction leaves open whether
-some other pair of deterministic sequences works on every real sample
-from every initialization.
+Corollary~\ref{cor:mu70-all-blocks}. Theorem~\ref{thm:mu70-spatial}
+removes periodicity by averaging across singular values in each update.
+It excludes every count sequence with positive lower growth relative
+to $S_t$ when the outer steps satisfy \eqref{eq:mu70-spatial-schedules}.
+Corollary~\ref{cor:mu70-spatial-separated} also permits infinitely many
+shorter counts, even when they carry infinite total outer step size.
+Conversely, Theorem~\ref{thm:mu70-amplification-budget} excludes schedules
+for which the linear amplification stays bounded relative to its accumulated
+history. The existence of a universal deterministic pair outside these
+conditions remains open.
 
 \paragraph{Formal verification.}
 The Lean~4.35 development proves Theorem~\ref{thm:mu70-fixed-point}
@@ -4361,7 +4908,18 @@ steps, and the augmentation in Proposition~\ref{prop:mu70-zero-augmentation}
 have manuscript proofs. For Theorem~\ref{thm:mu70-unbalanced}, Lean checks
 the finite sum of squares and its strict sign in
 \eqref{eq:mu70-residue-drift}. The limit along the training trajectory
-is proved in the manuscript. The Lean source is available at
+is proved in the manuscript.
+
+For Theorem~\ref{thm:mu70-spatial}, Lean proves the integer multiplicity
+identity for the four simultaneous phases and the access to each basin
+phase along a backward orbit. The construction of the training trajectory
+in that theorem and both of its corollaries have manuscript proofs.
+For Theorem~\ref{thm:mu70-amplification-budget}, Lean proves the
+large-dilation bound and the exact $5/6$ limit for the actual matrix
+iteration under the respective hypotheses on the uncapped ratio
+in~\eqref{eq:mu70-budget-necessary}. The extension allowing exceptional
+steps in~\eqref{eq:mu70-amplification-budget} has a manuscript proof.
+The Lean source is available at
 \url{https://github.com/lowrank/muon-margin-lean}.
 
 \bibliographystyle{siam}

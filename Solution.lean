@@ -412,4 +412,36 @@ theorem residue_drift {ι : Type*} [inst : Fintype ι] (τ : Equiv.Perm ι) (g :
     (∑ i, (g (τ i)-g i)/(g i+c*g (τ i))) < 0 :=
   @MuonMargin.residue_drift ι inst τ g pos period diff c hc
 
+theorem spatial_cycle_weights :
+    ∃ m : Fin 4 → ℕ, (∀ r, 0 < m r) ∧
+      ∀ (g : Fin 4 → ℝ) (τ : Equiv.Perm (Fin 4)),
+        (∑ r, (m r : ℝ) * slope ^ r.val * g (τ r)) /
+          (∑ r, (m r : ℝ) * slope ^ r.val) = (∑ r, g r) / 4 :=
+  MuonMargin.spatial_cycle_weights
+
+theorem phase_access {X : Type*} [inst : TopologicalSpace X] (p : X → X) (hp : Continuous p)
+    (v : ℕ → X) {z ξ : X} (back : ∀ j, p (v (j+1)) = v j) (hz : Tendsto v atTop (𝓝 z))
+    (h : ℕ) (hh : 0 < h) (cycle : Tendsto (fun n ↦ p^[h*n] (v 0)) atTop (𝓝 ξ))
+    (U : Set X) (hU : U ∈ 𝓝 z) (r : ℕ) (hr : r < h) :
+    ∃ u ∈ U, Tendsto (fun n ↦ p^[h*n] u) atTop (𝓝 (p^[r] ξ)) :=
+  @MuonMargin.phase_access X inst p hp v z ξ back hz h hh cycle U hU r hr
+
+theorem accumulated_matrix_rate {K : ℕ → ℕ} {η : ℕ → ℝ} {ε H : ℝ}
+    (hε : 0 < ε) (hH : 0 < H) (hη : ∀ t, 0 ≤ η t) (hz : Tendsto η atTop (𝓝 0))
+    (hin : Tendsto (elapsed η) atTop atTop)
+    (bound : ∀ᶠ t in atTop, slope^(K t)/(1+elapsed (fun j ↦ η j*slope^(K j)) t) ≤ H) :
+    ∀ᶠ α : ℝ in atTop, ∀ᶠ t in atTop,
+      let w := run (matrixComponents 2 2) (fun _ : Fin 1 ↦ diagonalMatrix 2 1) 0 α ε K η t
+      |inner ℝ (diagonalMatrix 2 1) w/(3*opNorm w)-5/6| ≤ 2*(12*Real.exp 1*H/α)^2 :=
+  @MuonMargin.accumulated_matrix_rate K η ε H hε hH hη hz hin bound
+
+theorem accumulated_matrix_limit {K : ℕ → ℕ} {η : ℕ → ℝ} {α ε : ℝ}
+    (hα : 0 < α) (hε : 0 < ε) (hη : ∀ t, 0 ≤ η t) (hz : Tendsto η atTop (𝓝 0))
+    (hin : Tendsto (elapsed η) atTop atTop)
+    (small : Tendsto (fun t ↦ slope^(K t)/(1+elapsed (fun j ↦ η j*slope^(K j)) t))
+      atTop (𝓝 0)) :
+    Tendsto (fun t ↦
+      let w := run (matrixComponents 2 2) (fun _ : Fin 1 ↦ diagonalMatrix 2 1) 0 α ε K η t
+      inner ℝ (diagonalMatrix 2 1) w/(3*opNorm w)) atTop (𝓝 (5/6)) :=
+  @MuonMargin.accumulated_matrix_limit K η α ε hα hε hη hz hin small
 end MuonMargin.Palomar

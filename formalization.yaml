@@ -224,6 +224,17 @@ alignment:
   - declaration: MuonMargin.Palomar.residue_drift
     source: Section 8. The drift on a diagonal example is a strictly negative sum of squares when the translated positive responses differ.
 
+  - declaration: MuonMargin.Palomar.spatial_cycle_weights
+    source: Section 8. Integer multiplicities at the four scales of Jordan's slope give the exact cycle mean under every permutation.
+
+  - declaration: MuonMargin.Palomar.phase_access
+    source: Section 8. Every neighborhood of a limiting backward orbit contains starting points in every phase of its limiting forward cycle.
+
+  - declaration: MuonMargin.Palomar.accumulated_matrix_rate
+    source: Section 8, A necessary condition from the accumulated amplification. If the current amplification divided by its uncapped accumulated sum is eventually at most H, the actual two-by-two matrix margin fraction differs from five sixths by at most 2(12 e H / α)² at every sufficiently late iteration and every sufficiently large data scale.
+  - declaration: MuonMargin.Palomar.accumulated_matrix_limit
+    source: Section 8, same theorem. On the actual scaled diagonal example from zero, the margin fraction converges to five sixths at every positive data scale and stabilizer when the same relative amplification tends to zero.
+
 fidelity:
   divergences: >-
     Rectangular matrices carry the Frobenius inner product, and the spectral
@@ -256,3 +267,9 @@ fidelity:
     period mean for the training trajectory has a manuscript proof. The invariant
     region, the integrated dimension-dependent bound, and the finite-window
     trapping theorem have manuscript proofs.
+    For arbitrary count residues Lean checks the simultaneous cycle weights and
+    access to the basin phases. The spatial training counterexamples and the
+    failure for every realization of the randomized construction are proved in the
+    manuscript. On the slow-count side both uncapped amplification conclusions
+    are proved in Lean from the actual matrix iteration. The extension allowing
+    a negligible sum of outer steps at the capped indices is proved in the manuscript.
