@@ -29,8 +29,11 @@ jobs:
           from scripts.submission_contract import load_formalization_metadata
           from scripts.verify_submission import load_comparator_config
 
+          challenge = Path("Challenge.lean").read_bytes()
+          if len(challenge.splitlines()) > 1000:
+              raise SystemExit("Palomar limits Challenge.lean to 1,000 lines")
           model = Path("MuonMargin/Model.lean").read_bytes()
-          if not Path("Challenge.lean").read_bytes().startswith(model):
+          if not challenge.startswith(model):
               raise SystemExit("Refresh the standalone model in Challenge.lean from MuonMargin/Model.lean")
           metadata = load_formalization_metadata(Path("formalization.yaml"))
           config = load_comparator_config(Path("comparator.json"))
