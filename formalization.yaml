@@ -209,6 +209,18 @@ alignment:
   - declaration: MuonMargin.Palomar.compact_escape_criterion
     source: Section 8. Arbitrarily late bounded observations from a common compact family imply a single trajectory with no high crossing under the escape estimate.
 
+  - declaration: MuonMargin.Palomar.repelling_interval_control
+    source: Section 8. A common preimage of the fixed point permits every response in a fixed interval after six additional iterations, with an exponentially small perturbation.
+
+  - declaration: MuonMargin.Palomar.one_step_predecessor
+    source: Section 8. A continuous transverse update admits an exact predecessor on the permitted side of the boundary under the displacement and endpoint bounds.
+
+  - declaration: MuonMargin.Palomar.common_initial_state
+    source: Section 8. Closed finite-horizon constraints from a common compact set of starting points give a single initialization satisfying the constraints at every time.
+
+  - declaration: MuonMargin.Palomar.pointwise_tail_menu
+    source: Section 3. Uniform finite convex approximation of pointwise vanishing errors on a compact family, with an arbitrarily large lower bound on the count indices.
+
 fidelity:
   divergences: >-
     Rectangular matrices carry the Frobenius inner product, and the spectral
@@ -231,6 +243,11 @@ fidelity:
     targets cover the exact two-example margins, the transverse-coordinate
     limit, the sample-repetition identity, countability of the exceptional
     mass phases, the separation of four-count responses, and the compactness
-    criterion for a single bounded trajectory. The invariant
+    criterion for a single bounded trajectory, quantitative control of an interval
+    of Jordan responses, an exact predecessor in the transverse coordinate, and
+    compact selection for all finite constraints. For the everywhere-common-mean
+    theorem the uniform convex approximation of the scalar errors is formalized.
+    The deterministic assembly for this theorem, the harmonic trapping argument,
+    and the exact augmentation from zero have manuscript proofs. The invariant
     region, the integrated dimension-dependent bound, and the finite-window
     trapping theorem have manuscript proofs.

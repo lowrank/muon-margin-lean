@@ -376,4 +376,32 @@ theorem compact_escape_criterion {X : Type*} [inst : TopologicalSpace X] {C : Se
     ∃ x ∈ C, ∀ t ≥ t₀, y t x ≤ hi :=
   @MuonMargin.compact_escape_test X inst C hc y hy lo hi t₀ persist late
 
+theorem repelling_interval_control {z : ℝ} (hz : z ∈ Set.Icc (85/100:ℝ) (89/100))
+    (fix : quintic z = z) (j k : ℕ) :
+    ∃ q ∈ Set.Ioc (0:ℝ) ((2/3:ℝ)^j), quintic^[j] q = z ∧ z ≤ 4^j*q ∧
+      ∀ v ∈ Set.Icc (687/1000:ℝ) (1110/1000), ∃ y ∈ Set.Ioc (0:ℝ) ((2/3:ℝ)^j),
+        |y-q| ≤ (2/3:ℝ)^j*(1000/1001:ℝ)^k ∧ quintic^[j+k+6] y = v :=
+  @MuonMargin.jordan_interval_control z hz fix j k
+
+theorem one_step_predecessor {f : ℝ → ℝ} {a b target d : ℝ}
+    (hab : a ≤ b) (hf : ContinuousOn f (Set.Icc a b))
+    (move : |f a - a| ≤ d) (left : a+d ≤ target) (right : target ≤ f b) :
+    ∃ u ∈ Set.Icc a b, f u = target :=
+  @MuonMargin.predecessor_in_interval f a b target d hab hf move left right
+
+theorem common_initial_state {X Y : Type*} [instX : TopologicalSpace X] [instY : TopologicalSpace Y]
+    {C : Set X} (hc : IsCompact C) (run : ℕ → X → Y)
+    (hcont : ∀ t, Continuous (run t)) (allowed : ℕ → Set Y)
+    (hclosed : ∀ t, IsClosed (allowed t))
+    (finite : ∀ T : ℕ, ∃ x ∈ C, ∀ t ≤ T, run t x ∈ allowed t) :
+    ∃ x ∈ C, ∀ t, run t x ∈ allowed t :=
+  @MuonMargin.common_initial_state X Y instX instY C hc run hcont allowed hclosed finite
+
+theorem pointwise_tail_menu {X : Type*} [xtop : TopologicalSpace X] [xt2 : T2Space X] [xc : CompactSpace X]
+    [xn : Nonempty X] (e : ℕ → ContinuousMap X ℝ) (B : ℝ) (bound : ∀ k x, |e k x| ≤ B)
+    (conv : ∀ x, Tendsto (fun k => e k x) atTop (𝓝 0)) (b : ℕ) {δ : ℝ} (pos : 0 < δ) :
+    ∃ F : Finset ℕ, ∃ w : F → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧
+      ∀ x, (∑ i, w i * e (b+i.val) x) < δ :=
+  @MuonMargin.pointwise_tail_menu X xtop xt2 xc xn e B bound conv b δ pos
+
 end MuonMargin.Palomar

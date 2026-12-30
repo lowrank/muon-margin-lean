@@ -54,6 +54,9 @@ import all MuonMargin.StageMenu
 import all MuonMargin.StagePlan
 import all MuonMargin.StageWord
 import all MuonMargin.TrialAverage
+import all MuonMargin.BackwardTrapping
+import all MuonMargin.PointwiseMenu
+import all MuonMargin.JordanSensitivity
 import all MuonMargin
 import all Solution
 import Lean.Util.CollectAxioms

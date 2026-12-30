@@ -21,15 +21,20 @@ in $(0,1)$. We then construct one sequence of inner counts and one law
 for the outer steps. For each fixed separable sample and initialization,
 the normalized margin converges almost surely to the operator-norm margin
 with error $O(1/S_T)$, where $S_T$ is the accumulated outer step size.
-An attracting fixed point gives a deterministic schedule independent of
-the sample. For a quintic
+If the scalar mean holds at every positive input, both sequences
+can be deterministic and independent of the sample. For a quintic
 $p(s)=as-bs^3+cs^5$, we give coefficient conditions for convergence to
 one and for attraction to a four-cycle. In the latter case the guaranteed
 fraction for long blocks is the ratio of the smallest to the largest of
 three periodic-orbit means. For Jordan's coefficients this fraction is
 about $0.95743$ and improves strictly in every fixed dimension. Two
 diagonal $2\times2$ examples show that these blocks can miss the full
-margin, even from zero initialization after repeating the examples. Conversely, if the count increases by a bounded amount per
+margin, even from zero initialization after repeating the examples.
+For harmonic outer steps, another two-example construction gives a
+fixed initialization with suboptimal limiting margin for every rule
+using four consecutive counts with superlogarithmic base count.
+One additional diagonal coordinate also gives failure from zero.
+If the count increases by a bounded amount per
 unit of accumulated outer step, large data dilations force the classifier
 towards its Frobenius max-margin direction. In smaller matrix dimension
 $r$ the sharp worst-case fraction in this limit is $2/(1+\sqrt r)$.
@@ -75,7 +80,10 @@ Theorem~\ref{thm:mu70-feedback} uses the observed gradient to choose
 the counts and outer steps. The margin error is $O(1/S_T)$, where $S_T$
 is the sum of the outer steps. Theorem~\ref{thm:mu70-prescribed}
 gives the same rate with one count sequence fixed before training.
-We can choose the outer steps after seeing the sample. We can also draw
+If the scalar mean holds at every positive input,
+Theorem~\ref{thm:mu70-deterministic-everywhere} prescribes both
+sequences deterministically. Under the almost-everywhere hypothesis,
+we can choose the outer steps after seeing the sample. We can also draw
 them in advance from a single law. In this case the estimates hold
 almost surely for each fixed sample and initial matrix.
 
@@ -95,7 +103,11 @@ the identity is the unique spectral-margin direction, yet the normalized
 iterate converges to $\operatorname{diag}(1,\tau)$ with $\tau<1$.
 The second singular input repeatedly meets preimages of the repelling
 fixed point. The resulting difference between the two coordinate updates
-persists along training. In the other direction, Theorem~\ref{thm:det-gain}
+persists along training. Four consecutive counts with harmonic steps
+require a different argument. We construct finite trajectories
+backwards and use a summable estimate for the first coordinate to
+obtain one initialization for all time
+(Theorem~\ref{thm:mu70-harmonic-counterexample}). Theorem~\ref{thm:det-gain}
 uses the logarithm of the loss to improve the lower bound in every fixed
 dimension. Whether another deterministic schedule gives the full margin
 for this quintic on every real-valued sample remains open.
@@ -574,14 +586,157 @@ matrices with rational entries. More generally, for any prescribed probability
 law on finite separable samples, Fubini's theorem gives a deterministic
 realization that works for almost every sample under that law.
 
-Whether one deterministic choice of \emph{both} sequences, independent
-of the data, works for every real-valued sample remains open.
+Under the almost-everywhere hypothesis alone, it remains open whether
+one deterministic choice of both sequences works for every real-valued sample.
 For an oscillating polynomial, the scalar hypothesis allows exceptional
 inputs. Corollary~\ref{cor:mu70-jordan} gives a concrete instance.
 The constructions above give no upper bound on
 the number of preliminary steps or on the inner counts. Accordingly,
 \eqref{eq:mu70-exact-recovery} is a rate in accumulated outer step
 size.
+
+\subsection{A common mean at every positive input}\label{sec:mu70-common-everywhere}
+
+There is a case in which both sequences can be prescribed without a
+random choice. The scalar averages need only converge pointwise. The
+argument first replaces them by finite convex combinations that work
+uniformly on bounded families of samples. It then realizes each
+combination by many short blocks along the training trajectory.
+
+\begin{theorem}\label{thm:mu70-deterministic-everywhere}
+Suppose \eqref{eq:mu70-orbit-mean} holds for every $s\in(0,1)$, with
+the same $\mu>0$. For every fixed $\varepsilon>0$ there are deterministic
+sequences of inner counts and positive outer steps, chosen before
+the dimensions, data and initialization, such that $K_t\to\infty$,
+$\eta_t\to0$, and $S_T\to\infty$. On every finite strictly separable
+sample, from every initial matrix, they satisfy
+\begin{equation}\label{eq:mu70-everywhere-rate}
+ -\log L(\mathsf W_T)=\mu\gamma_{\rm op} S_T+O(1),\qquad
+ \gamma_{\rm op}-\rho_T=O(S_T^{-1}).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Give stage $b\ge1$ one unit of outer time. Let $X_b$ contain samples
+with at most $b$ examples, both dimensions at most $b$, $R_*\le b$
+and $\gamma_{\rm op}\ge1/b$. Include all parameters of operator norm
+at most $b+M(b+1)$. This finite union of compact sets contains every
+state of stage $b$ for any fixed sample and start, once $b$ is large.
+Indeed all updates have operator norm at most $M$ per unit of outer time.
+
+At $x\in X_b$ use the error $e_k(x)$ in
+\eqref{eq:mu70-choice-error}. It is continuous and bounded uniformly
+in $k$ on $X_b$. At every positive singular input the scalar means
+converge to $\mu$, and each zero input gives zero response. Thus
+$e_k(x)\to0$ at every $x$. For any probability measure on $X_b$,
+bounded convergence gives the same limit for its integral.
+As in the separation argument for \eqref{eq:mu70-uniform-menu},
+compactness of the probability measures yields finitely many $k\ge b$
+and weights $\alpha_k\ge0$ summing to one for which
+\[
+                \sup_{x\in X_b}\sum_k\alpha_k e_k(x)<2^{-b}.
+\]
+More explicitly, the open sets where the integrals are below $2^{-b}$
+have a finite subcover. Their vectors of integrals form a compact
+convex set disjoint from the orthant where all entries are at least
+$2^{-b}$. A strictly separating functional has nonnegative coefficients.
+After normalization, testing it at point masses gives the displayed bound.
+
+Distribute each $\alpha_k$ equally over $I_k$, combining repeated counts
+and discarding zero weights. Write $a_j$ for the resulting weights and
+$D(x)=\sum_j a_j\mathsf E_j(x)$. The two positive parts defining $e_k$
+are convex in the matrix response. Consequently, for every $x\in X_b$,
+\begin{equation}\label{eq:mu70-uniform-word}
+ \|D(x)\|_{\rm op}\le\mu+2^{-b},\qquad
+ \langle\overline{\mathsf A}(x),D(x)\rangle_{\rm F}
+                 \ge\mu\gamma_{\rm op}-2^{-b}.
+\end{equation}
+
+Choose an integer $n_b\ge b$ and repeat the finite list of counts
+$n_b$ times in the stage, giving slot $j$ the step $a_j/n_b$.
+During one list the parameter moves at most $M/n_b$. The finitely
+many fields $\mathsf E_j$ are uniformly continuous on the larger
+compact set obtained by increasing the parameter bound by $M$.
+We can therefore choose $n_b$, using only $X_b$ and the list, so
+that the net increment from any $x\in X_b$ differs from $D(x)/n_b$
+in operator norm by at most $2^{-b}/((1+b)n_b)$. Indeed one sums the
+moduli of continuity at $M/n_b$ with weights $a_j/n_b$.
+The error in its score against $\overline{\mathsf A}$ is then at most
+$2^{-b}/n_b$, since $\|\overline{\mathsf A}\|_*\le b$.
+
+The Hessian of $\log L$ is a covariance. Along an increment of
+operator norm at most $M/n_b$, its Taylor remainder is bounded by
+$b^2 M^2/(2n_b^2)$. Increase $n_b$ until this is at most $2^{-b}/n_b$.
+By \eqref{eq:mu70-uniform-word}, one full stage increases the parameter
+norm by at most $\mu+2^{1-b}$ and increases $-\log L$ by at least
+$\mu\gamma_{\rm op}-3\cdot2^{-b}$. Empty $X_b$ may use $b$ copies of
+count $b$ with steps $1/b$. For each fixed sample the errors over all
+stages after entry are summable. A partial stage moves the parameter
+by at most $M$ and changes the log loss by at most $MR_*$. The
+inequalities
+\[
+ \min_i\langle\mathsf A_i,\mathsf W\rangle_{\rm F}
+ \le-\log L(\mathsf W)\le\min_i\langle\mathsf A_i,\mathsf W\rangle_{\rm F}+\log N
+ \le\gamma_{\rm op}\|\mathsf W\|_{\rm op}+\log N
+\]
+now give both estimates in \eqref{eq:mu70-everywhere-rate}. Each count
+in stage $b$ is at least $b$, the largest step is at most $1/b$, and
+each stage contributes one unit to $S_T$.
+\end{proof}
+
+\begin{corollary}\label{cor:mu70-balanced-cycle}
+The odd quintic
+\[
+ p(s)=\frac{36667s-33500s^3+10000s^5}{13167}
+\]
+admits a deterministic pair of schedules satisfying
+\eqref{eq:mu70-everywhere-rate} on every finite separable sample, with
+$\mu=1$. Its scalar dynamics have a repelling fixed point at $1$ and
+an attracting cycle $9/10,11/10$.
+\end{corollary}
+
+\begin{proof}
+We chose the coefficients by requiring $p(1)=1$,
+$p(9/10)=11/10$, and $p(11/10)=9/10$. We show that these are the
+only fixed points of $p^{\circ2}$ on the absorbing interval
+$I=[4/5,11/9]$. The derivative is a convex quadratic in $s^2$.
+Its smaller positive zero lies between $.69$ and $.70$ and its
+larger one exceeds $11/9$, as seen from its signs at $.69,.70,11/9$.
+The maximum below $4/5$ is less than $p(.70)+.01<11/9$ because
+$|p'|<1$ on $[.69,.70]$. The latter bound follows from the endpoint
+values and $p''<0$ there. Moreover $p(s)/s$ on $(0,4/5]$ is decreasing
+and $p(4/5)/(4/5)>1$. Every positive starting point below $I$
+therefore enters $I$. On $I$ the polynomial is decreasing, and
+$p(11/9)>4/5$ and $p(4/5)<11/9$ show that $p(I)$ lies in its
+interior.
+
+Put $T=p^{\circ2}$. It is increasing on $I$. The four roots of
+$p'$ are real and simple, so the logarithmic derivative of $p'$
+gives $\mathcal Sp<0$ away from its zeros, where
+$\mathcal Sp=(p''/p')'-\tfrac12(p''/p')^2$.
+The Schwarzian chain rule gives $\mathcal ST<0$. Consequently
+$(1/\sqrt{T'})''=-\mathcal ST/(2\sqrt{T'})>0$ on $I$.
+The derivative $T'$ can equal one at most twice, so Rolle's theorem
+allows at most three fixed points of $T$. We already have three by
+construction. Direct substitution gives $p'(1)<-1$ and
+$0<p'(9/10)p'(11/10)<1$, proving the two stability assertions.
+For each $s\in I$ the sequence $T^{\circ k}(s)$ is monotone and
+bounded. Its limit is one of the three fixed points. In either case
+the mean of the two successive responses tends to one. Taking
+$I_k=\{2k,2k+1\}$ in Theorem~\ref{thm:mu70-deterministic-everywhere}
+proves the claim.
+\end{proof}
+
+For Jordan's quintic the exceptional inputs matter for this theorem.
+Any convex average of counts gives response $z$ at the fixed point.
+On the two points of the two-cycle, the arithmetic mean of the same
+two responses is always $\nu$. Since $z\ne\nu$, no choice of the
+count sets gives the same scalar limit at all three points when
+tested on those periodic orbits. The obstruction also occurs at
+normalized inputs in $(0,1)$: take sufficiently deep inverse images
+of the three points under the increasing branch at zero, at the same
+depth in all three cases. Every count in $I_k$ eventually exceeds
+that depth.
 
 \section{When the linear term selects the Frobenius margin}
 \label{sec:mu70-count-growth}
@@ -1847,11 +2002,12 @@ positive. Dividing this lower bound by the upper bound $MS_T$ for
 $\|\mathsf W_T\|_{\rm op}$ proves~\eqref{eq:mu70-general-bound}.
 \end{proof}
 
-\begin{conjecture}\label{conj:mu70-several}
-For every strictly separable sample and every $\eta_0>0$, the cycling
-schedule~\eqref{eq:mu70-cycling} with $k_n=\lceil\log^2(n+2)\rceil$
-satisfies $\rho_t\to\gamma_{\rm op}$.
-\end{conjecture}
+Do four consecutive counts with $k_n=\lceil\log^2(n+2)\rceil$
+also work on an arbitrary sample? If the guarantee is required from
+every initial matrix, Theorem~\ref{thm:mu70-harmonic-counterexample}
+gives a negative answer on two diagonal examples. The same theorem
+allows any base count growing faster than $\log(n+2)$. Corollary~\ref{cor:mu70-harmonic-zero} also gives a finite, equally weighted
+counterexample from zero after one additional diagonal coordinate.
 
 For one matrix the singular values in~\eqref{eq:mu70-one-input}
 all change by the same scalar factor. With a common maximizing
@@ -1860,8 +2016,9 @@ representation gives the order bound~\eqref{eq:mu70-gradient-order}.
 For an arbitrary separable sample the negative gradient is a sum of
 signed matrices. Its singular values can increase or decrease even
 when the loss barely moves.
-The outstanding estimate is the fraction of outer step size spent
-near exceptional phases along this discrete trajectory.
+In the counterexample the second input repeatedly comes close to
+preimages of the repelling fixed point. The two coordinates can then
+have different mean updates on the same training trajectory.
 
 \subsubsection{The margin fraction for a block of counts}
 
@@ -3124,17 +3281,15 @@ The upper bound uses the repeated sample in Theorem~\ref{thm:det-trap}.
 The construction gives a strict inequality and does not determine the
 size of the worst possible deficit. Its proof uses
 $H_b\Lambda^{2m_b}\to0$ to compare a discrete block with the update on
-the exact level $s_2=g^{\circ j}(z)$. The four-count, harmonic-step
-schedule with a log-squared inner count in Conjecture~\ref{conj:mu70-several}
-does not satisfy this estimate. Whether that schedule, or another pair
-of prescribed deterministic sequences, works on all finite samples
-remains open.
+the exact level $s_2=g^{\circ j}(z)$. For harmonic outer steps and a squared-logarithmic inner count this
+comparison breaks down. Section~\ref{sec:mu70-harmonic-counterexample}
+uses inverse images of the actual one-step updates.
 
 
 \subsection{Four large counts near a repelling input}\label{sec:det-fast}
 
-We now return to the harmonic steps and the four prescribed counts in
-Conjecture~\ref{conj:mu70-several}. An estimate on a frozen gradient can fail at
+We now return to the harmonic steps and the four consecutive counts
+in~\eqref{eq:mu70-cycling}. An estimate on a frozen gradient can fail at
 the scale of one outer step. The following calculation quantifies the failure.
 Write $A_4(s)=\tfrac14\sum_{i=0}^3p^{\circ i}(s)$.
 
@@ -3307,10 +3462,9 @@ $T$ updates gives an initialization at time zero.
 \end{proof}
 
 The interval in \eqref{eq:det-fast-window} has positive length in
-accumulated outer step size even as $T\to\infty$. To disprove the
-four-count conjecture one would need a single initial matrix with a
-persistent margin deficit. The construction chooses a starting matrix
-separately for each $T$.
+accumulated outer step size even as $T\to\infty$. Here the starting matrix may depend on $T$.
+Theorem~\ref{thm:mu70-harmonic-counterexample} constructs a single
+initial matrix whose trajectory has a persistent margin deficit.
 
 \subsection{The two possible limiting directions}\label{sec:det-dichotomy}
 
@@ -3418,6 +3572,483 @@ $C$ lies above $Y$. Conversely, a single bounded trajectory supplies
 the compact set consisting of its initial matrix.
 \end{proof}
 
+\subsection{A counterexample for four consecutive counts}\label{sec:mu70-harmonic-counterexample}
+
+Four consecutive counts recover the spectral margin for a single matrix.
+For two examples the conclusion can fail even if the counts grow much
+faster than the logarithm of the outer iteration. We use the same
+stabilizer at every step.
+
+\begin{theorem}\label{thm:mu70-harmonic-counterexample}
+For Jordan's quintic there are two diagonal $2\times2$ signed examples
+and $0<\tau<1$ with the following property. Fix $\varepsilon,\eta_0>0$.
+For every sequence of nonnegative integers $\kappa_b$ such that
+$\kappa_b/\log(b+2)\to\infty$, take
+\begin{equation}\label{eq:mu70-counter-counts}
+ K_{4b+i}=\kappa_b+i\quad(0\le i<4),\qquad \eta_t=\eta_0/(t+1).
+\end{equation}
+There is a fixed diagonal initialization for which
+\begin{equation}\label{eq:mu70-counter-limit}
+ L(\mathsf W_t)\longrightarrow0,\qquad
+ \mathsf W_t/\|\mathsf W_t\|_{\mathrm{op}}\longrightarrow\operatorname{diag}(1,\tau),
+ \qquad \rho_t\longrightarrow1<\gamma_{\mathrm{op}} .
+\end{equation}
+In particular this holds for $\kappa_b=4\lceil\log^2(b+2)\rceil$.
+The initialization may depend on the two schedules and on $\varepsilon$.
+\end{theorem}
+
+The proof constructs trajectories backwards over successively longer
+intervals. At a prescribed value of the loss we can choose a predecessor
+whose second coordinate stays on one side of a curve. We must also bound
+the first coordinate at the beginning of all these intervals. For this
+we need a summable form of scalar averaging.
+
+\begin{lemma}\label{lem:mu70-quantitative-phase}
+Write $\lambda=p'(0)$, $\ell=\log\lambda$, $P=4\ell$, and let $F,h$
+be the scalar coordinates in Lemma~\ref{lem:mu70-coordinate}. There
+are constants $c,C>0$ and an integer $D$ with the following property.
+For each $n\ge1$, a union of at most $C(1+n)^D$ closed arcs of the
+phase circle, of total length at most $Ce^{-cn}$, can be removed.
+On each remaining component there is one index $a$ such that
+\begin{equation}\label{eq:mu70-uniform-four}
+ |F(v+4k\ell+i\ell)-\xi_{a+i}|\le Ce^{-cn},
+ \qquad 0\le i<4,\quad k\ge n .
+\end{equation}
+Here $v\in[0,P)$ represents the phase (with a fixed representative on each component), and the four attracting points
+$\xi_i$ are numbered in orbit order.
+\end{lemma}
+
+\begin{proof}
+On a compact interval of phases, $F$ is a fixed iterate of $p$ composed
+with a $C^1$ change of variable whose derivative is bounded away from
+zero. After a fixed number of additional steps its image lies in
+$[m_p,u_2]$. Indeed the initial image is compact and positive, $p(s)/s$
+is bounded below by a number greater than one up to $r_-$, and
+$p([m_p,M])=[m_p,u_2]$.
+
+We recall the two possible delays in the interval proof of
+Lemma~\ref{prop:mu70-cycle}. After at most one step the point lies
+in $[m_p,z]$. On $[u_3,z]$ the map $T=p^{\circ2}$ is increasing,
+$T(s)<s$ for $s<z$, and $T'(z)>1$. Choose a left neighborhood of
+$z$ on which $T'\ge a_0>1$. Once a point leaves this neighborhood,
+it enters $[m_p,u_3]$ after a uniformly bounded number of steps,
+because $s-T(s)$ has a positive minimum on the remaining compact
+interval. At most one more application of $T$ puts it in $[m_p,w]$.
+On $[d_1,w]$ the map $G=T^{\circ2}$ is increasing, $G(s)<s$ for
+$s<w$, and $G'(w)>1$. The same argument gives an expanding left
+neighborhood of $w$, with derivative at least $a_0$ after decreasing
+$a_0$ if necessary. From its lower end the time to the contracting
+interval $I_0$ is uniformly bounded.
+
+Thus an orbit avoiding $I_0$ for $n$ steps has at most two long
+runs of lengths $j_1,j_2$, counted in applications of $T,G$
+respectively, with $2j_1+4j_2\ge n-C$. All other portions, including
+a final incomplete iterate, have bounded length. The inverse image of
+an interval along an expanding run has length at most $a_0^{-j_i}$
+times its length. Its domain is an interval by monotonicity. For a
+fixed nonconstant polynomial $Q$ of degree $d$, the inverse image of
+an interval of length $a$ can be covered by at most $d$ intervals of
+length $C_Qa^{1/d}$. In fact, factor $Q(s)-q$ about the midpoint $q$
+of the interval. One of its complex roots must be within
+$(a/(2|c_d|))^{1/d}$ of $s$, where $c_d$ is the leading coefficient. This applies to all the
+bounded portions and to the fixed initial iterate defining $F$.
+There are $O((1+n)^2)$ choices of the two run lengths and a bounded
+number of choices for the other portions. Pulling back through these
+pieces puts the surviving phases in polynomially many intervals of
+total length $Ce^{-cn}$, with possibly smaller $c$.
+
+Outside this cover the orbit has visited $I_0$ within $n$ scalar
+steps. Every subsequent group of four steps contracts there by a fixed
+factor. By step $4n$ all four possible phases are therefore within
+$Ce^{-cn}$ of their respective cycle points. Continuity fixes their
+order on each component of the complement. We include the endpoint
+$0$ in the cover and enlarge $C$ for the finitely many small $n$.
+This proves \eqref{eq:mu70-uniform-four}.
+\end{proof}
+
+Set $S_t=\sum_{q<t}\eta_q$. Here is the consequence for one varying
+positive input $s_t$. Suppose, on a finite interval of late indices,
+that $\psi_t=\log h(s_t)$ satisfies
+\begin{equation}\label{eq:mu70-clock-transverse}
+ c_0\eta_t\le\psi_t-\psi_{t+1}\le C_0\eta_t,\qquad
+ |\psi_t|\le C_0(1+\log(t+2)).
+\end{equation}
+Then for every subinterval $[s,t)$ of these indices,
+\begin{equation}\label{eq:mu70-clock-sum}
+ \left|\sum_{q=s}^{t-1}\eta_q\big(p^{\circ K_q}(s_q)-\mu\big)\right|
+ \le C(s+1)^{-c}.
+\end{equation}
+The constants depend on the bounds in \eqref{eq:mu70-clock-transverse}
+and on the schedule. To prove this, group indices with
+$e^n\le q<e^{n+1}$. The total change in $\psi$ there is bounded.
+In a block of four it is $O(e^{-n})$. Enlarge the exceptional arcs of
+Lemma~\ref{lem:mu70-quantitative-phase} by this amount on both sides.
+Since $\psi$ is decreasing with the lower speed in
+\eqref{eq:mu70-clock-transverse}, the total step size of the blocks
+meeting the exceptional arcs is at most $C(e^{-cn}+(1+n)^D e^{-n})$.
+One can see this directly by using the disjoint intervals between
+successive block-start phases on the real line. The block-start phases traverse only a bounded number of periods. On every other complete block, reduce
+$K_q\ell+\psi_q$ modulo $P$. The four consecutive counts visit the
+four cycle points in order, up to errors $Ce^{-cn}$. There are at
+least $n$ full periods in the argument of $F$ for large $n$ by
+\eqref{eq:mu70-counter-counts}. Unequal step sizes cost $O(e^{-n})$
+in total since their relative variation within a block is $O(e^{-n})$.
+The two incomplete end blocks cost the same amount. Summing the
+resulting geometric tail proves \eqref{eq:mu70-clock-sum}.
+
+\paragraph{The sample and the two coordinates.}
+Take $b_1=B^{-3}$, $b_2=B$, and
+$\mathsf A_i=\operatorname{diag}(1-\tau b_i,b_i)$. On diagonal matrices write
+$x=W_{11}$, $y=W_{22}-\tau x$, $v=-\log L$, and
+$T_0(y)=(e^{-b_1y}+e^{-b_2y})/2$. Thus $v=x-\log T_0(y)$.
+Define
+\begin{equation}\label{eq:mu70-inverse-input}
+ h_2=-T_0'/T_0,\quad h_1=1-\tau h_2,\quad r=(h_1^2+h_2^2)^{1/2},
+ \qquad s_i=\frac{h_i}{\varepsilon e^v+r}.
+\end{equation}
+We work where both $h_i$ are positive. Write $D_i=p^{\circ K_t}(s_i)$.
+The exact increment in $x$ is $\eta_tD_1$, and that in $y$ is
+$\eta_t(D_2-\tau D_1)$. The Hessian of $\log L$ is a covariance of
+two bounded matrices, so at each step
+\begin{equation}\label{eq:mu70-inverse-v}
+  v_{t+1}-v_t=\eta_t(h_1D_1+h_2D_2)+O(\eta_t^2).
+\end{equation}
+
+On $[0,1/3]$ the restriction of $p$ is increasing and its image
+contains $[0,.89]$. Use this inverse $g$ throughout and put
+$q_j=g^{\circ j}(z)$, $c_z=\lim_j\lambda^jq_j>0$. This limit follows from
+$h(g(s))=h(s)/\lambda$ and $h'(0)=1$. Let $E$ be the phases outside
+the basin of the four-cycle. It is a compact countable subset of the
+circle, invariant under translation by $\ell$, by
+Lemmas~\ref{prop:mu70-cycle} and~\ref{lem:mu70-coordinate}.
+Take $B$ large. On $B^{-2}<h_2<2B^{-2}$, for $1/2\le\tau\le1$,
+\begin{equation}\label{eq:mu70-inverse-strip}
+ B/3<-(\log h_2)'<B,\qquad 0<(\log h_1)'<4/B.
+\end{equation}
+Indeed $h_2'=-(h_2-b_1)(B-h_2)$. At $\tau=1$ choose a closed
+interval $I=[Y_0,Y_1]$ of positive length strictly inside this strip
+on which $\log(c_z h_1/h_2)$ stays a positive distance from $E$.
+This is possible since $h_1/h_2=1/h_2-\tau$ varies strictly.
+Shrink $I$ until the variation of $\log h_2$ is less than $\ell/4$.
+These properties hold on a neighborhood of $I$ for $\tau$ sufficiently
+close to one. We will fix $\tau<1$ below.
+
+\paragraph{A lower bound on backward trajectories.}
+The curve $s_2=q_j$ on $I$ has the equation
+\begin{equation}\label{eq:mu70-inverse-wall}
+ v=V_j(y)=\log\big((h_2/q_j-r)/\varepsilon\big)
+       =-\log(\varepsilon q_j)+\log h_2(y)+O(q_j).
+\end{equation}
+The error is $O(q_j)$ also after one differentiation. The inverse
+curve $Y(v)$ descends from $Y_1$ to $Y_0$ on
+$[a_j,d_j]=[V_j(Y_1),V_j(Y_0)]$. For all large $j$ these intervals
+are disjoint in increasing order and $a_{j+1}-a_j<2\ell$.
+Write $d=Y_1-Y_0$. On $[d_j,a_{j+1}]$ take an increasing curve
+starting at $Y_0+d/8$ with slope
+\begin{equation}\label{eq:mu70-inverse-rise}
+ Y'=\beta+8\chi(-v+\log(h_1(Y)/\varepsilon))
+             +8\chi(-v+\log(h_2(Y)/\varepsilon)).
+\end{equation}
+Here $0<\beta<\min(1/4,d/(16\ell))$. We choose $1-\tau<\beta/4$,
+retaining the phase separation, and take a smooth periodic
+$0\le\chi\le1$ equal to one near $E$. We can enclose its support
+in arcs of arbitrarily small total length. Both arguments decrease
+along this curve: by \eqref{eq:mu70-inverse-strip} their speeds are
+between $1/2$ and $1+17B$ while $Y\in I$, for large $B$. In a loss
+interval of length $2\ell$ each visits the supporting arcs for time
+at most a fixed multiple of their total length. Taking this length
+small makes the rise less than $d/2$. Thus both junctions between
+descending and rising curves have an upward jump of at least $d/8$
+as $v$ increases. At a junction take the value on the right.
+
+We give the predecessor argument in a region where $v$ is sufficiently
+large, $v\le C_0(1+\log(t+2))$, and $y$ is bounded in a fixed
+neighborhood of $I$ or above it. The bounds will be justified
+simultaneously in the construction below. On a rising piece the
+requirement at a four-step endpoint is $y_t\ge Y(v_t)$. On a descending
+piece it is
+\begin{equation}\label{eq:mu70-inverse-tolerance}
+ U_j(x_t,y_t):=\log(s_2(x_t,y_t)/q_j)\le w_t,\qquad w_t=(t+2)^{-2}.
+\end{equation}
+For large $t$ this allows $y$ to fall below the descending curve by
+at most $Cw_t$ locally. In the bounded region used below $s_2$
+decreases in $y$ at fixed $v$ for $v$ large: differentiating
+$h_2/(\varepsilon e^v+r)$, with $r$ a smooth function of $h_2$,
+shows that its derivative has the sign of $h_2'$.
+
+On a rising piece any four-step preimage of a point above the curve
+is above it at the earlier endpoint, provided both loss coordinates
+lie in that piece and the states are in the stated region. To see
+this, join the two endpoints by a line segment in $(v,y)$.
+Its slope near a contact is the ratio of the two block increments.
+All four actual states are within $O(\sum\eta_t)$ of the contact.
+If either cutoff equals one there, the ratio is less than $8$:
+$h_1$ is close to one and each $D_i$ belongs to $[m_p,u_2]$ for large
+$t$. The latter inclusion follows from escape from zero and
+$p([m_p,M])=[m_p,u_2]$, since $K_t/\log t\to\infty$. If both cutoffs
+are less than one, both phases stay a fixed distance from $E$.
+The four responses in each coordinate then have weighted mean
+$\mu+o(1)$, uniformly at such contacts. The slope is
+$(1-\tau)/(1+h_2(1-\tau))+o(1)<\beta$ by
+\eqref{eq:mu70-inverse-v}. In both cases the segment has slope
+less than $Y'$ at contact, so it cannot cross upwards in forward time.
+
+\paragraph{Choosing a predecessor on a descending piece.}
+Suppose a target $(x',y')$ at time $t+1$ satisfies
+$U_j(x',y')\le w_{t+1}$. Each single update on the diagonal plane
+is onto, since it differs from the identity by a bounded continuous
+map; Brouwer's fixed-point theorem applied to the inverse equation
+gives a preimage. If that preimage violates \eqref{eq:mu70-inverse-tolerance},
+both states are within $O(\eta_t+w_t)$ of the curve.
+Indeed the step has bounded displacement, the logarithmic derivatives
+of $s_2$ are bounded on the region, and the derivative across the curve
+is bounded away from zero. We now replace this preimage by another
+giving exactly the same target.
+
+At fixed $x$ the derivative $\partial_y U_j$ is negative and
+bounded away from zero near the curve, by \eqref{eq:mu70-inverse-strip}
+and $\partial_yv=h_2$. Use $(x,u)$, where $u=U_j(x,y)$, as local
+coordinates. The first response $D_1(x,u)$ has uniformly bounded
+first derivatives here when $|u|$ is small. Indeed
+$s_1=q_j e^u h_1/h_2$, so the phase of $\log h(s_1)$ stays away from
+$E$ by the choice of $I$ and $E+\ell=E$. Its first derivatives
+are bounded, since $s h'(s)/h(s)\to1$. On a compact set of phases
+in the basin, finitely many iterates take every phase into the
+attracting neighborhoods. The derivatives of subsequent iterates are
+uniformly bounded by contraction of $p^{\circ4}$ there. Applying this
+to $F(K_t\ell+\log h(s_1))$ proves the claim. The logarithmic derivatives of $s_2$ are bounded throughout this chart.
+Choose $C_1$ so that an actual step changes $U_j$ by at most $C_1\eta_t$.
+
+We need one input with a small second response. Put
+$\delta=(\min_i\xi_i-m_p)/8>0$. This is positive because $m_p$
+lies in the invariant interval and $p^{\circ4}(m_p)=u_5>m_p$,
+so $m_p$ cannot belong to the attracting four-cycle.
+Let $J=[.85,.89]$. The polynomial maps $J$ over itself and the inverse
+branch $G$ there fixes $z$ with Lipschitz constant at most $1000/1001$.
+These bounds follow by substituting the endpoints and bounding $|p'|$
+on $J$. Successive images of $J$ contain intervals with the following
+endpoint pairs, in units of $10^{-3}$,
+\[
+ (834,896),\ (825,922),\ (787,936),\ (768,996),\ (704,1025),\ (687,1110).
+\]
+At each step it suffices to substitute the two preceding endpoints.
+The last interval contains $r_+$ and $p(r_+)=m_p$. Choose $w\in J$
+with $p^{\circ7}(w)=m_p$. At count $K_t$ the input
+$g^{\circ j}(G^{\circ(K_t-j-7)}(w))$ has response $m_p$.
+Write $u_*$ for its log ratio to $q_j$. On $[0,1/3]$ we have
+$3/2\le p'\le4$ and $p(1/3)>.89$. Thus $q_j\ge z/4^j$ and
+\begin{equation}\label{eq:mu70-inverse-width}
+ |u_*|\le C(8/3)^j(1000/1001)^{K_t-j-7}=o(w_t).
+\end{equation}
+Here $j=O(1+\log(t+2))$ by \eqref{eq:mu70-inverse-wall}.
+Near this input $D_1\ge\min_i\xi_i-\delta$.
+We take $B$ sufficiently large in terms of $\delta,M$ and $\tau$
+sufficiently close to one, in the order used in choosing $I$ above.
+At $u_*$, $D_2-\tau D_1<-4\delta$. In $(v,y)$ coordinates,
+$\partial_v U_j=-1+O(e^{-v})$ and
+$\partial_y U_j=(\log h_2)'+O(e^{-v})$.
+Consequently \eqref{eq:mu70-inverse-v} and
+\eqref{eq:mu70-inverse-strip} give $\Delta U_j>\eta_t$ on this
+level for large $B$ and late $t$.
+
+Fix the required first coordinate $x'$. For each
+$u\in[-(2C_1+1)\eta_t,u_*]$ the equation
+$x+\eta_tD_1(x,u)=x'$ has a unique local solution $x(u)$.
+Indeed its derivative in $x$ is $1+O(\eta_t)>0$, and its values
+at $x'\pm(M+1)\eta_t$ bracket $x'$. The solution depends continuously
+on $u$. Let $f_t(u)$ be the actual new value of $U_j$ starting at
+$(x(u),u)$. At $u_*$ it exceeds $w_{t+1}$, since
+$u_*=o(w_t)$ and $w_t=o(\eta_t)$. At the left endpoint it is at most
+$-(C_1+1)\eta_t$. The original violating preimage had $u>w_t$,
+so the target value lies above $-C_1\eta_t$. The intermediate value
+theorem now gives a predecessor with the required $U_j$ and $x'$.
+Its $u\le u_*\le w_t$. In this chart $U_j$ determines $y'$ at fixed
+$x'$, so the construction gives exactly the prescribed target.
+
+These two predecessor rules apply at every sufficiently late four-step
+endpoint. If a four-step interval meets a junction, the possible total
+changes of $v$ and $y$ are $O(\sum\eta_t)$, whereas the upward jump
+is at least $d/8$. A target above the later boundary is therefore
+strictly above the earlier one throughout the remaining steps once
+the junction is crossed in reverse. More explicitly, for a target on
+a rising piece take any four-step preimage. If both endpoints are on
+that piece, the segment argument applies. If the earlier endpoint
+lies before the jump, use the jump bound. For a target on a descending
+piece use the one-step rule until the four steps are exhausted or a
+chosen predecessor passes the junction, in which case the jump gives
+the same slack. The strict increase of $v$ follows from
+\eqref{eq:mu70-inverse-v} in the region considered. These arguments
+require a lower bound on $y$ only at the four-step endpoints;
+intermediate states differ from them by $O(\eta_t)$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:mu70-harmonic-counterexample}]
+It remains to ensure that the starting matrices stay in a compact set
+as the final time grows. We first record the bounds used in continuing
+backwards. Fix a floor $Y_f$ slightly below $Y_0$ such that $h_2<3B^{-2}$
+for all $y\ge Y_f$. Then $h_1$ is close to one and
+$|(\log h_1)'|\le 5/B$ on that half-line. On any bounded interval
+of such $y$ with $|x-\mu S_t|\le2$, one has
+$v=\mu S_t+O(1)$. Both inputs are amplified into $[m_p,u_2]$
+for late $t$ by \eqref{eq:mu70-counter-counts}. In particular the
+increase of $v$ is between $c\eta_t$ and $C\eta_t$ by
+\eqref{eq:mu70-inverse-v}, with $c$ independent of large $B$.
+Now $\log s_1=\log h_1-v-\log\varepsilon+O(e^{-v})$.
+Its derivative in $v$ is $-1+O(e^{-v})$ and its derivative in $y$
+at fixed $v$ is $(\log h_1)'+O(e^{-v})$. Thus the first phase
+$\psi=\log h(s_1)$ satisfies \eqref{eq:mu70-clock-transverse},
+using $|\Delta y|\le(1+\tau)M\eta_t$ and $s h'(s)/h(s)\to1$.
+By \eqref{eq:mu70-clock-sum}, on any such finite segment
+\begin{equation}\label{eq:mu70-backward-clock}
+ |x_t-x_s-\mu(S_t-S_s)|\le C(s+1)^{-c}.
+\end{equation}
+For $y\ge H$ with $H$ sufficiently large, $(\log h_2)'\to0$
+gives the same estimate for $W_{22}$ on segments staying above $H$.
+Subtracting $\tau$ times \eqref{eq:mu70-backward-clock} yields
+\begin{equation}\label{eq:mu70-backward-high}
+ y_t-y_s=(1-\tau)\mu(S_t-S_s)+O((s+1)^{-c}).
+\end{equation}
+Choose $H>Y_1+2$. All constants can now be fixed on
+$Y_f\le y\le H+4$, $|x-\mu S_t|\le2$.
+
+Choose a sufficiently late multiple of four $t_0$ so that all the
+bounds above apply and the errors in \eqref{eq:mu70-backward-clock}
+and \eqref{eq:mu70-backward-high} are smaller than $1/4$ on that
+region. At a multiple of four $T>t_0$ start backwards with
+$x_T=\mu S_T$, $y_T=Y_1+1$. This is above either piece of the boundary.
+Continue by blocks, choosing predecessors as above. For clarity,
+suppose the part already constructed satisfies $|x-\mu S_t|<1$
+and $y<H+3$. Every candidate in the preceding block is within
+$O(\eta_t)$ of its target in both coordinates. Its lower endpoint
+can be kept above $Y_0-O(w_t)$ by the predecessor rules, so all its
+states remain above $Y_f$; in applying a rule one may first use
+this bounded step displacement from the preceding accepted endpoint.
+All candidate states thus lie in the enlarged bounds where the
+estimates have been established. On the extended segment,
+\eqref{eq:mu70-backward-clock} with terminal time $T$ restores
+$|x-\mu S_t|<1$. A state above $H+2$ would have a first future return
+below $H+1$, since $y_T<H$. Up to that crossing all states are above
+$H$ for late $t$, and \eqref{eq:mu70-backward-high} rules out a drop
+of one. This restores the upper bound and proves continuation to $t_0$.
+
+At the fixed time $t_0$ all selected states belong to a common compact
+rectangle. Along a sequence $T\to\infty$ extract convergent states at
+$t_0$. Every finite string of actual updates is continuous, so the
+limiting state has a forward trajectory with $y$ bounded and
+$x_t=\mu S_t+O(1)$. A finite number of applications of the surjectivity
+argument gives a time-zero initialization reaching that state.
+Since $W_{22}=\tau x+y$ and each score equals $x+b_i y$, the
+limiting direction and margin are those in \eqref{eq:mu70-counter-limit}.
+The identity has smallest score $1+(1-\tau)b_1$. The first example
+has positive diagonal entries and its nuclear norm is exactly this
+number. Thus $\gamma_{\mathrm{op}}=1+(1-\tau)b_1>1$.
+\end{proof}
+
+\subsection{Starting from zero}\label{sec:mu70-zero-augmentation}
+
+The preceding construction selects the initial matrix. We now remove this
+choice by adding one diagonal coordinate. The first update sets this
+coordinate to a positive value. All later gradients in that coordinate
+vanish. This allows a finite, equally weighted sample to realize the
+relative exponential weights of the selected initialization exactly.
+
+\begin{proposition}\label{prop:mu70-zero-augmentation}
+Fix an inner and an outer schedule, with $\eta_0>0$, and an odd
+polynomial positive on $(0,M]$ and preserving $[0,M]$, where $M\ge1$.
+Consider a trajectory on a finite sample $A_1,\ldots,A_N$ from time
+one onwards, with initial matrix $V$ at time one and stabilizer
+$\varepsilon_*>0$. For every sufficiently small $\varepsilon>0$, one
+can construct an equally weighted finite sample with one additional row
+and column whose trajectory from zero with stabilizer $\varepsilon$
+has the same margin optimum. After the first update its upper left
+block follows the specified trajectory up to a constant translation.
+Its loss is exactly $\varepsilon/\varepsilon_*$ times the specified
+loss at every $t\ge1$. If the original trajectory diverges in norm,
+the two normalized margins differ by $o(1)$.
+\end{proposition}
+
+\begin{proof}
+Write $\lambda_0=\varepsilon/\varepsilon_*$ and let $U$ range over
+the operator-norm ball $\|U\|_{\rm op}\le M\eta_0$ in the original
+matrix space. To reproduce the gradient at $V$ after the first update,
+the auxiliary factors for group $i$ must have mean
+\begin{equation}\label{eq:mu70-aux-weight}
+ r_i(U)=\lambda_0\exp[-\langle A_i,V-U\rangle_{\rm F}] .
+\end{equation}
+By compactness we can first choose $\lambda_0$ small enough and then
+an integer $n\ge2$ large enough that $1/n<r_i(U)<1$ for all $U,i$.
+
+For any $r\in(1/n,1)$ there is a continuous choice of $n$ numbers
+$c_j$ with
+\begin{equation}\label{eq:mu70-aux-stationarity}
+ \frac1n\sum_j e^{-c_j}=r,\qquad
+ \sum_j c_j e^{-c_j}=0,\qquad \sum_j c_j>0 .
+\end{equation}
+Indeed take $n-1$ copies of $a>0$ and one copy of $-b$, where
+$b e^b=(n-1)a e^{-a}$. The left side is strictly increasing in $b$.
+The mean $r(a)=((n-1)e^{-a}+e^b)/n$ decreases from $1$ to $1/n$.
+Implicit differentiation gives
+\[
+ r'(a)=-\frac{(n-1)e^{-a}(a+b)}{n(1+b)}<0 .
+\]
+Also $0<b<(n-1)a$, so the arithmetic sum is positive. This proves
+\eqref{eq:mu70-aux-stationarity}. Use it for each $r_i(U)$ and
+write $c_{ij}(U)$ for the resulting numbers. Their overall arithmetic
+mean $c(U)$ has positive minimum on the ball.
+
+It remains to choose the value $z>0$ of the auxiliary coordinate.
+For candidates $(U,z)$ use the signed examples
+$\operatorname{diag}(A_i,c_{ij}(U)/z)$. Map $(U,z)$ to the two
+diagonal blocks of the first update on this sample from zero. With
+$\bar A=N^{-1}\sum_i A_i$, the normalized negative gradient at zero is
+\begin{equation}\label{eq:mu70-aux-brouwer}
+ \frac{\operatorname{diag}(z\bar A,c(U))}
+ {\sqrt{z^2\|\bar A\|_{\rm F}^2+c(U)^2}+\varepsilon z} .
+\end{equation}
+This formula extends continuously to $z=0$, where the two blocks
+are zero and one. Applying the count-$K_0$ update and multiplying
+by $\eta_0$ gives a continuous self-map of the product of the chosen
+ball and $[0,M\eta_0]$. Its last coordinate at $z=0$ is
+$\eta_0 p^{\circ K_0}(1)>0$. Brouwer's theorem gives a fixed point
+$(U,z)$, necessarily with $z>0$. Fix the examples at this choice.
+
+At $\operatorname{diag}(U+X-V,z)$, summing the exponentials for
+each $i$ gives $\lambda_0 e^{-\langle A_i,X\rangle_{\rm F}}$
+as the group mean by \eqref{eq:mu70-aux-weight}. The last gradient
+entry vanishes by \eqref{eq:mu70-aux-stationarity}. The other block
+is $\lambda_0$ times the original negative gradient at $X$. Since
+$\varepsilon=\lambda_0\varepsilon_*$, normalization gives exactly
+the original input in that block. Induction from $X=V$ proves the
+trajectory and loss identities.
+
+Embedding an optimal classifier as $\operatorname{diag}(W,0)$ gives
+at least the original margin. For the reverse inequality, in each
+group take the convex combination with weights proportional to
+$e^{-c_{ij}}$. Its last entry is zero by
+\eqref{eq:mu70-aux-stationarity}. Hence the smallest score of the
+augmented classifier is bounded above by the smallest original score
+of its upper left block, whose operator norm is at most that of the
+full classifier. The optimal margins are equal. Finally the
+translation and the auxiliary entries change the norms and the
+smallest scores along the two runs by bounded amounts. The smallest
+score grows at most linearly in the norm, which proves the last claim.
+\end{proof}
+
+\begin{corollary}\label{cor:mu70-harmonic-zero}
+For every sequence of counts and harmonic prefactor in
+\eqref{eq:mu70-counter-counts}, and every sufficiently small fixed
+positive stabilizer, a finite, equally weighted, diagonal $3\times3$
+sample started at zero has vanishing loss and limiting margin
+$1<\gamma_{\rm op}$.
+\end{corollary}
+
+\begin{proof}
+Take the state at time one of the trajectory in
+Theorem~\ref{thm:mu70-harmonic-counterexample} with $\varepsilon_*=1$.
+Apply Proposition~\ref{prop:mu70-zero-augmentation} to the remaining
+updates of the same schedule. The norm diverges along this trajectory. The two-dimensional margin optimum and the limiting margin
+therefore carry over to the equally weighted augmented sample.
+\end{proof}
+
 \section{Conclusion}
 
 Wu, Mansouri and Zhu~\cite{wu2026spectral} proved spectral-margin
@@ -3456,16 +4087,15 @@ worst-case margin fraction strictly between $z/\nu\simeq0.95743$ and
 one already on $2\times2$ samples. The lower bound holds uniformly in
 each fixed dimension (Theorem~\ref{thm:det-gain}). For the repeated
 two-example sample in Theorem~\ref{thm:det-trap}, the limiting fraction
-is $1/(1+(1-\tau)b_1)$. Proposition~\ref{prop:det-fast-window} gives
-intervals of positive outer time on which the harmonic four-count
-schedule follows a repelling input level. The initialization may
-depend on the interval. For these two examples,
-Theorem~\ref{thm:det-dichotomy} shows that the only possible limiting
-margins are one and the optimum. Finding the late bounded states from
-a common compact set of initializations would give a single trajectory
-with the smaller margin.
-Conjecture~\ref{conj:mu70-several}, for four counts and harmonic outer
-steps, and the existence of a universal deterministic pair remain open.
+is $1/(1+(1-\tau)b_1)$. For harmonic steps, Theorem~\ref{thm:mu70-harmonic-counterexample}
+gives two diagonal examples on which four consecutive superlogarithmic
+counts select a strictly suboptimal limiting margin from a fixed
+initial matrix. This includes the squared-logarithmic rule for every
+positive harmonic prefactor. For each such rule,
+Corollary~\ref{cor:mu70-harmonic-zero} gives failure from zero on
+a finite diagonal sample at every sufficiently small positive stabilizer. The construction leaves open whether
+some other pair of deterministic sequences works on every real sample
+from every initialization.
 
 \paragraph{Formal verification.}
 The Lean~4.35 development proves Theorem~\ref{thm:mu70-fixed-point}
@@ -3504,7 +4134,15 @@ and the quantitative four-count separation in Lemma~\ref{lem:det-sensitive}.
 Lean also verifies the compactness argument at the end of Theorem~\ref{thm:det-dichotomy}.
 The invariant-region argument, the finite-window construction, and the
 group estimates in Theorem~\ref{thm:det-dichotomy} have manuscript proofs.
-The Lean source is available at
+For Theorem~\ref{thm:mu70-deterministic-everywhere} Lean verifies the
+uniform finite mixture on a compact family. For
+Theorem~\ref{thm:mu70-harmonic-counterexample} it verifies the common
+preimage controlling an interval of Jordan responses, the intermediate
+value step for a transverse predecessor, and the passage from compact
+finite-horizon constraints to one initial state. The assembly of the
+deterministic schedules, the invariant-region estimates for harmonic
+steps, and the augmentation in Proposition~\ref{prop:mu70-zero-augmentation}
+have manuscript proofs. The Lean source is available at
 \url{https://github.com/lowrank/muon-margin-lean}.
 
 \bibliographystyle{siam}

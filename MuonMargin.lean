@@ -34,3 +34,5 @@ public import MuonMargin.RepeatSample
 public import MuonMargin.JordanSensitivity
 public import MuonMargin.ExceptionalMass
 public import MuonMargin.CompactEscape
+public import MuonMargin.BackwardTrapping
+public import MuonMargin.PointwiseMenu
