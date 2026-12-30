@@ -50,7 +50,8 @@
     "MuonMargin.Palomar.repelling_interval_control",
     "MuonMargin.Palomar.one_step_predecessor",
     "MuonMargin.Palomar.common_initial_state",
-    "MuonMargin.Palomar.pointwise_tail_menu"
+    "MuonMargin.Palomar.pointwise_tail_menu",
+    "MuonMargin.Palomar.residue_drift"
   ],
   "permitted_axioms": [
     "propext",

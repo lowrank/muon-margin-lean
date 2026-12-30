@@ -56,6 +56,7 @@ import all MuonMargin.StageWord
 import all MuonMargin.TrialAverage
 import all MuonMargin.BackwardTrapping
 import all MuonMargin.PointwiseMenu
+import all MuonMargin.ResidueDrift
 import all MuonMargin.JordanSensitivity
 import all MuonMargin
 import all Solution

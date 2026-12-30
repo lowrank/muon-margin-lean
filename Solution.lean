@@ -404,4 +404,12 @@ theorem pointwise_tail_menu {X : Type*} [xtop : TopologicalSpace X] [xt2 : T2Spa
       ∀ x, (∑ i, w i * e (b+i.val) x) < δ :=
   @MuonMargin.pointwise_tail_menu X xtop xt2 xc xn e B bound conv b δ pos
 
+theorem residue_drift {ι : Type*} [inst : Fintype ι] (τ : Equiv.Perm ι) (g : ι → ℝ)
+    (pos : ∀ i, 0 < g i) (period : ∀ i, g (τ (τ i)) = g i)
+    (diff : ∃ i, g (τ i) ≠ g i) (c : ℝ) (hc : 1 < c) :
+    (2 * ∑ i, (g (τ i)-g i)/(g i+c*g (τ i))) =
+      (1-c) * ∑ i, (g (τ i)-g i)^2/((g i+c*g (τ i))*(g (τ i)+c*g i)) ∧
+    (∑ i, (g (τ i)-g i)/(g i+c*g (τ i))) < 0 :=
+  @MuonMargin.residue_drift ι inst τ g pos period diff c hc
+
 end MuonMargin.Palomar

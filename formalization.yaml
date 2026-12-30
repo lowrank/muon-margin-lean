@@ -221,6 +221,9 @@ alignment:
   - declaration: MuonMargin.Palomar.pointwise_tail_menu
     source: Section 3. Uniform finite convex approximation of pointwise vanishing errors on a compact family, with an arbitrarily large lower bound on the count indices.
 
+  - declaration: MuonMargin.Palomar.residue_drift
+    source: Section 8. The drift on a diagonal example is a strictly negative sum of squares when the translated positive responses differ.
+
 fidelity:
   divergences: >-
     Rectangular matrices carry the Frobenius inner product, and the spectral
@@ -248,6 +251,8 @@ fidelity:
     compact selection for all finite constraints. For the everywhere-common-mean
     theorem the uniform convex approximation of the scalar errors is formalized.
     The deterministic assembly for this theorem, the harmonic trapping argument,
-    and the exact augmentation from zero have manuscript proofs. The invariant
+    and the exact augmentation from zero have manuscript proofs. The finite response
+    drift identity and its strict sign are checked in Lean. The passage to the
+    period mean for the training trajectory has a manuscript proof. The invariant
     region, the integrated dimension-dependent bound, and the finite-window
     trapping theorem have manuscript proofs.

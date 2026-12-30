@@ -36,3 +36,4 @@ public import MuonMargin.ExceptionalMass
 public import MuonMargin.CompactEscape
 public import MuonMargin.BackwardTrapping
 public import MuonMargin.PointwiseMenu
+public import MuonMargin.ResidueDrift

@@ -34,6 +34,7 @@ For harmonic outer steps, another two-example construction gives a
 fixed initialization with suboptimal limiting margin for every rule
 using four consecutive counts with superlogarithmic base count.
 One additional diagonal coordinate also gives failure from zero.
+For unequal residue frequencies even one matrix can miss the optimum.
 If the count increases by a bounded amount per
 unit of accumulated outer step, large data dilations force the classifier
 towards its Frobenius max-margin direction. In smaller matrix dimension
@@ -4135,6 +4136,129 @@ and the original limiting margin is one. Both margin assertions
 therefore carry over to the augmented sample.
 \end{proof}
 
+\subsection{Other patterns of inner counts}\label{sec:mu70-residue-unbalanced}
+
+Changing which residues occur in a block changes the conclusion even on
+a single matrix. Write $\xi_0,\ldots,\xi_3$ for Jordan's attracting cycle
+in orbit order, with indices modulo four. Suppose that a block has length
+$q$ and that a proportion $w_r$ of its counts have residue $r$ modulo
+four. The order and magnitudes of the counts may vary between blocks.
+Set
+\begin{equation}\label{eq:mu70-residue-means}
+ G_j=\sum_{r=0}^3w_r\xi_{j+r},\qquad 0\le j<4 .
+\end{equation}
+
+\begin{theorem}\label{thm:mu70-unbalanced}
+Suppose the same proportions $w_r$ occur in every block of fixed length
+$q$, and they are not all $1/4$. Let $\eta_t>0$ tend to zero with
+$S_t\to\infty$. Assume that the ratio of the largest and smallest steps
+in each block tends to one and that $K_t/(1+S_t)\to\infty$.
+There is a single diagonal example $A=\operatorname{diag}(1,c)$, with
+$c=p'(0)$ or $c=p'(0)^2$, on which training from zero has vanishing loss
+and a strictly suboptimal limiting margin for every fixed
+$\varepsilon>0$.
+\end{theorem}
+
+\begin{proof}
+The vector in \eqref{eq:mu70-residue-means} is nonconstant. Indeed put
+$a=\xi_0-\xi_2$ and $b=\xi_1-\xi_3$. The differences $G_0-G_2,G_1-G_3$
+are obtained by applying the matrix
+\[
+ \begin{pmatrix}a&b\\ b&-a\end{pmatrix}
+ \quad\text{to}\quad (w_0-w_2,w_1-w_3)^\top .
+\]
+Its determinant is nonzero since the cycle has period four. If both
+differences vanish, $w_0=w_2$ and $w_1=w_3$. In that case
+$G_0-G_1=(w_0-w_1)(\xi_0+\xi_2-\xi_1-\xi_3)$.
+The even cycle points are below $z$ and the odd ones are above $z$ by
+Lemma~\ref{prop:mu70-cycle}. Thus a constant vector would require
+all four weights to be equal.
+
+Choose $d=2$ if $G_{j+2}\ne G_j$ for some $j$. Otherwise choose $d=1$.
+In both cases $G_{j+2d}=G_j$ for all $j$, and $G_{j+d}\ne G_j$ for
+at least one $j$. Put $c=\lambda^d$, where $\lambda=p'(0)>1$.
+For the single example $A$, denote the two diagonal entries of the
+iterate by $X,Y$. The loss coordinate is exactly $v=-\log L=X+cY$,
+so every step gives
+\[
+ \Delta X=\eta_t D_1,\qquad \Delta Y=\eta_t D_2,\qquad
+ \Delta v=\eta_t(D_1+cD_2).
+\]
+The inputs to the two responses are $s_1=(\varepsilon e^v+
+\sqrt{1+c^2})^{-1}$ and $s_2=cs_1$. We have $0\le v\le (1+c)M S_t$.
+By escape from zero, the count hypothesis puts both responses in
+$[m_p,u_2]$ eventually. Hence $v\to\infty$, and the loss coordinates
+at successive block starts form an increasing sequence with mesh
+tending to zero.
+
+Let $f(\theta)=\lim_{k\to\infty}F(\theta+4k\ell)$ on the complement
+of the exceptional phases $E$, with $\ell=\log\lambda$. There $f$ is
+locally constant, takes values in the four-cycle, and
+$f(\theta+\ell)=p(f(\theta))$. Set
+$g(\theta)=\sum_r w_r f(\theta+r\ell)$. At a block start take
+$\theta=-v-\log\varepsilon$ modulo $4\ell$. The phases of the
+two singular inputs are $\theta+o(1)$ and $\theta+d\ell+o(1)$ by
+Lemma~\ref{lem:mu70-coordinate}. During the block their changes are
+$o(1)$. On closed sets a positive distance from $E$, attraction and the
+step-ratio assumption therefore give, for the full block increments,
+\[
+ \frac{\Delta Y-\Delta X}{\Delta v}
+   =\frac{g(\theta+d\ell)-g(\theta)}
+          {g(\theta)+c g(\theta+d\ell)}+o(1)
+\]
+uniformly. The quotient on the left stays bounded everywhere.
+The set $E$ is compact and null. Cover it by finitely many arcs
+of arbitrarily small total length. In each loss period of length
+$4\ell$, the total $\Delta v$ of block starts in these arcs is at most
+their length plus twice their number times the largest block increment.
+On the complement the displayed sum is a Riemann sum. Dividing by
+the terminal $v$ thus gives the period mean, including intermediate
+iterates since a block has bounded length and vanishing step sizes.
+
+For almost every $\theta\in[0,\ell)$, the four shifts
+$\theta+j\ell$ visit all four cycle points in order. Hence the period
+mean is the finite average
+\begin{align}
+ \lim_{t\to\infty}\frac{Y_t-X_t}{v_t}
+ &=\frac14\sum_{j=0}^3
+       \frac{G_{j+d}-G_j}{G_j+cG_{j+d}}\notag\\
+ &=\frac{1-c}{8}\sum_{j=0}^3
+       \frac{(G_{j+d}-G_j)^2}
+            {(G_j+cG_{j+d})(G_{j+d}+cG_j)}
+ =:-\kappa<0 .\label{eq:mu70-residue-drift}
+\end{align}
+The second equality pairs each summand with its translate by $d$,
+using $G_{j+2d}=G_j$. All denominators are positive and at least
+one numerator is strictly positive. Both entries of the iterate are
+nonnegative. Since $v=X+cY$, eventually $X>Y$ and the normalized
+margin tends to $(1+c)/(1+c\kappa)$. The identity attains the optimum
+$1+c$, which completes the proof.
+\end{proof}
+
+\begin{corollary}\label{cor:mu70-all-blocks}
+Fix $1/2<\alpha\le1$, $\eta_0,\varepsilon>0$ and a finite block length
+$q$. Suppose $\eta_t=\eta_0/(t+1)^\alpha$,
+$K_t/(S_t+\log(t+2))\to\infty$, and the proportions of the four residues
+are the same in every block. Some finite, equally weighted diagonal
+sample starting at zero has a strictly suboptimal limiting margin.
+In particular this applies to every fixed periodic pattern of residues.
+\end{corollary}
+
+\begin{proof}
+For unequal proportions use Theorem~\ref{thm:mu70-unbalanced}. For equal
+proportions each block contains $q/4$ occurrences of each residue.
+In the proof of Corollary~\ref{cor:mu70-power-steps}, group the
+indices into these blocks of length $q$. Off the exceptional arcs the
+mean response is still $\mu+o(1)$, and Lemma~\ref{lem:mu70-quantitative-phase}
+gives the same exponentially small scalar error on good blocks. The
+enlargement of the arcs, the incomplete end blocks, and the displacement
+at a junction each acquire at most a factor depending on the fixed $q$.
+The descending-curve argument applies one step at a time. The
+construction therefore gives the bounded transverse coordinate on the
+two-example family, and the augmentation in Corollary~\ref{cor:mu70-harmonic-zero}
+gives the stated sample from zero.
+\end{proof}
+
 \section{Conclusion}
 
 Wu, Mansouri and Zhu~\cite{wu2026spectral} proved spectral-margin
@@ -4181,7 +4305,11 @@ positive harmonic prefactor. Corollary~\ref{cor:mu70-power-steps}
 extends the construction to power steps with exponent in $(1/2,1]$
 when the base count dominates outer time and logarithmic time. For each such rule,
 Corollary~\ref{cor:mu70-harmonic-zero} gives failure from zero on
-a finite diagonal sample at every prescribed positive stabilizer. The construction leaves open whether
+a finite diagonal sample at every prescribed positive stabilizer.
+Theorem~\ref{thm:mu70-unbalanced} gives an exact drift on one matrix
+when the residue frequencies in a block are unequal. Thus every fixed
+periodic pattern fails under the growth and step conditions of
+Corollary~\ref{cor:mu70-all-blocks}. The construction leaves open whether
 some other pair of deterministic sequences works on every real sample
 from every initialization.
 
@@ -4230,7 +4358,10 @@ value step for a transverse predecessor, and the passage from compact
 finite-horizon constraints to one initial state. The assembly of the
 deterministic schedules, the invariant-region estimates for harmonic
 steps, and the augmentation in Proposition~\ref{prop:mu70-zero-augmentation}
-have manuscript proofs. The Lean source is available at
+have manuscript proofs. For Theorem~\ref{thm:mu70-unbalanced}, Lean checks
+the finite sum of squares and its strict sign in
+\eqref{eq:mu70-residue-drift}. The limit along the training trajectory
+is proved in the manuscript. The Lean source is available at
 \url{https://github.com/lowrank/muon-margin-lean}.
 
 \bibliographystyle{siam}
