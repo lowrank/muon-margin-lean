@@ -3952,7 +3952,10 @@ $\eta_0,\varepsilon>0$, provided
  K_{4b+i}=\kappa_b+i,\qquad
  \frac{\kappa_b}{S_{4b}+\log(b+2)}\longrightarrow\infty .
 \end{equation}
-The initial matrix may depend on these choices.
+The same conclusion holds if the four counts within each block
+represent the four distinct residue classes modulo four, in any
+order, and their minimum satisfies the growth condition in
+\eqref{eq:mu70-power-counts}. The initial matrix may depend on the schedules.
 \end{corollary}
 
 \begin{proof}
@@ -3988,7 +3991,12 @@ right side of \eqref{eq:mu70-inverse-width} is still $o((t+2)^{-2})$.
 This tolerance is $o(\eta_t)$. Four consecutive steps are comparable,
 their total tends to zero, and on rising pieces their relative
 variation tends to zero. The predecessor construction and the compactness
-argument therefore apply with these two estimates.
+argument therefore apply with these two estimates. On each good
+block, the cycle index of a response equals a common phase index plus
+its count modulo four. Thus one response near each cycle point suffices
+in both the summation and the rising-curve argument. The one-step
+predecessor construction uses only the lower bound on the count.
+This proves the assertion about arbitrary representatives.
 \end{proof}
 
 \subsection{Starting from zero}\label{sec:mu70-zero-augmentation}
@@ -4082,20 +4090,49 @@ score grows at most linearly in the norm, which proves the last claim.
 \end{proof}
 
 \begin{corollary}\label{cor:mu70-harmonic-zero}
-For every sequence of counts and harmonic prefactor in
-\eqref{eq:mu70-counter-counts}, and every sufficiently small fixed
-positive stabilizer, a finite, equally weighted, diagonal $3\times3$
-sample started at zero has vanishing loss and limiting margin
-$1<\gamma_{\rm op}$.
+For every schedule in \eqref{eq:mu70-counter-counts} or
+Corollary~\ref{cor:mu70-power-steps}, and every prescribed
+$\varepsilon>0$, there exists a finite, equally weighted, diagonal
+$3\times3$ sample whose trajectory from zero has vanishing loss and
+limiting margin $1<\gamma_{\rm op}$.
 \end{corollary}
 
 \begin{proof}
-Take the state at time one of the trajectory in
-Theorem~\ref{thm:mu70-harmonic-counterexample} with $\varepsilon_*=1$.
-Apply Proposition~\ref{prop:mu70-zero-augmentation} to the remaining
-updates of the same schedule. The norm diverges along this trajectory. The two-dimensional margin optimum and the limiting margin
-therefore carry over to the equally weighted augmented sample.
-The same argument applies to the power steps in Corollary~\ref{cor:mu70-power-steps}.
+We show that the bad trajectory in two dimensions can start with
+arbitrarily large scores at time one. Use $\varepsilon_*=1$ there.
+Write $R=\max_i\|A_i\|_*$ and fix $D>MR+1$. At the finite horizon
+$T$ choose $x_T=\mu S_T+D S_{t_0}$ and $y_T=Y_1+1$ in the backward
+construction. In its compact region replace the clock bound by
+\[
+           |x_t-\mu S_t-D S_{t_0}|\le2,\qquad t\ge t_0 .
+\]
+All estimates are uniform in sufficiently late $t_0$: on this region
+$\mu S_t-O(1)\le v_t\le(\mu+D)S_t+O(1)$ since $S_{t_0}\le S_t$.
+The phase-speed estimates use increments of $x$ and $v$ and hence
+give exactly \eqref{eq:mu70-backward-clock} and
+\eqref{eq:mu70-backward-high}. The count condition absorbs the fixed
+coefficient $\mu+D$. Comparing with the shifted terminal value now
+restores the displayed clock bound at each earlier block, just as in
+the proof of Theorem~\ref{thm:mu70-harmonic-counterexample}.
+
+Take the infinite trajectory obtained at $t_0$ and any preimage $V$
+at time one. Each step has operator norm at most $M\eta_t$, so $\|V-W_{t_0}\|_{\rm op}\le M S_{t_0}$.
+At $t_0$ the two scores equal $x_{t_0}+b_i y_{t_0}$ with $y_{t_0}$
+uniformly bounded. Consequently
+\[
+ \min_i\langle A_i,V\rangle_{\rm F}
+       \ge (\mu+D-MR) S_{t_0}-O(1)\longrightarrow\infty .
+\]
+For the prescribed $\varepsilon$ take $t_0$ so late that the last
+minimum exceeds $\log\varepsilon+M\eta_0 R+1$. In
+\eqref{eq:mu70-aux-weight} we may now use $\lambda_0=\varepsilon$:
+all $r_i(U)<e^{-1}$ throughout the first-step ball. Compactness gives
+a positive minimum for these finitely many weights, so an integer
+$n$ with $1/n<\min_{i,U}r_i(U)$ exists. The construction in
+Proposition~\ref{prop:mu70-zero-augmentation} now applies with the
+prescribed stabilizer. Along the chosen trajectory the norm diverges
+and the original limiting margin is one. Both margin assertions
+therefore carry over to the augmented sample.
 \end{proof}
 
 \section{Conclusion}
@@ -4144,7 +4181,7 @@ positive harmonic prefactor. Corollary~\ref{cor:mu70-power-steps}
 extends the construction to power steps with exponent in $(1/2,1]$
 when the base count dominates outer time and logarithmic time. For each such rule,
 Corollary~\ref{cor:mu70-harmonic-zero} gives failure from zero on
-a finite diagonal sample at every sufficiently small positive stabilizer. The construction leaves open whether
+a finite diagonal sample at every prescribed positive stabilizer. The construction leaves open whether
 some other pair of deterministic sequences works on every real sample
 from every initialization.
 
