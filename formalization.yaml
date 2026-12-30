@@ -51,7 +51,16 @@ project:
     fraction independent of dimension under the bounded-rise hypothesis. Any
     schedule recovering the full spectral margin on every sample must allow
     arbitrarily large count increases within unit intervals of outer time.
-    Whether such a deterministic schedule exists remains open.
+    For Jordan’s quintic, the loss converges to zero for every count sequence
+    on every finite separable sample. A further necessary condition for
+    universal spectral recovery is that the amplification divided by its
+    accumulated step-weighted sum be unbounded. On the scaled diagonal
+    example, a vanishing ratio gives exactly five sixths of the optimum.
+    The manuscript gives two-example counterexamples for arbitrary count
+    residues when the counts have positive lower growth relative to the
+    accumulated outer steps and the mesh satisfies the stated decay bound.
+    Whether a deterministic schedule outside these conditions works for
+    every real sample and initialization remains open.
   authors: [Yimin Zhong]
   responsible_maintainers: [Yimin Zhong]
   license: Apache-2.0
@@ -235,6 +244,9 @@ alignment:
   - declaration: MuonMargin.Palomar.accumulated_matrix_limit
     source: Section 8, same theorem. On the actual scaled diagonal example from zero, the margin fraction converges to five sixths at every positive data scale and stabilizer when the same relative amplification tends to zero.
 
+  - declaration: MuonMargin.Palomar.matrix_loss_any_counts
+    source: Section 8, Loss and direction on an arbitrary separable sample. The exponential loss along the actual Jordan matrix updates converges to zero from every initial matrix at every positive data scale and stabilizer, with arbitrary inner counts and positive vanishing outer steps of divergent sum.
+
 fidelity:
   divergences: >-
     Rectangular matrices carry the Frobenius inner product, and the spectral
@@ -273,3 +285,7 @@ fidelity:
     manuscript. On the slow-count side both uncapped amplification conclusions
     are proved in Lean from the actual matrix iteration. The extension allowing
     a negligible sum of outer steps at the capped indices is proved in the manuscript.
+    Unconditional convergence of loss for every admissible count schedule is
+    formalized on any finite separable matrix sample for Jordan's polynomial.
+    The proof for the general positive polynomial class and its accumulated-
+    amplification Frobenius direction estimate are in the manuscript.

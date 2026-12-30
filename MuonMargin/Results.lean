@@ -115,6 +115,45 @@ theorem frobenius_slow (P : Components E (r+1)) {A : Fin (n+1) → E} {u : E} {g
   change q*(2*C) ≤ ε₀ at hl
   linarith
 
+/-- At every scale, the exponential loss on a strictly separable matrix sample
+vanishes for every sequence of inner counts, including bounded counts. -/
+theorem matrix_loss_any_counts {m n r : ℕ} (A : Fin (n+1) → FMatrix m (r+1))
+    (sep : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m (r+1))
+    {α ε : ℝ} (hα : 0 < α) (he : 0 < ε) (K : ℕ → ℕ) {η : ℕ → ℝ}
+    (hη : ∀ t, 0 ≤ η t) (hz : Tendsto η atTop (𝓝 0))
+    (hin : Tendsto (elapsed η) atTop atTop) :
+    Tendsto (fun t ↦ loss A α (run (matrixComponents m (r+1)) A w₀ α ε K η t)) atTop (𝓝 0) := by
+  obtain ⟨u,g,hmarg⟩ := maxMargin_exists sep
+  let R := 1+∑ i, ‖A i‖
+  have hRpos : 0 < R := by dsimp [R]; positivity
+  have hR (i) : ‖A i‖ ≤ R := by
+    dsimp [R]; linarith [Finset.single_le_sum (fun j _ ↦ norm_nonneg (A j)) (Finset.mem_univ i)]
+  let m₀ := g/(r+1:ℕ)
+  have hm : 0 < m₀ := div_pos hmarg.1 (by positivity)
+  obtain ⟨b,hb,threshold⟩ := small_threshold (D:=0) hm hRpos r
+  apply Metric.tendsto_nhds.mpr
+  intro d hd
+  let q := min b (d*α/(2*Real.exp 1*ε))
+  have hq : 0 < q := lt_min hb (by positivity)
+  obtain ⟨hqR,hmq,_⟩ := threshold q hq (min_le_left _ _)
+  let v := α*m₀^2*q/12
+  have hv : 0 < v := by dsimp [v]; positivity
+  have growth : BoundedRise (fun _ ↦ 0) η 0 v := by
+    refine ⟨0,fun j t _ hj ↦ ?_⟩
+    simpa using mul_nonneg hv.le (sub_nonneg.mpr (elapsed_mono hη hj))
+  have hscale : 12*v ≤ α*m₀^2*q := by dsimp [v]; linarith
+  have near := sample_amplification_of_le (w₀:=w₀) (matrixComponents m (r+1)) hmarg hR hα he
+    le_rfl hv hq hqR hmq hscale (fun t ↦ Nat.zero_le (K t)) hη hz hin growth
+  filter_upwards [near] with t ht
+  simp only [pow_zero,one_mul,zero_add] at ht
+  have low := (div_le_iff₀ he).mp ht
+  have high := (le_div_iff₀ (show 0 < 2*Real.exp 1*ε by positivity)).mp
+    (min_le_right b (d*α/(2*Real.exp 1*ε)))
+  rw [Real.dist_eq,sub_zero,abs_of_nonneg (loss_pos _ _ _).le]
+  change q*(2*Real.exp 1*ε) ≤ d*α at high
+  by_contra! h
+  nlinarith only [low,high,mul_pos hd hα,mul_le_mul_of_nonneg_left h hα.le]
+
 /-- A concrete rectangular-matrix version, starting with nothing beyond strict separability. -/
 theorem matrix_dilation {m n r : ℕ} (A : Fin (n+1) → FMatrix m (r+1))
     (hsep : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m (r+1))

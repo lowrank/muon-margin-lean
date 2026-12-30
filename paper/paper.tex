@@ -21,7 +21,8 @@ in $(0,1)$. We then construct one sequence of inner counts and one law
 for the outer steps. For each fixed separable sample and initialization,
 the normalized margin converges almost surely to the operator-norm margin
 with error $O(1/S_T)$, where $S_T$ is the accumulated outer step size.
-If the scalar mean holds at every positive input, both sequences
+For every polynomial in our positive class the loss itself tends to zero
+for arbitrary inner counts. If the scalar mean holds at every positive input, both sequences
 can be deterministic and independent of the sample. For a quintic
 $p(s)=as-bs^3+cs^5$, we give coefficient conditions for convergence to
 one and for attraction to a four-cycle. In the latter case the guaranteed
@@ -35,9 +36,9 @@ fixed initialization with suboptimal limiting margin for every rule
 using four consecutive counts with superlogarithmic base count.
 One additional diagonal coordinate also gives failure from zero.
 With harmonic steps, every count sequence eventually bounded below by a
-positive multiple of $\log t$ fails on some diagonal sample. In particular,
-every realization of our randomized construction has a failing start
-on the same two-example sample. On a single scaled example we also
+positive multiple of $\log t$ fails on some diagonal sample.
+For the randomized construction, one fixed pair of examples admits a
+failing start for every realization. On a single scaled example we also
 obtain a necessary condition for arbitrary outer steps: the linear
 amplification must be arbitrarily large compared with its accumulated
 step-weighted sum. Under bounded count growth per unit of outer time,
@@ -128,6 +129,10 @@ then a dilation of $\operatorname{diag}(2,1)$ forces the margin fraction
 arbitrarily close to $5/6$. If this ratio tends to zero, the limiting
 fraction is exactly $5/6$ at every scale
 (Theorem~\ref{thm:mu70-amplification-budget}).
+Theorem~\ref{thm:mu70-accumulated-sample} identifies the Frobenius
+max-margin direction on arbitrary finite samples under the same vanishing
+ratio. For every polynomial in the positive class, the loss goes to zero
+without a count-growth hypothesis.
 When inner counts can rise by only a bounded amount per unit of outer
 step, dilating the training data keeps the amplified gradient near zero.
 The matrix update then becomes almost parallel to the negative gradient.
@@ -4799,6 +4804,121 @@ is therefore exactly $5/6$ in the limit at every scale. For harmonic
 steps this includes counts up to
 $\log\log(t+2)/\log\lambda+O(1)$, even with unbounded upward jumps.
 
+\subsection{Loss and direction on an arbitrary separable sample}
+
+The diagonal example above identifies a margin fraction. On a general
+sample the same comparison identifies the direction selected by the
+update. The loss itself has a simpler behavior for every schedule.
+
+\begin{theorem}\label{thm:mu70-accumulated-sample}
+Suppose $p$ satisfies the assumptions of
+Lemma~\ref{lem:mu70-response-general}, with remainder order $2h+1$
+in~\eqref{eq:mu70-linear-order}. Fix a finite strictly separable
+sample, a starting matrix and $\varepsilon>0$. Train on the signed
+examples $\alpha\mathsf A_i$. If $\eta_t>0$, $\eta_t\to0$ and
+$\sum_t\eta_t=\infty$, then $L(\mathsf W_t)\to0$ for every
+$\alpha>0$ and every sequence of nonnegative counts $K_t$.
+
+Let $\mathsf U$ be the unit Frobenius max-margin direction for the
+original sample. Use $\lambda=p'(0)$ in~\eqref{eq:mu70-amplification-budget}.
+If $E_T=o(\log B_T)$ for some $H>0$, then, for all sufficiently large
+$\alpha$,
+\begin{equation}\label{eq:mu70-budget-direction}
+ \limsup_{T\to\infty}
+  \left\|\frac{\mathsf W_T}{\|\mathsf W_T\|_{\rm F}}-\mathsf U\right\|_{\rm F}
+   \le C(H/\alpha)^h .
+\end{equation}
+The constant depends only on the unscaled sample and on $p$.
+The same bound holds if the uncapped ratio
+in~\eqref{eq:mu70-budget-necessary} is eventually at most $H$.
+If that ratio tends to zero, the normalized matrices converge to
+$\mathsf U$ at every fixed $\alpha>0$.
+\end{theorem}
+
+\begin{proof}
+Use $g$, $R$, $r$ and the weighted mean $\overline{\mathsf A}_t$
+from the proof of Theorem~\ref{thm:mu70-rise}. Write
+$\sigma_1\ge\cdots\ge\sigma_r\ge0$ for its singular values,
+$\mathsf E_t$ for the update direction, and $L_t=L(\mathsf W_t)$.
+The largest singular value satisfies $\sigma_1\ge g/\sqrt r$.
+The scalar input corresponding to $\sigma_i$ is
+$s_i=\sigma_i/(\|\overline{\mathsf A}_t\|_{\rm F}
+                      +\varepsilon/(\alpha L_t))$.
+Lemma~\ref{lem:mu70-response-general} and the invariant interval give
+constants $c,C>0$ such that
+\[
+ c\min(1,\lambda^ks)\le p^{\circ k}(s)
+       \le C\min(1,\lambda^ks),\qquad 0\le s\le1 .
+\]
+Indeed the Taylor estimate gives both bounds close to zero. Away
+from zero the scalar threshold estimate gives the lower bound,
+and the invariant interval gives the upper bound.
+
+Put $d_i=p^{\circ K_t}(s_i)$ and $a_t=\lambda^{K_t}$. Although the
+$d_i$ can change order, $d_i\le (C/c)d_1$ for all $i$. In particular,
+for $c_1>0$ depending only on the sample and the polynomial,
+\begin{equation}\label{eq:mu70-all-counts-angle}
+ \langle\overline{\mathsf A}_t,\mathsf E_t\rangle_{\rm F}
+    =\sum_i\sigma_i d_i\ge\sigma_1d_1\ge c_1\|\mathsf E_t\|_{\rm F}.
+\end{equation}
+Since $\|\mathsf E_t\|_{\rm F}\le M\sqrt r$ and $\eta_t\to0$,
+the quadratic remainder in~\eqref{eq:mu70-rise-loss} is eventually
+at most half the linear decrease. Consequently, with $v_t=-\log L_t$,
+\begin{equation}\label{eq:mu70-all-counts-descent}
+ \Delta v_t\ge \tfrac{\alpha}{2}\eta_t
+          \langle\overline{\mathsf A}_t,\mathsf E_t\rangle_{\rm F}
+      \ge \tfrac{\alpha c_1}{2}\eta_t\|\mathsf E_t\|_{\rm F}.
+\end{equation}
+If $v_t$ stayed bounded, $L_t$ would be bounded below. The displayed
+formula for $s_1$ would then bound $s_1$ away from zero. Since
+$a_t\ge1$, also $d_1$ would be bounded below, and
+\eqref{eq:mu70-all-counts-descent} would contradict
+$\sum_t\eta_t=\infty$. Thus $v_t\to\infty$.
+
+Now put $Z_t=\varepsilon/(\alpha^2 L_t)$. Eventually
+$s_1\ge (g/\sqrt r)/(2\alpha Z_t)$, since
+$\|\overline{\mathsf A}_t\|_{\rm F}\le R$. The scalar lower bound,
+$e^u-1\ge u$ and~\eqref{eq:mu70-all-counts-descent} give
+\[
+ \Delta Z_t\ge c_2\eta_t\min(\alpha Z_t,a_t)
+\]
+with $c_2>0$ independent of $\alpha$, $H$ and $\varepsilon$.
+The crossing argument after~\eqref{eq:mu70-budget-growth} gives
+$Z_t\ge c_2B_t/2$ eventually when $c_2\alpha\ge2H$.
+On the indices $a_t\le HB_t$ all the amplified inputs $a_t s_i$
+are therefore at most $2RH/(c_2\alpha)$. The Taylor estimate in
+\eqref{eq:mu70-rise-scalar} now gives, as in the proof of
+Theorem~\ref{thm:mu70-rise},
+\[
+ \langle\overline{\mathsf A}_t,\mathsf E_t\rangle_{\rm F}
+   \ge (1-C'(H/\alpha)^{2h})g\|\mathsf E_t\|_{\rm F}
+                 \qquad (a_t\le HB_t).
+\]
+
+To sum over the remaining indices, write
+$P_T=\sum_{t<T}\eta_t\|\mathsf E_t\|_{\rm F}$.
+The log loss is $\alpha R$-Lipschitz in Frobenius norm. Hence
+$v_T\le v_0+\alpha R P_T$, whereas $Z_T\ge c_2 B_T/2$ gives
+$v_T\ge\log B_T+O(1)$. In particular $P_T\to\infty$ and the
+omitted length is at most $M\sqrt r E_T=o(P_T)$.
+Since $\eta_t\|\mathsf E_t\|_{\rm F}\to0$, the sum of its squares
+is also $o(P_T)$. Summing~\eqref{eq:mu70-rise-loss} therefore gives
+\[
+ \liminf_{T\to\infty}\frac{v_T}{\alpha P_T}
+       \ge (1-C'(H/\alpha)^{2h})g .
+\]
+The smallest unscaled score is at least $(v_T-\log N)/\alpha$ and
+$\|\mathsf W_T\|_{\rm F}\le\|\mathsf W_0\|_{\rm F}+P_T$.
+The closest point $g\mathsf U$ in the convex hull of the original
+examples has score at least their minimum. Thus the inner product of
+$\mathsf U$ with the normalized parameter has limit inferior at least
+$1-C'(H/\alpha)^{2h}$. The squared distance between these unit
+matrices is twice one minus their inner product, proving
+\eqref{eq:mu70-budget-direction}. For the uncapped clock all late
+indices are retained. When the ratio tends to zero the proof applies
+at the given $\alpha$ with every sufficiently small $H$.
+\end{proof}
+
 \section{Conclusion}
 
 Wu, Mansouri and Zhu~\cite{wu2026spectral} proved spectral-margin
@@ -4858,7 +4978,9 @@ shorter counts, even when they carry infinite total outer step size.
 Conversely, Theorem~\ref{thm:mu70-amplification-budget} excludes schedules
 for which the linear amplification stays bounded relative to its accumulated
 history. The existence of a universal deterministic pair outside these
-conditions remains open.
+conditions remains open. Theorem~\ref{thm:mu70-accumulated-sample}
+settles the loss part of this question for every admissible schedule:
+it is the selection of the spectral margin that remains to be understood.
 
 \paragraph{Formal verification.}
 The Lean~4.35 development proves Theorem~\ref{thm:mu70-fixed-point}
@@ -4919,6 +5041,10 @@ large-dilation bound and the exact $5/6$ limit for the actual matrix
 iteration under the respective hypotheses on the uncapped ratio
 in~\eqref{eq:mu70-budget-necessary}. The extension allowing exceptional
 steps in~\eqref{eq:mu70-amplification-budget} has a manuscript proof.
+For Theorem~\ref{thm:mu70-accumulated-sample}, Lean proves the unconditional
+loss convergence on every finite strictly separable matrix sample for
+Jordan's quintic. The assertion for general polynomials and the direction
+estimate in~\eqref{eq:mu70-budget-direction} have manuscript proofs.
 The Lean source is available at
 \url{https://github.com/lowrank/muon-margin-lean}.
 

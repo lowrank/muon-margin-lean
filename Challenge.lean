@@ -915,49 +915,35 @@ theorem one_step_predecessor {f : ℝ → ℝ} {a b target d : ℝ}
     ∃ u ∈ Set.Icc a b, f u = target :=
   @ref_one_step_predecessor f a b target d hab hf move left right
 
-private axiom ref_common_initial_state {X Y : Type*} [instX : TopologicalSpace X] [instY : TopologicalSpace Y]
+-- Share these statements between the reference axioms and the challenge targets.
+-- The statements use quantifiers inside local notation; Lean elaborates them at each use.
+set_option quotPrecheck false
+local notation "challengeCommonInitialState" => ∀ {X Y : Type*} [instX : TopologicalSpace X] [instY : TopologicalSpace Y]
     {C : Set X} (hc : IsCompact C) (run : ℕ → X → Y)
     (hcont : ∀ t, Continuous (run t)) (allowed : ℕ → Set Y)
     (hclosed : ∀ t, IsClosed (allowed t))
-    (finite : ∀ T : ℕ, ∃ x ∈ C, ∀ t ≤ T, run t x ∈ allowed t) :
+    (finite : ∀ T : ℕ, ∃ x ∈ C, ∀ t ≤ T, run t x ∈ allowed t),
     ∃ x ∈ C, ∀ t, run t x ∈ allowed t
-theorem common_initial_state {X Y : Type*} [instX : TopologicalSpace X] [instY : TopologicalSpace Y]
-    {C : Set X} (hc : IsCompact C) (run : ℕ → X → Y)
-    (hcont : ∀ t, Continuous (run t)) (allowed : ℕ → Set Y)
-    (hclosed : ∀ t, IsClosed (allowed t))
-    (finite : ∀ T : ℕ, ∃ x ∈ C, ∀ t ≤ T, run t x ∈ allowed t) :
-    ∃ x ∈ C, ∀ t, run t x ∈ allowed t :=
-  @ref_common_initial_state X Y instX instY C hc run hcont allowed hclosed finite
+private axiom ref_common_initial_state : challengeCommonInitialState
+theorem common_initial_state : challengeCommonInitialState := @ref_common_initial_state
 
-private axiom ref_pointwise_tail_menu {X : Type*} [xtop : TopologicalSpace X] [xt2 : T2Space X] [xc : CompactSpace X]
+local notation "challengePointwiseTailMenu" => ∀ {X : Type*} [xtop : TopologicalSpace X] [xt2 : T2Space X] [xc : CompactSpace X]
     [xn : Nonempty X] (e : ℕ → ContinuousMap X ℝ) (B : ℝ) (bound : ∀ k x, |e k x| ≤ B)
-    (conv : ∀ x, Tendsto (fun k => e k x) atTop (𝓝 0)) (b : ℕ) {δ : ℝ} (pos : 0 < δ) :
+    (conv : ∀ x, Tendsto (fun k => e k x) atTop (𝓝 0)) (b : ℕ) {δ : ℝ} (pos : 0 < δ),
     ∃ F : Finset ℕ, ∃ w : F → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧
       ∀ x, (∑ i, w i * e (b+i.val) x) < δ
-theorem pointwise_tail_menu {X : Type*} [xtop : TopologicalSpace X] [xt2 : T2Space X] [xc : CompactSpace X]
-    [xn : Nonempty X] (e : ℕ → ContinuousMap X ℝ) (B : ℝ) (bound : ∀ k x, |e k x| ≤ B)
-    (conv : ∀ x, Tendsto (fun k => e k x) atTop (𝓝 0)) (b : ℕ) {δ : ℝ} (pos : 0 < δ) :
-    ∃ F : Finset ℕ, ∃ w : F → ℝ, (∀ i, 0 ≤ w i) ∧ (∑ i, w i) = 1 ∧
-      ∀ x, (∑ i, w i * e (b+i.val) x) < δ :=
-  @ref_pointwise_tail_menu X xtop xt2 xc xn e B bound conv b δ pos
+private axiom ref_pointwise_tail_menu : challengePointwiseTailMenu
+theorem pointwise_tail_menu : challengePointwiseTailMenu := @ref_pointwise_tail_menu
 
-private axiom ref_residue_drift {ι : Type*} [inst : Fintype ι] (τ : Equiv.Perm ι) (g : ι → ℝ)
+local notation "challengeResidueDrift" => ∀ {ι : Type*} [inst : Fintype ι] (τ : Equiv.Perm ι) (g : ι → ℝ)
     (pos : ∀ i, 0 < g i) (period : ∀ i, g (τ (τ i)) = g i)
-    (diff : ∃ i, g (τ i) ≠ g i) (c : ℝ) (hc : 1 < c) :
+    (diff : ∃ i, g (τ i) ≠ g i) (c : ℝ) (hc : 1 < c),
     (2 * ∑ i, (g (τ i)-g i)/(g i+c*g (τ i))) =
       (1-c) * ∑ i, (g (τ i)-g i)^2/((g i+c*g (τ i))*(g (τ i)+c*g i)) ∧
     (∑ i, (g (τ i)-g i)/(g i+c*g (τ i))) < 0
-theorem residue_drift {ι : Type*} [inst : Fintype ι] (τ : Equiv.Perm ι) (g : ι → ℝ)
-    (pos : ∀ i, 0 < g i) (period : ∀ i, g (τ (τ i)) = g i)
-    (diff : ∃ i, g (τ i) ≠ g i) (c : ℝ) (hc : 1 < c) :
-    (2 * ∑ i, (g (τ i)-g i)/(g i+c*g (τ i))) =
-      (1-c) * ∑ i, (g (τ i)-g i)^2/((g i+c*g (τ i))*(g (τ i)+c*g i)) ∧
-    (∑ i, (g (τ i)-g i)/(g i+c*g (τ i))) < 0 :=
-  @ref_residue_drift ι inst τ g pos period diff c hc
+private axiom ref_residue_drift : challengeResidueDrift
+theorem residue_drift : challengeResidueDrift := @ref_residue_drift
 
--- Share the four statements between the reference axioms and the challenge targets.
--- The statements use quantifiers inside local notation; Lean elaborates them at each use.
-set_option quotPrecheck false
 local notation "challengeSpatialCycleWeights" =>
     ∃ m : Fin 4 → ℕ, (∀ r, 0 < m r) ∧
       ∀ (g : Fin 4 → ℝ) (τ : Equiv.Perm (Fin 4)),
@@ -994,5 +980,14 @@ local notation "challengeAccumulatedMatrixLimit" => ∀ {K : ℕ → ℕ} {η : 
       inner ℝ (diagonalMatrix 2 1) w/(3*opNorm w)) atTop (𝓝 (5/6))
 private axiom ref_accumulated_matrix_limit : challengeAccumulatedMatrixLimit
 theorem accumulated_matrix_limit : challengeAccumulatedMatrixLimit := @ref_accumulated_matrix_limit
+
+local notation "challengeLossAtAnyCount" => ∀ {m n r : ℕ} (A : Fin (n+1) → FMatrix m (r+1))
+    (sep : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m (r+1))
+    {α ε : ℝ} (hα : 0 < α) (he : 0 < ε) (K : ℕ → ℕ) {η : ℕ → ℝ}
+    (hη : ∀ t, 0 ≤ η t) (hz : Tendsto η atTop (𝓝 0))
+    (hin : Tendsto (elapsed η) atTop atTop),
+    Tendsto (fun t ↦ loss A α (run (matrixComponents m (r+1)) A w₀ α ε K η t)) atTop (𝓝 0)
+private axiom ref_matrix_loss_any_counts : challengeLossAtAnyCount
+theorem matrix_loss_any_counts : challengeLossAtAnyCount := @ref_matrix_loss_any_counts
 
 end MuonMargin.Palomar

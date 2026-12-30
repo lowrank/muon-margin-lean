@@ -55,7 +55,8 @@
     "MuonMargin.Palomar.spatial_cycle_weights",
     "MuonMargin.Palomar.phase_access",
     "MuonMargin.Palomar.accumulated_matrix_rate",
-    "MuonMargin.Palomar.accumulated_matrix_limit"
+    "MuonMargin.Palomar.accumulated_matrix_limit",
+    "MuonMargin.Palomar.matrix_loss_any_counts"
   ],
   "permitted_axioms": [
     "propext",

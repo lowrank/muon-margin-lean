@@ -94,16 +94,16 @@ theorem pair_above_threshold (P : Components E (r+1)) (A : Fin (n+1) → E)
   nlinarith only [hp,mul_le_mul_of_nonneg_right hresp (norm_nonneg (P.part z j)),
     mul_le_mul_of_nonneg_left hs (show 0 ≤ m*q/2/2 by positivity)]
 
-/-- Uniform eventual confinement of the amplified loss for any finite separable sample. -/
-theorem sample_amplification (P : Components E (r+1)) {A : Fin (n+1) → E} {u w₀ : E}
+/-- The loss can be tested at any lower count even when the actual counts jump. -/
+theorem sample_amplification_of_le (P : Components E (r+1)) {A : Fin (n+1) → E} {u w₀ : E}
     {α ε R g q D v : ℝ} (hmarg : MaxMargin A u g) (hR : ∀ i, ‖A i‖ ≤ R)
     (hα : 0 < α) (he : 0 < ε) (hD : 0 ≤ D) (hv : 0 < v) (hq : 0 < q)
     (hqR : q*R ≤ 1) (hmq : (g/(r+1:ℕ))*q/2 ≤ 1/8)
     (hscale : 12*v ≤ α*(g/(r+1:ℕ))^2*q)
-    {K : ℕ → ℕ} {η : ℕ → ℝ} (hη : ∀ t, 0 ≤ η t)
+    {J K : ℕ → ℕ} (le_count : ∀ t, J t ≤ K t) {η : ℕ → ℝ} (hη : ∀ t, 0 ≤ η t)
     (hzero : Tendsto η atTop (𝓝 0)) (hinfty : Tendsto (elapsed η) atTop atTop)
-    (hg : BoundedRise K η D v) :
-    ∀ᶠ t in atTop, slope^(K t)*(α*loss A α (run P A w₀ α ε K η t))/ε ≤ Real.exp (D+1)*q := by
+    (hg : BoundedRise J η D v) :
+    ∀ᶠ t in atTop, slope^(J t)*(α*loss A α (run P A w₀ α ε K η t))/ε ≤ Real.exp (D+1)*q := by
   let W := run P A w₀ α ε K η
   let d t := update P A α ε (K t) (W t)
   let L t := loss A α (W t)
@@ -131,13 +131,16 @@ theorem sample_amplification (P : Components E (r+1)) {A : Fin (n+1) → E} {u w
   have rise := hstep.mono (fun t ht => ht.trans (by
     have hn : 0 ≤ a t := update_pair_nonneg _ _ hα he _ _
     nlinarith only [mul_nonneg (mul_nonneg hα.le (hη t)) hn] : _ ≤ v*η t))
-  have drop : ∀ᶠ t in atTop, Real.log q ≤ Real.log (α/ε)+Real.log slope*(K t:ℝ)+Real.log (L t) →
+  have drop : ∀ᶠ t in atTop, Real.log q ≤ Real.log (α/ε)+Real.log slope*(J t:ℝ)+Real.log (L t) →
       Real.log (L (t+1))-Real.log (L t) ≤ -2*v*η t := by
     filter_upwards [hstep] with t ht hthreshold
     have hexp := Real.exp_le_exp.mpr hthreshold
     rw [Real.exp_log hq, log_amplified hα he (hLp t)] at hexp
+    have compare := pow_le_pow_right₀ (show 1 ≤ slope by norm_num [slope]) (le_count t)
+    have hbelow : q ≤ slope^(K t)*(α*L t)/ε := hexp.trans
+      (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right compare (mul_nonneg hα.le (hLp t).le)) he.le)
     have hlo : m^2*q/4 ≤ a t := pair_above_threshold P A hα he hm hq hqR hmq (K t) (W t)
-      (mean_upper hR _ _) (div_le_div_of_nonneg_right (mean_lower hmarg _ _) (by positivity)) hexp
+      (mean_upper hR _ _) (div_le_div_of_nonneg_right (mean_lower hmarg _ _) (by positivity)) hbelow
     have ha : 3*v ≤ α*a t := by nlinarith only [hscale,mul_le_mul_of_nonneg_left hlo hα.le]
     linarith only [ht,mul_le_mul_of_nonneg_right ha (hη t)]
   have hbar := log_barrier (L:=fun t => Real.log (L t)) hD hv hη hinfty hg hsmall rise drop
@@ -146,5 +149,18 @@ theorem sample_amplification (P : Components E (r+1)) {A : Fin (n+1) → E} {u w
   rw [log_amplified hα he (hLp t),show Real.log q+D+1=Real.log q+(D+1) by ring,
     Real.exp_add,Real.exp_log hq] at hh
   linarith
+
+/-- Uniform eventual confinement of the amplified loss for any finite separable sample. -/
+theorem sample_amplification (P : Components E (r+1)) {A : Fin (n+1) → E} {u w₀ : E}
+    {α ε R g q D v : ℝ} (hmarg : MaxMargin A u g) (hR : ∀ i, ‖A i‖ ≤ R)
+    (hα : 0 < α) (he : 0 < ε) (hD : 0 ≤ D) (hv : 0 < v) (hq : 0 < q)
+    (hqR : q*R ≤ 1) (hmq : (g/(r+1:ℕ))*q/2 ≤ 1/8)
+    (hscale : 12*v ≤ α*(g/(r+1:ℕ))^2*q)
+    {K : ℕ → ℕ} {η : ℕ → ℝ} (hη : ∀ t, 0 ≤ η t)
+    (hzero : Tendsto η atTop (𝓝 0)) (hinfty : Tendsto (elapsed η) atTop atTop)
+    (hg : BoundedRise K η D v) :
+    ∀ᶠ t in atTop, slope^(K t)*(α*loss A α (run P A w₀ α ε K η t))/ε ≤ Real.exp (D+1)*q :=
+  sample_amplification_of_le P hmarg hR hα he hD hv hq hqR hmq hscale
+    (fun _ ↦ le_rfl) hη hzero hinfty hg
 
 end MuonMargin

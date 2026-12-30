@@ -444,4 +444,12 @@ theorem accumulated_matrix_limit {K : ℕ → ℕ} {η : ℕ → ℝ} {α ε : �
       let w := run (matrixComponents 2 2) (fun _ : Fin 1 ↦ diagonalMatrix 2 1) 0 α ε K η t
       inner ℝ (diagonalMatrix 2 1) w/(3*opNorm w)) atTop (𝓝 (5/6)) :=
   @MuonMargin.accumulated_matrix_limit K η α ε hα hε hη hz hin small
+theorem matrix_loss_any_counts {m n r : ℕ} (A : Fin (n+1) → FMatrix m (r+1))
+    (sep : ∃ v, ∀ i, 0 < inner ℝ (A i) v) (w₀ : FMatrix m (r+1))
+    {α ε : ℝ} (hα : 0 < α) (he : 0 < ε) (K : ℕ → ℕ) {η : ℕ → ℝ}
+    (hη : ∀ t, 0 ≤ η t) (hz : Tendsto η atTop (𝓝 0))
+    (hin : Tendsto (elapsed η) atTop atTop) :
+    Tendsto (fun t ↦ loss A α (run (matrixComponents m (r+1)) A w₀ α ε K η t)) atTop (𝓝 0) :=
+  @MuonMargin.matrix_loss_any_counts m n r A sep w₀ α ε hα he K η hη hz hin
+
 end MuonMargin.Palomar

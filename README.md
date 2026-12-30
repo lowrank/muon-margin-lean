@@ -32,6 +32,8 @@ For harmonic steps, every count sequence with positive lower growth relative to 
 
 On the single example $\alpha\,\mathrm{diag}(2,1)$ the paper compares the current linear amplification with its accumulated step-weighted sum. If their ratio stays bounded, a large enough scale forces the margin fraction arbitrarily close to $5/6$. If the ratio tends to zero, the limiting fraction is exactly $5/6$ at every scale. Lean proves both assertions for the actual matrix trajectory. The manuscript also allows a negligible outer step sum at the capped indices. [Amplification comparison](MuonMargin/Accumulated.lean)
 
+On every finite separable matrix sample, the exponential loss tends to zero for any sequence of inner counts. Lean proves this for Jordan’s quintic. The manuscript proves it for the full positive polynomial class, together with convergence to the Frobenius max-margin direction when the relative amplification tends to zero. [Every count schedule](MuonMargin/Results.lean)
+
 ## The dilation obstruction for Jordan’s coefficients
 
 Write $S_t$ for the sum of the outer steps before iteration $t$. Suppose the steps tend to zero and their sum diverges. Suppose also that the inner count rises by only a bounded amount on each late interval with $S_t-S_j\le 1$.
