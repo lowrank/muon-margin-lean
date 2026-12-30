@@ -3943,6 +3943,54 @@ has positive diagonal entries and its nuclear norm is exactly this
 number. Thus $\gamma_{\mathrm{op}}=1+(1-\tau)b_1>1$.
 \end{proof}
 
+\begin{corollary}\label{cor:mu70-power-steps}
+The same two diagonal examples give the limit
+\eqref{eq:mu70-counter-limit} for any $1/2<\alpha\le1$ and
+$\eta_0,\varepsilon>0$, provided
+\begin{equation}\label{eq:mu70-power-counts}
+ \eta_t=\frac{\eta_0}{(t+1)^\alpha},\qquad
+ K_{4b+i}=\kappa_b+i,\qquad
+ \frac{\kappa_b}{S_{4b}+\log(b+2)}\longrightarrow\infty .
+\end{equation}
+The initial matrix may depend on these choices.
+\end{corollary}
+
+\begin{proof}
+We check the two estimates that involve the outer schedule. First,
+on $e^n\le t<e^{n+1}$ the largest step is $O(e^{-\alpha n})$ and
+the total outer time is $O(1+e^{(1-\alpha)n})$. In the proof of
+\eqref{eq:mu70-clock-sum}, replace the logarithmic bound in
+\eqref{eq:mu70-clock-transverse} by $|\psi_t|\le C_0(1+S_t)$.
+Apply Lemma~\ref{lem:mu70-quantitative-phase} with index
+$\lceil A n\rceil$, where $A$ is a fixed large constant. Condition
+\eqref{eq:mu70-power-counts} ensures that the phase argument has at
+least this many full periods after escape from zero. The exceptional
+arcs have total length $O(e^{-c A n})$. Enlarge them on each side
+by $O(e^{-\alpha n})$ to allow for a complete block. The number of
+periods visited in the epoch is $O(1+e^{(1-\alpha)n})$, by the upper
+phase speed. The lower phase speed bounds the total outer time on bad
+blocks by
+\[
+ C(1+e^{(1-\alpha)n})
+       \big(e^{-c A n}+(1+n)^D e^{-\alpha n}\big).
+\]
+On good blocks the pointwise cycle error is $O(e^{-c A n})$. The
+relative variation of the four outer steps is $O(e^{-n})$, and
+incomplete end blocks cost $O(e^{-\alpha n})$. Since $2\alpha>1$,
+all these epoch errors are exponentially summable in $n$ after
+increasing $A$. This gives \eqref{eq:mu70-clock-sum} on every late
+subinterval, uniformly in its upper endpoint.
+
+Second, in the compact region used in the backward construction,
+$v=\mu S_t+O(1)$ gives $j=O(1+S_t)$ in
+\eqref{eq:mu70-inverse-wall}. By \eqref{eq:mu70-power-counts} the
+right side of \eqref{eq:mu70-inverse-width} is still $o((t+2)^{-2})$.
+This tolerance is $o(\eta_t)$. Four consecutive steps are comparable,
+their total tends to zero, and on rising pieces their relative
+variation tends to zero. The predecessor construction and the compactness
+argument therefore apply with these two estimates.
+\end{proof}
+
 \subsection{Starting from zero}\label{sec:mu70-zero-augmentation}
 
 The preceding construction selects the initial matrix. We now remove this
@@ -4047,6 +4095,7 @@ Theorem~\ref{thm:mu70-harmonic-counterexample} with $\varepsilon_*=1$.
 Apply Proposition~\ref{prop:mu70-zero-augmentation} to the remaining
 updates of the same schedule. The norm diverges along this trajectory. The two-dimensional margin optimum and the limiting margin
 therefore carry over to the equally weighted augmented sample.
+The same argument applies to the power steps in Corollary~\ref{cor:mu70-power-steps}.
 \end{proof}
 
 \section{Conclusion}
@@ -4091,7 +4140,9 @@ is $1/(1+(1-\tau)b_1)$. For harmonic steps, Theorem~\ref{thm:mu70-harmonic-count
 gives two diagonal examples on which four consecutive superlogarithmic
 counts select a strictly suboptimal limiting margin from a fixed
 initial matrix. This includes the squared-logarithmic rule for every
-positive harmonic prefactor. For each such rule,
+positive harmonic prefactor. Corollary~\ref{cor:mu70-power-steps}
+extends the construction to power steps with exponent in $(1/2,1]$
+when the base count dominates outer time and logarithmic time. For each such rule,
 Corollary~\ref{cor:mu70-harmonic-zero} gives failure from zero on
 a finite diagonal sample at every sufficiently small positive stabilizer. The construction leaves open whether
 some other pair of deterministic sequences works on every real sample
